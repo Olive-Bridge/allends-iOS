@@ -88,9 +88,16 @@ Scripts/
   crashlytics-upload-symbols.sh  (빌드 단계) Release dSYM 업로드
   new-module.sh             모듈 추가
   rename.sh                 템플릿에서 앱 이름을 바꿀 때 쓴 스크립트
+  coverage-summary.sh       (CI) 테스트 결과의 커버리지를 잡 요약 표로
+  module-graph.sh           모듈 의존 그래프 SVG(docs/images/module-graph.svg)
+  verify-templates.sh       (CI) new-module.sh 템플릿으로 만든 모듈이 빌드·테스트되는지
 ```
 
 의존 방향과 각 모듈의 역할은 `Module.swift` 상단 주석이 기준이다.
+
+모듈 의존 그래프(테스트 타깃·외부 패키지 제외)는 `Scripts/module-graph.sh` 가 `tuist graph` 로
+`docs/images/module-graph.svg` 에 만든다(graphviz 필요: `brew install graphviz`). CI 가 최신인지 검사하지 않으므로
+모듈이나 의존을 바꾸면 다시 돌려 함께 커밋한다.
 
 ## 화면 이동
 
@@ -193,6 +200,19 @@ mise exec -- tuist inspect dependencies --only implicit
   같은 PR 에 새 커밋이 오면 이전 실행은 취소된다. `main` 푸시는 커밋마다 따로 돌아 연달아 머지해도 모든 커밋에 결과가 남는다.
 - 외부 액션은 커밋 SHA 로 고정돼 있다(뒤에 버전 주석). Dependabot(`.github/dependabot.yml`)이 월 1회
   워크플로와 `.github/actions/*` 의 모든 액션을 PR 하나로 묶어 SHA 와 주석을 함께 올린다. 손으로 올릴 때도 둘을 함께 바꾼다.
+- **템플릿 검증**: `.github/workflows/templates.yml` 이 `Tuist/**`, `Scripts/new-module.sh`, `mise.toml` 등이 바뀐 PR 에서만
+  `Scripts/verify-templates.sh` 를 돌린다(스캐폴드가 쓰는 DesignSystem·Navigation API 가 바뀐 PR 포함). 작업 트리 사본에
+  core·feature 모듈을 모든 옵션으로, 또 옵션 없이 만들어 포맷·린트, generate, 의존성 검사, 빌드, 새 모듈 테스트까지 한다.
+  경로 필터 때문에 관련 없는 PR 에서는 잡이 생기지 않으므로 required check 로 걸지 않는다.
+- **SPM·도구 업데이트**는 Renovate(`renovate.json`)가 맡는다. 매월 1일 새벽(서울 시간)에 `Tuist/Package.swift` 의
+  패키지와 `mise.toml` 의 도구(tuist, swiftformat, swiftlint, OpenAPI 생성기)를 PR 하나로 묶어 올린다.
+  firebase-ios-sdk 의 메이저 업데이트(13)는 따로 검토하기로 해서 막아 두었다. Actions 는 위 Dependabot 이 계속 맡는다.
+  - 동작하려면 저장소 관리자가 [Renovate GitHub App](https://github.com/apps/renovate)을 이 저장소에 설치해야 한다.
+    설치하면 온보딩 PR 과 Dependency Dashboard 이슈가 생긴다.
+  - Renovate 가 `Tuist/Package.resolved` 를 갱신하지 않은 PR 이면, 그 브랜치에서 `tuist install --update` 를 돌려
+    `Package.resolved` 를 커밋한다. 커밋하지 않으면 다른 기기와 CI 는 이전 버전을 계속 받는다.
+  - tuist 버전이 오르면 `Tuist.swift` 의 `compatibleXcodeVersions` 와 CI 러너가 맞는지 PR 의 CI 로 확인한다.
+- PR 본문은 `.github/pull_request_template.md` 가 기본값으로 채운다.
 
 ## 모듈 추가
 
@@ -219,8 +239,10 @@ mise exec -- tuist generate
 - 새 Core 모듈을 다른 모듈이 쓰거나, 이 모듈(테스트·데모 포함)이 다른 모듈을 쓰면
   `Module.swift` 의 `mayDepend(on:)` 에 `(.feature, .core("Payments"))`, `(.core("Payments"), .domain)` 같은 규칙을 더한다.
   없으면 generate 가 문구 없이 멈춘다. App 은 규칙 없이 의존할 수 있다.
+- 모듈이 늘었으니 `Scripts/module-graph.sh` 로 의존 그래프를 다시 만든다.
 - `Project+Templates.swift` 나 DesignSystem API 를 바꾸면 템플릿(`Tuist/Templates/`)이 따라가지 못할 수 있다.
-  바꾼 뒤 `new-module.sh` 로 한 번 만들어 generate·빌드해 보고 지운다.
+  `Scripts/verify-templates.sh` 가 작업 트리 사본에서 모든 옵션으로 모듈을 만들어 generate·inspect·빌드·테스트까지 해 본다
+  (원본은 건드리지 않는다). CI 도 `Tuist/**` 등이 바뀐 PR 에서 같은 검사를 돈다.
 
 스크립트가 하는 일(손으로 할 때도 같다):
 
