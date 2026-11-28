@@ -14,9 +14,16 @@ let project = Project.core(
         .module(.domain),
         .module(.diagnostics),
         .module(.networking),
+        .module(.core("Persistence")),
     ],
     testDependencies: [
         .module(.domain),
+        .testing(.domain), // 날짜·Repository 스텁
+        .module(.diagnostics),
+        .testing(.diagnostics), // SpyDiagnosticReporter
         .module(.networking), // 생성 타입(Components.Schemas)
+        .module(.core("Persistence")),
+        .testing(.core("Persistence")), // 메모리·실패 저장소 대역
+        .external(name: "OpenAPIRuntime"), // 테스트가 런타임의 ClientError 를 만든다
     ]
 )

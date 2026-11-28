@@ -12,6 +12,16 @@
   APNs 토큰 전달과 알림 처리를 명시적으로 한다(재현은 안 했다).
 - 토픽 `emergency_<lang>` 구독, 앱 언어를 바꿀 때 토픽 바꾸기, 개발 빌드 로그에 FCM 토큰 남기기(시험 메시지용).
   콘솔에서 토픽으로 시험 메시지를 보내면 실제 사용자에게 간다([App/Firebase/README.md](../App/Firebase/README.md)).
+- 앱 언어는 이제 `AppLanguageRepository`(Domain, 구현 `LocalAppLanguageRepository`, `AppContainer.appLanguageRepository`)에서 읽는다(2026-11-28).
+  토픽 `emergency_<lang>` 의 언어와 언어를 바꿨을 때의 토픽 교체는 이 값을 쓴다.
+
+## 저장본 정리
+
+- **정리와 새 저장이 겹치면 방금 받은 저장본을 지울 수 있다**(2026-11-28 리뷰 R2-5).
+  `SnapshotCleaner` 는 `savedOn` 을 읽고 지우는 두 단계라 그 사이에 같은 키의 저장이 끼어들 수 있다.
+  지금은 정리 중에 `world`·`country_…` 를 쓰는 곳이 없지만(피처가 `refreshStats`·`refreshDetail` 을 아직 부르지 않는다),
+  피처를 연결하면 백그라운드에서 돌아오는 순간 세계 탭의 `refreshStats` 가 쓴 새 `world` 를 정리가 직전에 읽은 옛 날짜로 판단해 지울 수 있다.
+  피처 연결 때 정리와 쓰기를 같은 격리(예: 저장소 쪽 "날짜가 이전일 때만 지우기")로 묶는다. 정리를 먼저 하는 순서(리뷰 결정 D6)는 그대로 둔다.
 
 ## 딥링크
 
@@ -23,12 +33,13 @@
 - **CI 가 중복 의존(redundant)을 아직 검사하지 않는다.** `ci.yml` 의 release-build 는 `tuist inspect dependencies --only implicit` 만 돌린다.
   2026-11-28 기준 `tuist inspect dependencies` 가 잡는 중복 의존은 아래뿐이다. 기능·통신 계층이 채워지면 대부분 저절로 사라진다.
   - 피처 4개(Today·World·MyPrayer·Settings) 구현이 자기 `*Interface`·Navigation 을 아직 import 하지 않고, `*Tests` 가 구현을 import 하지 않는다(자리표시자 화면).
-  - 앱이 Data·Domain 을, Data 가 Diagnostics 를 아직 import 하지 않는다(통신 계층 작업에서 연결).
+  - (해결, 2026-11-28) 통신 계층 작업으로 앱이 Data·Domain 을, Data 가 Diagnostics 를 import 한다. 지금은 피처 항목만 남았다.
   남은 항목을 고치거나 지운 뒤 `--only implicit` 를 빼서 두 검사를 모두 켠다.
 
 ## 앱 언어
 
 - 제목 서체 테마가 항상 `SerifScript.korean` 이다. 간체·번체 사용자는 `AppFontProvider(serifScript:)` 로 바꾼 테마를 쓰게 연결한다.
+  앱 언어는 `AppLanguageRepository.currentLanguage()` 로 읽는다(2026-11-28). 화면 문구(`Localizable.xcstrings`)를 앱 언어로 바꾸는 일은 아직 없다.
 
 ## 디자인
 

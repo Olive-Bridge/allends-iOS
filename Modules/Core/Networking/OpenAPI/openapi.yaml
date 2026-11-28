@@ -156,9 +156,7 @@ components:
     ConfigResponse:
       properties:
         update:
-          anyOf:
-          - $ref: '#/components/schemas/UpdatePolicyOut'
-          - type: 'null'
+          $ref: '#/components/schemas/UpdatePolicyOut'
         notices:
           items:
             $ref: '#/components/schemas/NoticeOut'
@@ -166,7 +164,6 @@ components:
           title: Notices
       type: object
       required:
-      - update
       - notices
       title: ConfigResponse
     ContentOut:
@@ -187,10 +184,8 @@ components:
           format: date
           title: Written On
         reviewed_on:
-          anyOf:
-          - type: string
-            format: date
-          - type: 'null'
+          type: string
+          format: date
           title: Reviewed On
       type: object
       required:
@@ -198,7 +193,6 @@ components:
       - body
       - prayers
       - written_on
-      - reviewed_on
       title: ContentOut
     CountryDetailResponse:
       properties:
@@ -212,22 +206,16 @@ components:
           type: string
           title: M49 Subregion
         stats:
-          anyOf:
-          - $ref: '#/components/schemas/StatsOut'
-          - type: 'null'
+          $ref: '#/components/schemas/StatsOut'
         content:
-          anyOf:
-          - $ref: '#/components/schemas/ContentOut'
-          - type: 'null'
+          $ref: '#/components/schemas/ContentOut'
         sources:
           items:
             type: string
           type: array
           title: Sources
         photo:
-          anyOf:
-          - $ref: '#/components/schemas/PhotoOut'
-          - type: 'null'
+          $ref: '#/components/schemas/PhotoOut'
         map:
           $ref: '#/components/schemas/MapOut'
         attribution:
@@ -237,10 +225,7 @@ components:
       - iso2
       - m49_region
       - m49_subregion
-      - stats
-      - content
       - sources
-      - photo
       - map
       - attribution
       title: CountryDetailResponse
@@ -338,9 +323,7 @@ components:
           type: string
           title: Body
         url:
-          anyOf:
-          - type: string
-          - type: 'null'
+          type: string
           title: Url
         dismissible:
           type: boolean
@@ -350,20 +333,16 @@ components:
           format: date-time
           title: Starts At
         ends_at:
-          anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+          type: string
+          format: date-time
           title: Ends At
       type: object
       required:
       - id
       - title
       - body
-      - url
       - dismissible
       - starts_at
-      - ends_at
       title: NoticeOut
     PartOfTotal:
       properties:
@@ -479,9 +458,7 @@ components:
           type: string
           title: Iso2
         cycle_no:
-          anyOf:
-          - type: integer
-          - type: 'null'
+          type: integer
           title: Cycle No
         is_override:
           type: boolean
@@ -490,7 +467,6 @@ components:
       required:
       - date
       - iso2
-      - cycle_no
       - is_override
       title: TodayResponse
     UpdatePolicyOut:

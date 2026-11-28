@@ -30,6 +30,8 @@ public enum APIClientFactory {
     ) -> any APIProtocol {
         Client(
             serverURL: baseURL,
+            // 서버의 date-time 은 마이크로초를 붙인다. 기본 변환기는 소수 초를 읽지 못한다.
+            configuration: Configuration(dateTranscoder: FlexibleISO8601DateTranscoder()),
             transport: URLSessionTransport(configuration: .init(session: session)),
             middlewares: [
                 RequestIDMiddleware(),

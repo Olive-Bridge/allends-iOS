@@ -83,11 +83,18 @@ case let .default(statusCode, error):
 
    공개 경로가 늘었으면 스크립트가 멈춘다. 스크립트 안의 `OPERATION_IDS` 에 짧은 이름을 더하고 다시 돌린다.
 
+   서버의 nullable 필드(OpenAPI 3.1 `anyOf: [X, {type: null}]`)는 스크립트가 `X` 로 바꾸고 `required` 에서 뺀다.
+   생성기(1.13.1)가 `type: null` 을 지원하지 않아 그대로 두면 그 필드를 빼고 만들기 때문이다. 생성 코드에서는 옵셔널이고,
+   `null` 과 빠진 키를 모두 `nil` 로 읽는다.
+
 2. Swift 클라이언트를 다시 만든다.
 
    ```bash
    Scripts/openapi-generate.sh
    ```
+
+   생성기가 지원하지 않는 스키마 경고(`is not supported`)를 내면 필드가 조용히 빠지므로 스크립트가 멈춘다.
+   명세를 바꾸는 규칙을 `Scripts/openapi-sync.sh` 에 더해 해결한다.
 
 3. 생성 파일이 새로 생겼으면 프로젝트를 다시 만든다.
 
@@ -129,8 +136,16 @@ Scripts/openapi-generate.sh --check
 | 리소스 타임아웃 | 30초 | 요청 하나의 전체 시간 상한 |
 | `waitsForConnectivity` | `false` | 오프라인이면 기다리지 않고 바로 실패 |
 | 재시도 | 2회, 0.5초부터 2배 | 멱등 요청만 |
+| `urlCache` | 메모리 4 MiB, 디스크 0 | 정책은 `.useProtocolCachePolicy`(서버 `Cache-Control` 을 따름) |
 
 화면에서 기다리는 요청을 기준으로 한 값이다. 연결을 기다려야 하는 백그라운드 작업(예: 며칠 치 미리 받기)이 생기면 그 작업용 세션을 따로 만든다.
+
+날짜(`format: date-time`)는 `FlexibleISO8601DateTranscoder` 로 읽는다. 서버는 마이크로초를 붙이고 소수 초가 0 이면 빼는데,
+런타임 기본 변환기는 소수 초를 읽지 못해 응답 전체가 디코딩에 실패한다. `APIClientFactory` 가 `Configuration(dateTranscoder:)` 로 넘긴다.
+
+URLCache 는 디스크에 쓰지 않는다. 나라 상세·세계 현황에는 Joshua Project 수치가 담겨 있고, 약관상 기기에 며칠 치만 둔다.
+디스크 캐시는 언제 지워질지 앱이 정할 수 없다. 오프라인 대비와 "먼저 보여 주기"는 Data 가 직접 저장하는 스냅샷(Persistence 의
+`FileSnapshotStore`)이 맡고, 스냅샷은 `DailyContentPreparer` 가 어제보다 오래된 것을 지운다. `.returnCacheDataElseLoad` 는 재검증하지 않으므로 쓰지 않는다.
 
 ## 주의
 

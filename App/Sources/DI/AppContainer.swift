@@ -3,16 +3,20 @@
 //  AllEnds
 //
 
+import Data
 import Diagnostics
+import Domain
 import FeatureFlags
 import Foundation
 import Networking
 import os
+import Persistence
 import Tracking
 
 /// 앱의 조립 지점(composition root).
 ///
-/// 구현 타입(`APIClientFactory`,
+/// 구현 타입(`APIClientFactory`, Data 의 `Remote…Repository`·`LocalAppLanguageRepository`·`DailyContentPreparer`,
+/// Persistence 의 `UserDefaultsKeyValueStore`·`FileSnapshotStore`,
 /// `DiagnosticReporter`, `CrashlyticsDiagnosticSink`, `LoggerDiagnosticSink`, `NetworkBreadcrumbAdapter`,
 /// `FirebaseEventTracker`, `LoggerEventTracker`, `DefaultFeatureFlagProvider`)을
 /// 아는 곳은 여기뿐이다.
@@ -27,13 +31,32 @@ final class AppContainer {
     let eventTracker: any EventTracking
     /// 피처에 넘길 플래그 제공자. 앱 전체에서 하나를 쓴다.
     let featureFlags: any FeatureFlagProviding
+    /// 앱 언어의 단일 출처. 서버 요청의 `lang` 과 저장본 키가 이 값을 쓴다.
+    let appLanguageRepository: any AppLanguageRepository
+    let todayRepository: any TodayRepository
+    let countryRepository: any CountryRepository
+    let worldRepository: any WorldRepository
+    /// 업데이트 정책과 공지(`GET /v1/config`).
+    let configRepository: any ConfigRepository
+    /// 오늘·내일 하루치를 미리 받고 오래된 저장본을 지운다.
+    let dailyContentPreparer: any DailyContentPreparing
+    /// 앱이 활성화될 때 설정 받기와 하루치 준비를 실행한다. 앱 루트가 scenePhase 를 넘긴다.
+    private(set) lazy var activationRefresher = AppActivationRefresher(
+        configRepository: configRepository,
+        preparer: dailyContentPreparer,
+        languageRepository: appLanguageRepository,
+        isEnabled: !isRunningTests
+    )
 
+    /// 테스트 호스트로 실행 중인지. 활성화 때 실제 서버를 부르지 않는다.
+    private let isRunningTests: Bool
     /// 앱 수명 동안 하나만 둔다. 설정(타임아웃 등)은 `APIClientFactory.makeSession()` 이 정한다.
     private let session: URLSession
 
     init(configuration: AppConfiguration) {
         // 이 컨테이너는 didFinishLaunching 보다 먼저 만들어진다. 싱크를 고르기 전에 초기화해야 한다.
         let firebaseDecision = FirebaseBootstrap.configureIfAvailable()
+        isRunningTests = firebaseDecision == .skipTests
 
         guard let bundleIdentifier = Bundle.main.bundleIdentifier else {
             preconditionFailure("번들 ID 가 없습니다. 로그 subsystem 을 정할 수 없습니다.")
@@ -48,8 +71,8 @@ final class AppContainer {
             firebaseDecision: firebaseDecision,
             logger: Logger(subsystem: bundleIdentifier, category: LogCategory.tracking)
         )
-        // 원격 설정은 Firebase Remote Config 가 아니라 자체 서버의 `GET /v1/config` 를 쓰기로 했다(업데이트 정책·공지).
-        // 그 연결은 기능 구현 때 만든다. 그때까지 플래그는 코드에 선언한 기본값만 쓴다.
+        // 원격 설정은 Firebase Remote Config 가 아니라 자체 서버의 `GET /v1/config` 를 쓴다(업데이트 정책·공지, `configRepository`).
+        // 그 응답에는 기능 플래그가 없으므로 플래그는 코드에 선언한 기본값만 쓴다.
         featureFlags = DefaultFeatureFlagProvider()
 
         session = APIClientFactory.makeSession()
@@ -59,6 +82,52 @@ final class AppContainer {
             logSubsystem: bundleIdentifier,
             activityObserver: NetworkBreadcrumbAdapter(recorder: diagnosticSink)
         )
+
+        let settings = UserDefaultsKeyValueStore()
+        let store = FileSnapshotStore(directory: Self.snapshotDirectory())
+        let dates = SystemCurrentDateProvider()
+        let client = apiClient
+        let reporter = diagnosticReporter
+        appLanguageRepository = Self.makeAppLanguageRepository(store: settings, reporter: reporter)
+        todayRepository = RemoteTodayRepository(client: client, store: store, dateProvider: dates, reporter: reporter)
+        countryRepository = RemoteCountryRepository(
+            client: client,
+            store: store,
+            dateProvider: dates,
+            reporter: reporter
+        )
+        worldRepository = RemoteWorldRepository(client: client, store: store, dateProvider: dates, reporter: reporter)
+        configRepository = RemoteConfigRepository(
+            client: client,
+            settings: settings,
+            store: store,
+            dateProvider: dates,
+            reporter: reporter
+        )
+        dailyContentPreparer = DailyContentPreparer(
+            todayRepository: todayRepository,
+            countryRepository: countryRepository,
+            store: store,
+            dateProvider: dates,
+            reporter: reporter
+        )
+    }
+
+    /// 사용자가 고른 언어가 없으면 기기 선호 언어(`Locale.preferredLanguages`)로 정한다.
+    private static func makeAppLanguageRepository(
+        store: any KeyValueStore,
+        reporter: any DiagnosticReporting
+    ) -> any AppLanguageRepository {
+        LocalAppLanguageRepository(store: store, preferredLanguages: { Locale.preferredLanguages }, reporter: reporter)
+    }
+
+    /// 응답 저장본 폴더. 시스템이 비울 수 있는 Caches 가 아니라 Application Support 아래에 둔다(백업 제외는 저장소가 켠다).
+    private static func snapshotDirectory() -> URL {
+        let directories = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
+        guard let support = directories.first else {
+            preconditionFailure("Application Support 폴더가 없습니다.")
+        }
+        return support.appendingPathComponent(StoragePath.snapshots, isDirectory: true)
     }
 
     /// Firebase 를 모두 켰으면(Release) Crashlytics 로, 아니면 로그로만 남긴다. 그 이유를 로그로 남긴다.
@@ -97,4 +166,9 @@ final class AppContainer {
 private enum LogCategory {
     static let diagnostics = "Diagnostics"
     static let tracking = "Tracking"
+}
+
+private enum StoragePath {
+    /// Application Support 아래 저장본 폴더. 바꾸면 옛 폴더가 기기에 남으므로 지우는 코드를 함께 넣는다.
+    static let snapshots = "Snapshots"
 }
