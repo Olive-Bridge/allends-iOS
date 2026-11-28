@@ -15,6 +15,8 @@
 #   - operationId 를 FastAPI 자동 이름(get_today_v1_today_get)에서 짧은 이름(getToday)으로 바꾼다.
 #   - 422 HTTPValidationError 응답을 서버가 실제로 보내는 {"error": {"code", "message"}} 형식의
 #     default 응답으로 바꾼다. 서버는 모든 오류를 이 형식으로 보낸다(app/core/errors.py).
+#   - nullable 속성(anyOf: [X, {type: null}])을 X 로 바꾸고 required 에서 뺀다. 생성기가 3.1 의 type: null 을
+#     지원하지 않아 그 속성을 빼고 만들기 때문이다. 옵셔널로 생성되어 null 과 빠진 키를 모두 nil 로 읽는다.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -147,6 +149,37 @@ for name in [n for n in used if n.startswith(PUBLIC_PREFIX)]:
     text = text.replace(f'"#/components/schemas/{name}"', f'"#/components/schemas/{plain}"')
     text = text.replace(f'"{name}":', f'"{plain}":')
 public = json.loads(text)
+
+
+# swift-openapi-generator(1.13.1)는 3.1 의 anyOf: [X, {type: null}] 을 지원하지 않아 그 속성을 경고만 내고 뺀다.
+# X 하나로 바꾸고 required 에서 빼면 생성기가 옵셔널로 만들고, decodeIfPresent 가 null 과 빠진 키를 모두 nil 로 읽는다.
+NULL_SCHEMA = {"type": "null"}
+
+
+def unwrap_nullable(node):
+    if isinstance(node, dict):
+        properties = node.get("properties")
+        if isinstance(properties, dict):
+            for name, prop in properties.items():
+                options = prop.get("anyOf") if isinstance(prop, dict) else None
+                if isinstance(options, list) and len(options) == 2 and NULL_SCHEMA in options:
+                    inner = next(option for option in options if option != NULL_SCHEMA)
+                    # $ref 옆의 키는 3.0 방식 생성기가 무시하므로 $ref 만 남긴다.
+                    if "$ref" in inner:
+                        unwrapped = {"$ref": inner["$ref"]}
+                    else:
+                        unwrapped = {**inner, **{key: value for key, value in prop.items() if key != "anyOf"}}
+                    properties[name] = unwrapped
+                    if name in node.get("required", []):
+                        node["required"] = [n for n in node["required"] if n != name]
+        for value in node.values():
+            unwrap_nullable(value)
+    elif isinstance(node, list):
+        for value in node:
+            unwrap_nullable(value)
+
+
+unwrap_nullable(public["components"]["schemas"])
 public["components"]["schemas"] = dict(sorted(public["components"]["schemas"].items()))
 
 header = (

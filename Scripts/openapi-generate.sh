@@ -39,6 +39,13 @@ if ! mise exec -- swift-openapi-generator generate \
     die "생성에 실패했습니다."
 fi
 
+# 지원하지 않는 스키마는 경고만 내고 그 속성을 뺀 채 생성된다. 필드가 조용히 빠지지 않게 멈춘다.
+# 대개 Scripts/openapi-sync.sh 에서 명세를 생성기가 읽을 수 있는 형태로 바꿔 해결한다.
+if grep -q "is not supported" "$tmp/generator.log"; then
+    grep "is not supported" "$tmp/generator.log" >&2
+    die "생성기가 지원하지 않는 스키마가 있습니다. 위 속성이 생성 코드에서 빠집니다."
+fi
+
 # 생성기는 Types.swift, Types+Components.swift, Client.swift 등 여러 파일을 만든다.
 # 모두 *.generated.swift 로 바꾼다.
 mkdir -p "$tmp/renamed"
