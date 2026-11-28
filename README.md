@@ -178,13 +178,15 @@ mise exec -- tuist inspect dependencies --only implicit
   실패하면 출력에 나온 타깃의 `dependencies`/`testDependencies` 를 고친다. 명시했지만 import 하지 않는 의존(redundant)
   검사는 자리표시자 피처가 채워질 때까지 끈다([docs/deferred-fixes.md](docs/deferred-fixes.md)).
 
-- **테스트가 실패하면** 실행 요약 페이지의 Artifacts 에 `TestResults.xcresult` 가 올라간다(7일 보관).
+- **유닛 테스트와 UI 테스트는 CI 에서 따로 돈다.** 유닛 테스트 → 시뮬레이터 끄기 → UI 테스트(`AllEndsUITests`) 순서다.
+  한 번에 돌리면 러너에서 유닛 테스트 호스트 앱이 남아 UI 테스트의 첫 `launch()` 가 멈췄다. 로컬 `xcbuild.sh test` 는 한 번에 돈다.
+- **테스트가 실패하면** 실행 요약 페이지의 Artifacts 에 `TestResults`(안에 `UnitTests.xcresult`, `UITests.xcresult`)가 올라간다(7일 보관).
   내려받아 Xcode 로 열면 실패 원인과 첨부를 볼 수 있다. 실패 시 상세 진단(sysdiagnose 비슷한 것)은 모으지 않는다.
   러너에서 10분씩 걸리기 때문이다. 테스트별 타임아웃(xcodebuild, 기본 10분)으로 끊긴 실패에도 멈춘 지점의
-  스택(Spindump)은 번들에 남는다(로컬 실측). 스텝 타임아웃(45분)으로 끊기면 번들이 불완전할 수 있다.
+  스택(Spindump)은 번들에 남는다(로컬 실측). 스텝 타임아웃(유닛 30분, UI 15분)으로 끊기면 번들이 불완전할 수 있다.
   그 밖의 시뮬레이터 진단이 필요하면 로컬에서 재현한다.
   스냅샷 테스트가 깨졌으면 실제 렌더가 번들의 첨부로 들어가고, `SnapshotFailures` 아티팩트에도 PNG 로 올라간다.
-- **커버리지**는 CI 테스트 스텝만 `-enableCodeCoverage YES` 로 모은다(로컬 `xcbuild.sh test` 는 그대로).
+- **커버리지**는 CI 유닛 테스트 스텝만 `-enableCodeCoverage YES` 로 모은다(로컬 `xcbuild.sh test` 는 그대로).
   `Scripts/coverage-summary.sh` 가 타깃별 라인 커버리지를 잡 요약(Summary)에 표로 붙인다. 게이트는 없다.
   대상은 워크스페이스 스킴의 `codeCoverageTargets`(앱과 모듈 구현 타깃)다.
 - **컴파일 에러·경고**는 PR 파일 뷰에 인라인 주석으로도 달린다. **테스트 실패**는 실행 요약 페이지의
