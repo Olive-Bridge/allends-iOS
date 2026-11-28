@@ -88,9 +88,16 @@ Scripts/
   crashlytics-upload-symbols.sh  (빌드 단계) Release dSYM 업로드
   new-module.sh             모듈 추가
   rename.sh                 템플릿에서 앱 이름을 바꿀 때 쓴 스크립트
+  coverage-summary.sh       (CI) 테스트 결과의 커버리지를 잡 요약 표로
+  module-graph.sh           모듈 의존 그래프 SVG(docs/images/module-graph.svg)
+  verify-templates.sh       (CI) new-module.sh 템플릿으로 만든 모듈이 빌드·테스트되는지
 ```
 
 의존 방향과 각 모듈의 역할은 `Module.swift` 상단 주석이 기준이다.
+
+모듈 의존 그래프(테스트 타깃·외부 패키지 제외)는 `Scripts/module-graph.sh` 가 `tuist graph` 로
+`docs/images/module-graph.svg` 에 만든다(graphviz 필요: `brew install graphviz`). CI 가 최신인지 검사하지 않으므로
+모듈이나 의존을 바꾸면 다시 돌려 함께 커밋한다.
 
 ## 화면 이동
 
@@ -127,20 +134,33 @@ Tuist 는 프로젝트마다 스킴 하나를 만든다. 데모 타깃은 그 �
 
 | 스킴 | 실행(⌘R) | 테스트(⌘U) |
 | --- | --- | --- |
-| `AllEnds` | 앱 | 앱 테스트만 |
-| `AllEnds-Workspace` | 앱 | 모든 모듈의 테스트 (빌드는 앱·모듈·데모 앱만. `Scheme+Workspace.swift`. 배포 아카이브는 `AllEnds` 스킴으로) |
+| `AllEnds` | 앱 | 앱 테스트와 UI 스모크 테스트 |
+| `AllEnds-Workspace` | 앱 | 모든 모듈의 테스트와 앱 UI 스모크 테스트 (빌드는 앱·모듈·데모 앱만. `Scheme+Workspace.swift`. 배포 아카이브는 `AllEnds` 스킴으로) |
 | `Today` · `World` · `MyPrayer` · `Settings` | 각 `<이름>Demo` | 각 `<이름>Tests` |
 | `DesignSystem` | DesignSystemDemo (카탈로그) | DesignSystemTests |
 
+**UI 스모크 테스트**(`App/UITests`, `AllEndsUITests`)는 앱을 실제로 띄워 네 탭 전환과
+딥링크(`allends://world/countries/KR` → 세계 탭의 나라 화면)만 확인한다. 세부 분기는 유닛 테스트가 맡는다.
+탭 라벨(한국어)로 찾으므로 실행 언어를 `ko` 로 고정한다. 탭 화면이 서버 데이터를 쓰게 되면
+실행 인자로 고정 데이터를 쓰게 하는 분기를 앱에 더한다(템플릿의 `-UITestStubItems` 방식).
+
+```bash
+./.claude/scripts/xcbuild.sh test -only-testing:AllEndsUITests
+```
+
 ## CI
 
-`.github/workflows/ci.yml` 이 PR 과 `main` 푸시마다(그리고 Actions 탭의 수동 실행으로) 두 잡을 병렬로 돌린다.
+`.github/workflows/ci.yml` 이 PR 과 `main` 푸시마다(그리고 Actions 탭의 수동 실행으로) 세 잡을 병렬로 돌린다.
 Tuist 계정·시크릿·저장소 변수가 없어도 그대로 동작한다.
 
 | 잡 | 검사 |
 | --- | --- |
 | `lint` | swiftformat 포맷, SwiftLint(error 만 실패), OpenAPI 생성물이 명세와 일치하는지 |
-| `build-test` | `tuist install` → `tuist generate` → 모든 모듈 테스트(Debug) → Release 빌드 |
+| `build-test` | `tuist install` → `tuist generate` → 모든 모듈 테스트(Debug, 커버리지 수집) → 잡 요약에 커버리지 표 |
+| `release-build` | 같은 셋업 → 의존성 검사(`tuist inspect dependencies --only implicit`) → Release 빌드(`#if DEBUG` 분기 등 Release 에서만 나는 컴파일 에러) |
+
+두 빌드 잡의 공통 셋업(mise → SPM 캐시 → `tuist install` → `tuist generate`)은
+composite action `.github/actions/setup/action.yml` 한 곳에 있다.
 
 로컬에서 같은 검사를 재현하려면 저장소 루트에서 다음을 돌린다.
 
@@ -149,15 +169,26 @@ mise exec -- swiftformat --lint .
 mise exec -- swiftlint lint --quiet
 Scripts/openapi-generate.sh --check
 ./.claude/scripts/xcbuild.sh test
+mise exec -- tuist inspect dependencies --only implicit
 ./.claude/scripts/xcbuild.sh build -configuration Release
 ```
 
-- **테스트가 실패하면** 실행 요약 페이지의 Artifacts 에 `TestResults.xcresult` 가 올라간다(7일 보관).
+- **의존성 검사**는 두 겹이다. `Tuist.swift` 의 `enforceExplicitDependencies` 는 `tuist generate` 시점에 빠진 의존을 막고,
+  `tuist inspect dependencies` 는 CI 에서 import 하지만 명시하지 않은 의존(implicit)을 잡는다. 계정이 필요 없다.
+  실패하면 출력에 나온 타깃의 `dependencies`/`testDependencies` 를 고친다. 명시했지만 import 하지 않는 의존(redundant)
+  검사는 자리표시자 피처가 채워질 때까지 끈다([docs/deferred-fixes.md](docs/deferred-fixes.md)).
+
+- **유닛 테스트와 UI 테스트는 CI 에서 따로 돈다.** 유닛 테스트 → 시뮬레이터 끄기 → UI 테스트(`AllEndsUITests`) 순서다.
+  한 번에 돌리면 러너에서 유닛 테스트 호스트 앱이 남아 UI 테스트의 첫 `launch()` 가 멈췄다. 로컬 `xcbuild.sh test` 는 한 번에 돈다.
+- **테스트가 실패하면** 실행 요약 페이지의 Artifacts 에 `TestResults`(안에 `UnitTests.xcresult`, `UITests.xcresult`)가 올라간다(7일 보관).
   내려받아 Xcode 로 열면 실패 원인과 첨부를 볼 수 있다. 실패 시 상세 진단(sysdiagnose 비슷한 것)은 모으지 않는다.
   러너에서 10분씩 걸리기 때문이다. 테스트별 타임아웃(xcodebuild, 기본 10분)으로 끊긴 실패에도 멈춘 지점의
-  스택(Spindump)은 번들에 남는다(로컬 실측). 스텝 타임아웃(45분)으로 끊기면 번들이 불완전할 수 있다.
+  스택(Spindump)은 번들에 남는다(로컬 실측). 스텝 타임아웃(유닛 30분, UI 15분)으로 끊기면 번들이 불완전할 수 있다.
   그 밖의 시뮬레이터 진단이 필요하면 로컬에서 재현한다.
   스냅샷 테스트가 깨졌으면 실제 렌더가 번들의 첨부로 들어가고, `SnapshotFailures` 아티팩트에도 PNG 로 올라간다.
+- **커버리지**는 CI 유닛 테스트 스텝만 `-enableCodeCoverage YES` 로 모은다(로컬 `xcbuild.sh test` 는 그대로).
+  `Scripts/coverage-summary.sh` 가 타깃별 라인 커버리지를 잡 요약(Summary)에 표로 붙인다. 게이트는 없다.
+  대상은 워크스페이스 스킴의 `codeCoverageTargets`(앱과 모듈 구현 타깃)다.
 - **컴파일 에러·경고**는 PR 파일 뷰에 인라인 주석으로도 달린다. **테스트 실패**는 실행 요약 페이지의
   Annotations 에만 보인다. Swift Testing 이 경로 없이 파일 이름만 내보내서 PR 의 파일에 붙지 않는다.
   (러너 이미지의 xcbeautify 를 쓴다. 이미지에 없거나 `--renderer` 를 모르는 버전이면 주석만 빠지고 잡은 그대로 돈다.)
@@ -165,12 +196,25 @@ Scripts/openapi-generate.sh --check
   저장소 변수 `MACOS_RUNNER` 를 만들면 코드 수정 없이 다른 라벨(GA 라벨, 자체 호스팅 등)로 바꿀 수 있다.
 - **Xcode 메이저를 올릴 때**는 `Tuist.swift` 의 `compatibleXcodeVersions` 와 `ci.yml` 의 기본 러너 라벨
   (또는 `MACOS_RUNNER`)을 함께 바꾼다. 둘이 어긋나면 `tuist generate` 가 멈춘다.
-- **브랜치 보호**에서 `lint`, `build-test` 를 required status check 로 거는 것을 권장한다.
+- **브랜치 보호**에서 `lint`, `build-test`, `release-build` 를 required status check 로 거는 것을 권장한다.
   워크플로를 지우거나 잡 이름을 바꾸기 전에는 이 설정을 먼저 풀어야 PR 이 막히지 않는다.
 - 공개 저장소라 기본 러너 사용 시간은 과금되지 않는다(비공개로 바꾸면 macOS 는 분당 과금 배수가 크다).
   같은 PR 에 새 커밋이 오면 이전 실행은 취소된다. `main` 푸시는 커밋마다 따로 돌아 연달아 머지해도 모든 커밋에 결과가 남는다.
 - 외부 액션은 커밋 SHA 로 고정돼 있다(뒤에 버전 주석). Dependabot(`.github/dependabot.yml`)이 월 1회
-  모든 액션을 PR 하나로 묶어 SHA 와 주석을 함께 올린다. 손으로 올릴 때도 둘을 함께 바꾼다.
+  워크플로와 `.github/actions/*` 의 모든 액션을 PR 하나로 묶어 SHA 와 주석을 함께 올린다. 손으로 올릴 때도 둘을 함께 바꾼다.
+- **템플릿 검증**: `.github/workflows/templates.yml` 이 `Tuist/**`, `Scripts/new-module.sh`, `mise.toml` 등이 바뀐 PR 에서만
+  `Scripts/verify-templates.sh` 를 돌린다(스캐폴드가 쓰는 DesignSystem·Navigation API 가 바뀐 PR 포함). 작업 트리 사본에
+  core·feature 모듈을 모든 옵션으로, 또 옵션 없이 만들어 포맷·린트, generate, 의존성 검사, 빌드, 새 모듈 테스트까지 한다.
+  경로 필터 때문에 관련 없는 PR 에서는 잡이 생기지 않으므로 required check 로 걸지 않는다.
+- **SPM·도구 업데이트**는 Renovate(`renovate.json`)가 맡는다. 매월 1일 새벽(서울 시간)에 `Tuist/Package.swift` 의
+  패키지와 `mise.toml` 의 도구(tuist, swiftformat, swiftlint, OpenAPI 생성기)를 PR 하나로 묶어 올린다.
+  firebase-ios-sdk 의 메이저 업데이트(13)는 따로 검토하기로 해서 막아 두었다. Actions 는 위 Dependabot 이 계속 맡는다.
+  - 동작하려면 저장소 관리자가 [Renovate GitHub App](https://github.com/apps/renovate)을 이 저장소에 설치해야 한다.
+    설치하면 온보딩 PR 과 Dependency Dashboard 이슈가 생긴다.
+  - Renovate 가 `Tuist/Package.resolved` 를 갱신하지 않은 PR 이면, 그 브랜치에서 `tuist install --update` 를 돌려
+    `Package.resolved` 를 커밋한다. 커밋하지 않으면 다른 기기와 CI 는 이전 버전을 계속 받는다.
+  - tuist 버전이 오르면 `Tuist.swift` 의 `compatibleXcodeVersions` 와 CI 러너가 맞는지 PR 의 CI 로 확인한다.
+- PR 본문은 `.github/pull_request_template.md` 가 기본값으로 채운다.
 
 ## 모듈 추가
 
@@ -186,7 +230,7 @@ mise exec -- tuist generate
 | 옵션 | 만드는 것 | `Project.swift` |
 | --- | --- | --- |
 | `--demo` | `Demo/Sources/<Name>DemoApp.swift`, `Module.withDemoApp` 등록 | `hasDemoApp: true` |
-| `--testing` | `Testing/Sources/` 의 픽스처 | `hasTestingSupport: true` |
+| `--testing` | `Testing/Sources/` 의 픽스처(다른 모듈의 테스트·데모용) | `hasTestingSupport: true` |
 | `--resources` | `Resources/Localizable.xcstrings` | `hasResources: true` |
 
 직접 하는 일:
@@ -197,8 +241,10 @@ mise exec -- tuist generate
 - 새 Core 모듈을 다른 모듈이 쓰거나, 이 모듈(테스트·데모 포함)이 다른 모듈을 쓰면
   `Module.swift` 의 `mayDepend(on:)` 에 `(.feature, .core("Payments"))`, `(.core("Payments"), .domain)` 같은 규칙을 더한다.
   없으면 generate 가 문구 없이 멈춘다. App 은 규칙 없이 의존할 수 있다.
+- 모듈이 늘었으니 `Scripts/module-graph.sh` 로 의존 그래프를 다시 만든다.
 - `Project+Templates.swift` 나 DesignSystem API 를 바꾸면 템플릿(`Tuist/Templates/`)이 따라가지 못할 수 있다.
-  바꾼 뒤 `new-module.sh` 로 한 번 만들어 generate·빌드해 보고 지운다.
+  `Scripts/verify-templates.sh` 가 작업 트리 사본에서 모든 옵션으로 모듈을 만들어 generate·inspect·빌드·테스트까지 해 본다
+  (원본은 건드리지 않는다). CI 도 `Tuist/**` 등이 바뀐 PR 에서 같은 검사를 돈다.
 
 스크립트가 하는 일(손으로 할 때도 같다):
 
@@ -221,6 +267,9 @@ mise exec -- tuist generate
 
 만든 뒤 import 를 늘리면 `enforceExplicitDependencies` 때문에 그 모듈을 해당 타깃의
 `*Dependencies` 에 모두 적어야 한다. 빠지면 `tuist generate` 가 실패한다.
+자기 `<Name>Testing` 은 자동으로 연결하지 않는다. 자기 테스트·데모가 그 픽스처를 import 하게 되면
+`testDependencies`/`demoDependencies` 에 `.testing(.core("Name"))`(피처는 `.testing(.feature("Name"))`)를 적는다.
+import 하지 않는 모듈을 적으면 `tuist inspect dependencies` 가 중복 의존으로 잡는다.
 
 ## 템플릿에서 가져온 것
 

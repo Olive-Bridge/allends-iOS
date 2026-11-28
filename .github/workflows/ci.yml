@@ -1,4 +1,4 @@
-# PR 과 main 푸시마다(그리고 Actions 탭에서 수동으로) lint 와 build-test 를 병렬로 돌린다.
+# PR 과 main 푸시마다(그리고 Actions 탭에서 수동으로) lint, build-test, release-build 세 잡을 병렬로 돌린다.
 #
 # 공개 저장소라 GitHub 호스티드 기본 러너의 사용 시간이 과금되지 않는다.
 #   저장소를 비공개로 돌리면 macOS 분 단위 과금 배수가 크므로 main 푸시 실행을 빼는 것을 검토한다.
@@ -56,66 +56,68 @@ jobs:
       - name: 체크아웃
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # lint 와 같은 mise 캐시 키를 쓰므로 mise.toml 전체를 설치한다.
-      - name: 도구 설치 (mise)
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
-
-      - name: Xcode 버전
-        run: xcodebuild -version
-
-      # 복원과 저장을 나눈다. actions/cache 의 자동 저장은 잡이 성공해야만 돌아서,
-      # 테스트가 깨지는 PR 에서는 매번 의존성을 처음부터 받게 된다.
-      - name: SPM 의존성 캐시 복원
-        id: spm-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: Tuist/.build
-          key: tuist-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Tuist/Package.resolved', 'Tuist/Package.swift', 'mise.toml') }}
-          restore-keys: |
-            tuist-build-${{ runner.os }}-${{ runner.arch }}-
-
-      - name: 의존성 설치 (tuist install)
-        run: tuist install
-
-      - name: SPM 의존성 캐시 저장
-        if: steps.spm-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: Tuist/.build
-          key: ${{ steps.spm-cache.outputs.cache-primary-key }}
-
-      - name: 프로젝트 생성 (tuist generate)
-        run: tuist generate --no-open
+      # 도구 설치, SPM 의존성, 프로젝트 생성. 내용은 .github/actions/setup/action.yml 에 있다.
+      - name: 셋업
+        uses: ./.github/actions/setup
 
       # 멈춘 테스트는 xcodebuild 가 테스트 타임아웃으로 끊는다. 그래도 끝나지 않으면 스텝 타임아웃이 끊는다.
       # 잡 타임아웃은 잡을 취소(cancelled)로 끝내 결과 업로드가 돌지 않지만,
       # 스텝 타임아웃은 실패(failure)로 끝나 업로드가 돈다.
-      # 단, 이 보장은 테스트 앞 스텝들이 합쳐서 15분(잡 60분 - 스텝 45분) 안에 끝날 때만 성립한다.
-      # 캐시 없는 첫 실행의 실제 시간을 재서 두 수치를 조정한다.
+      # 단, 이 보장은 테스트 앞 스텝들이 합쳐서 15분(잡 60분 - 테스트 스텝 30분·15분) 안에 끝날 때만 성립한다.
+      # 캐시 없는 첫 실행의 실제 시간을 재서 수치를 조정한다.
       # -collect-test-diagnostics never: 기본값(on-failure)이면 테스트가 하나라도 실패할 때 sysdiagnose 비슷한
       # 진단을 모으는데, 러너에서는 이것이 10분을 쓴다(로컬 14초). 실패 원인은 번들의 실패 메시지와 세션 로그로 충분하다.
-      - name: 테스트
-        id: test
-        timeout-minutes: 45
+      #
+      # 유닛 테스트와 UI 테스트는 따로 돌린다. 한 번에 돌리면 러너에서 유닛 테스트 호스트로 뜬 앱이 남아,
+      # UI 테스트의 첫 launch() 가 그 앱을 끝내지 못하고 실행 제한(10분)까지 멈췄다(로컬에서는 재현되지 않음).
+      - name: 유닛 테스트
+        id: unit-test
+        timeout-minutes: 30
         run: >-
           ./.claude/scripts/xcbuild.sh test
-          -resultBundlePath "$RUNNER_TEMP/TestResults.xcresult"
+          -skip-testing:AllEndsUITests
+          -resultBundlePath "$RUNNER_TEMP/TestResults/UnitTests.xcresult"
+          -test-timeouts-enabled YES
+          -collect-test-diagnostics never
+          -enableCodeCoverage YES
+
+      # 시뮬레이터를 꺼서 남은 앱을 모두 끝낸다. UI 테스트 스텝의 xcodebuild 가 다시 켠다.
+      # 유닛 테스트가 실패해도 UI 테스트 결과를 함께 보려고 돌린다.
+      - name: 시뮬레이터 초기화
+        if: ${{ !cancelled() }}
+        run: |
+          udid="$(./.claude/scripts/xcbuild.sh udid)"
+          # 이미 꺼져 있으면 shutdown 이 실패한다. 켜져 있을 때만 끈다.
+          if xcrun simctl list devices booted | grep -qF "$udid"; then
+            xcrun simctl shutdown "$udid"
+          fi
+
+      - name: UI 테스트
+        id: ui-test
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: >-
+          ./.claude/scripts/xcbuild.sh test
+          -only-testing:AllEndsUITests
+          -resultBundlePath "$RUNNER_TEMP/TestResults/UITests.xcresult"
           -test-timeouts-enabled YES
           -collect-test-diagnostics never
 
-      # Release 빌드를 테스트 뒤에 둔다. 테스트가 더 자주 깨지고,
-      # 실패하면 .xcresult 번들을 먼저 확보해야 하기 때문이다.
-      - name: Release 빌드
-        run: ./.claude/scripts/xcbuild.sh build -configuration Release
+      # 대상은 스킴의 codeCoverageTargets(앱과 모듈)다. 게이트는 없다. 표가 조용히 빠지지 않도록 실패하면 잡도 실패한다.
+      # 커버리지는 유닛 테스트 번들에서만 모은다(UI 테스트는 커버리지를 켜지 않는다).
+      - name: 커버리지 요약
+        if: steps.unit-test.outcome == 'success'
+        run: Scripts/coverage-summary.sh "$RUNNER_TEMP/TestResults/UnitTests.xcresult" >> "$GITHUB_STEP_SUMMARY"
 
-      # 테스트 스텝이 실패했을 때만 올린다(Release 빌드만 깨졌을 때는 통과한 번들이라 올리지 않는다).
+      # 테스트 스텝이 하나라도 실패했을 때만 올린다. 두 번들을 담은 폴더를 올리므로 아티팩트 안에
+      # UnitTests.xcresult 와 UITests.xcresult 가 있다(없는 쪽은 빠진다).
       # overwrite: 재실행이 같은 이름으로 다시 올려도 충돌하지 않게 한다.
       - name: 테스트 결과 업로드
-        if: failure() && steps.test.outcome == 'failure'
+        if: failure() && (steps.unit-test.outcome == 'failure' || steps.ui-test.outcome == 'failure')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: TestResults.xcresult
-          path: ${{ runner.temp }}/TestResults.xcresult
+          name: TestResults
+          path: ${{ runner.temp }}/TestResults/
           if-no-files-found: ignore
           retention-days: 7
           overwrite: true
@@ -124,7 +126,7 @@ jobs:
       # 위 스텝과 합치지 않는다. 경로가 여럿이면 공통 조상이 루트가 되어 xcresult 번들이 _temp/ 아래로 밀려난다.
       # 경로는 SnapshotSupport.swift 의 recordFailure 가 쓰는 기본 위치(테스트 소스 옆)다.
       - name: 스냅샷 실패 이미지 업로드
-        if: failure() && steps.test.outcome == 'failure'
+        if: failure() && steps.unit-test.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SnapshotFailures
@@ -132,3 +134,26 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
           overwrite: true
+
+  # Release 에서만 나는 컴파일 에러(#if DEBUG 분기 등)와 모듈 의존 그래프의 어긋남을 PR 에서 잡는다.
+  # build-test 와 병렬로 돌려 PR 의 크리티컬 패스에서 뺀다.
+  # 브랜치 보호의 required check 를 쓴다면 release-build 도 더한다.
+  release-build:
+    runs-on: ${{ vars.MACOS_RUNNER || 'xcode-27' }}
+    timeout-minutes: 30
+    steps:
+      - name: 체크아웃
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 셋업
+        uses: ./.github/actions/setup
+
+      # 테스트가 import 하는데 명시하지 않은 의존(implicit)을 잡는다. enforceExplicitDependencies(generate 시점)를 보완한다.
+      # lint 잡이 아니라 여기 두는 이유: 외부 의존(Firebase)까지 그래프를 읽으려면 셋업의 tuist install 이 필요하다.
+      # build-test 에 두지 않는 이유: 여기서 실패해도 테스트 결과는 그대로 남기려고.
+      # 명시했지만 쓰지 않는 의존(redundant)은 자리표시자 피처 때문에 아직 끈다(docs/deferred-fixes.md "모듈 의존").
+      - name: 의존성 검사 (tuist inspect)
+        run: tuist inspect dependencies --only implicit
+
+      - name: Release 빌드
+        run: ./.claude/scripts/xcbuild.sh build -configuration Release

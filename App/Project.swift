@@ -36,6 +36,14 @@ let project = Project.app(
         // 긴급 지정 푸시(FCM 토픽 emergency_<lang>). 서버는 기기 토큰을 저장하지 않는다.
         .external(name: "FirebaseMessaging"),
     ],
+    testDependencies: [
+        // 테스트가 직접 import 하는 모듈. 앱을 거쳐 링크돼도 명시해야 `tuist inspect dependencies` 가 통과한다.
+        .module(.diagnostics), // 진단 싱크·브레드크럼 테스트
+        .module(.featureInterface("World")), // Route·라우터·딥링크 테스트의 WorldRoute
+        .module(.navigation), // AppRoute·라우터 테스트
+        .module(.networking), // NetworkBreadcrumbAdapter 테스트
+        .module(.tracking), // 이벤트 기록기 테스트
+    ],
     targetSettings: [
         // Firebase 정적 라이브러리의 Objective-C 카테고리를 링크한다.
         "OTHER_LDFLAGS": "$(inherited) -ObjC",

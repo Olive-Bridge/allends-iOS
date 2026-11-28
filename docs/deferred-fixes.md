@@ -18,6 +18,14 @@
 - `WorldRoute(pathComponents:)` 가 나라 코드를 검증하지 않는다. 서버는 대문자 두 글자만 받으므로 대문자로 바꾸고 형식을 확인한다.
 - 다른 탭에서 `allends://world/countries/KR` 을 열 때(탭 전환 + 스택 교체) 화면 동작을 시뮬레이터에서 한 번 확인한다.
 
+## 모듈 의존
+
+- **CI 가 중복 의존(redundant)을 아직 검사하지 않는다.** `ci.yml` 의 release-build 는 `tuist inspect dependencies --only implicit` 만 돌린다.
+  2026-11-28 기준 `tuist inspect dependencies` 가 잡는 중복 의존은 아래뿐이다. 기능·통신 계층이 채워지면 대부분 저절로 사라진다.
+  - 피처 4개(Today·World·MyPrayer·Settings) 구현이 자기 `*Interface`·Navigation 을 아직 import 하지 않고, `*Tests` 가 구현을 import 하지 않는다(자리표시자 화면).
+  - 앱이 Data·Domain 을, Data 가 Diagnostics 를 아직 import 하지 않는다(통신 계층 작업에서 연결).
+  남은 항목을 고치거나 지운 뒤 `--only implicit` 를 빼서 두 검사를 모두 켠다.
+
 ## 앱 언어
 
 - 제목 서체 테마가 항상 `SerifScript.korean` 이다. 간체·번체 사용자는 `AppFontProvider(serifScript:)` 로 바꾼 테마를 쓰게 연결한다.

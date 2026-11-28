@@ -75,6 +75,9 @@ public extension InfoPlist {
             "LOG_LEVEL": "$(LOG_LEVEL)",
             "UILaunchScreen": [:],
         ]
+        for key in AppConstants.clientKeys {
+            plist[key] = .string("$(\(key))")
+        }
         if !urlSchemes.isEmpty {
             plist["CFBundleURLTypes"] = [
                 [

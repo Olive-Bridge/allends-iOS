@@ -64,13 +64,13 @@ for reserved in swift foundation swiftui uikit combine observation dispatch swif
     [[ "$name_lower" != "$reserved" ]] || die "시스템 모듈과 같은 이름은 쓸 수 없습니다: $name"
 done
 
-# 새 모듈과 파생 타깃이 앱 타깃(<앱>, <앱>Tests)과 겹치면 안 된다. Scripts/rename.sh 는 반대 방향을 본다.
+# 새 모듈과 파생 타깃이 앱 타깃(<앱>, <앱>Tests, <앱>UITests)과 겹치면 안 된다. Scripts/rename.sh 는 반대 방향을 본다.
 app_name="$(perl -ne 'print $1 if /static let appName = "([^"]*)"/' "$root/Tuist/ProjectDescriptionHelpers/AppConstants.swift")"
 [[ -n "$app_name" ]] || die "Tuist/ProjectDescriptionHelpers/AppConstants.swift 에서 appName 을 읽지 못했습니다."
 app_lower="$(lower "$app_name")"
 mine=("$name_lower" "${name_lower}interface" "${name_lower}testing" "${name_lower}tests" "${name_lower}demo")
 for derived in "${mine[@]}"; do
-    [[ "$derived" != "$app_lower" && "$derived" != "${app_lower}tests" ]] ||
+    [[ "$derived" != "$app_lower" && "$derived" != "${app_lower}tests" && "$derived" != "${app_lower}uitests" ]] ||
         die "앱($app_name)의 타깃 이름과 겹칩니다: $name"
 done
 
@@ -169,5 +169,9 @@ else
     echo "    이 모듈이 다른 모듈에 의존할 때도(테스트·데모의 .testing(_) 포함) 규칙이 필요하다."
     echo "      예: (.core(\"$name\"), .domain),"
     echo "    규칙이 없으면 generate 가 문구 없이 멈춘다(App 은 규칙 없이 의존할 수 있다)."
+fi
+if "$testing"; then
+    echo "  - ${name}Testing 은 다른 모듈의 테스트·데모가 .testing(...) 으로 가져간다."
+    echo "    자기 테스트·데모가 쓰게 되면 그 매니페스트의 testDependencies/demoDependencies 에 직접 적는다(자동 연결 없음)."
 fi
 echo "  - mise exec -- tuist generate"

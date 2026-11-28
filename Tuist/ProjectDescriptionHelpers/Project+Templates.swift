@@ -22,7 +22,10 @@ public extension Project {
     ///
     /// `*Dependencies` 는 enforceExplicitDependencies 때문에 각 타깃이 import 하는
     /// 모듈을 모두 적어야 한다. 템플릿이 자동으로 넣는 것은 같은 프로젝트 안의
-    /// 타깃뿐이다. (구현 → Interface, Tests·Demo → 구현·Interface·Testing)
+    /// 타깃뿐이다. (구현 → Interface, Tests·Demo → 구현·Interface)
+    /// 자기 {name}Testing 은 자동으로 연결하지 않는다. 테스트·데모가 import 할 때만
+    /// `testDependencies`/`demoDependencies` 에 `.testing(.feature(name))` 로 적는다.
+    /// import 하지 않는데 연결하면 `tuist inspect dependencies` 가 중복 의존으로 잡는다.
     static func feature(
         name: String,
         interfaceDependencies: [TargetDependency] = [],
@@ -37,11 +40,13 @@ public extension Project {
     ) -> Project {
         Module.validateRegistration(name: name, hasDemoApp: hasDemoApp)
         let interfaceName = "\(name)Interface"
-        let testingName = "\(name)Testing"
 
-        let supportDependencies = testDependencies + testingDependencies + demoDependencies
         Module.validateFeatureDependencies(
-            name: name, interface: interfaceDependencies, implementation: dependencies, support: supportDependencies
+            name: name,
+            interface: interfaceDependencies,
+            implementation: dependencies,
+            support: testDependencies + demoDependencies,
+            testing: testingDependencies
         )
 
         var targets: [Target] = [
@@ -69,7 +74,6 @@ public extension Project {
 
         // 테스트와 데모는 이 피처의 Route(Interface)를 다루므로 함께 연결한다.
         let localSupport: [TargetDependency] = [.target(name: interfaceName)]
-            + (hasTestingSupport ? [.target(name: testingName)] : [])
 
         targets.append(
             .testTarget(
@@ -108,6 +112,10 @@ public extension Project {
     ///
     /// hasSnapshotTests 는 `Tests/__Snapshots__/*.png` 를 테스트 번들 리소스로 넣는다.
     /// (`Target.testTarget` 참고)
+    ///
+    /// 자기 {name}Testing 은 테스트·데모에 자동으로 연결하지 않는다. import 할 때만
+    /// `testDependencies`/`demoDependencies` 에 `.testing(...)` 로 적는다(예: Networking 의 `.testing(.networking)`).
+    /// import 하지 않는데 연결하면 `tuist inspect dependencies` 가 중복 의존으로 잡는다.
     static func core(
         name: String,
         dependencies: [TargetDependency] = [],
@@ -121,7 +129,6 @@ public extension Project {
         hasSnapshotTests: Bool = false
     ) -> Project {
         Module.validateRegistration(name: name, hasDemoApp: hasDemoApp)
-        let testingName = "\(name)Testing"
 
         guard let module = Module.all.first(where: { $0.name == name }) else {
             preconditionFailure("validateRegistration 이 \(name) 의 등록을 보장한다.")
@@ -129,10 +136,9 @@ public extension Project {
         Module.validateModuleDependencies(
             of: module,
             dependencies: dependencies,
-            supportDependencies: testDependencies + testingDependencies + demoDependencies
+            supportDependencies: testDependencies + demoDependencies,
+            testingDependencies: testingDependencies
         )
-        let testingTarget: [TargetDependency] = hasTestingSupport ? [.target(name: testingName)] : []
-
         var targets: [Target] = [
             .module(
                 name: name,
@@ -142,7 +148,7 @@ public extension Project {
             ),
             .testTarget(
                 for: name,
-                dependencies: testDependencies + testingTarget,
+                dependencies: testDependencies,
                 hasSnapshotTests: hasSnapshotTests
             ),
         ]
@@ -157,7 +163,7 @@ public extension Project {
         }
 
         if hasDemoApp {
-            targets.append(.demoApp(for: name, dependencies: demoDependencies + testingTarget))
+            targets.append(.demoApp(for: name, dependencies: demoDependencies))
         }
 
         return Project(
@@ -207,6 +213,7 @@ public extension Project {
                     settings: .settings(base: targetSettings)
                 ),
                 .testTarget(for: name, dependencies: testDependencies),
+                .uiTestTarget(for: name),
             ],
             additionalFiles: documentationFiles
         )
@@ -245,6 +252,25 @@ private extension Target {
             sources: sources,
             resources: resources,
             dependencies: dependencies
+        )
+    }
+
+    /// 앱의 UI 테스트 타깃(`{name}UITests`). 앱을 실제로 띄워 스모크 테스트만 둔다.
+    ///
+    /// 테스트는 앱 프로세스 밖에서 돌아 앱 코드를 import 할 수 없다. 화면은 보이는 글자와 탭 라벨로 찾는다.
+    /// 딥링크 스킴은 `rename.sh` 가 바꾸는 `AppConstants.urlScheme` 을 Info.plist 로 넘겨 테스트가 읽는다.
+    static func uiTestTarget(for name: String) -> Target {
+        .target(
+            name: "\(name)UITests",
+            destinations: AppConstants.destinations,
+            product: .uiTests,
+            bundleId: AppConstants.bundleID(for: "\(name)UITests"),
+            deploymentTargets: AppConstants.deploymentTargets,
+            infoPlist: .extendingDefault(with: [
+                UITestInfoKey.appURLScheme: .string(AppConstants.urlScheme),
+            ]),
+            sources: ["UITests/**"],
+            dependencies: [.target(name: name)]
         )
     }
 
@@ -314,4 +340,9 @@ private extension Target {
             dependencies: dependencies + [.target(name: name)]
         )
     }
+}
+
+/// UI 테스트 타깃 Info.plist 의 키. 테스트 코드(`AllEndsSmokeUITests`)가 같은 문자열로 읽는다.
+private enum UITestInfoKey {
+    static let appURLScheme = "APP_URL_SCHEME"
 }
