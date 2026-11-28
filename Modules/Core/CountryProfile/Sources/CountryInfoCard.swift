@@ -9,13 +9,15 @@ import SwiftUI
 
 /// 지도·인구·주요 종교, 종교 비율, 미전도 현황을 담은 흰 카드.
 struct CountryInfoCard: View {
-    let detail: CountryDetail
+    let stats: CountryStats
+    let mapBaseURL: URL?
+    let mapHighlightURL: URL?
     let onShowDefinition: () -> Void
 
     @Environment(\.theme) private var theme
 
     private var breakdown: ReligionBreakdown {
-        ReligionBreakdown(shares: detail.religions)
+        ReligionBreakdown(shares: stats.religions)
     }
 
     var body: some View {
@@ -32,15 +34,15 @@ struct CountryInfoCard: View {
 
     private var overview: some View {
         HStack(spacing: Layout.sectionSpacing) {
-            CountryMapView(baseURL: detail.mapBaseURL, highlightURL: detail.mapHighlightURL)
+            CountryMapView(baseURL: mapBaseURL, highlightURL: mapHighlightURL)
                 .frame(width: Layout.mapWidth)
             VStack(alignment: .leading, spacing: theme.spacing(\.md)) {
                 fact(
-                    value: String(localized: "\(ProfileNumberFormat.count(detail.population)) 명", bundle: .module),
+                    value: String(localized: "\(ProfileNumberFormat.count(stats.population)) 명", bundle: .module),
                     label: String(localized: "인구", bundle: .module)
                 )
                 fact(
-                    value: breakdown.primary.displayName,
+                    value: stats.primaryReligion.displayName,
                     label: String(localized: "주요 종교", bundle: .module)
                 )
             }
@@ -76,12 +78,12 @@ struct CountryInfoCard: View {
             HStack(alignment: .top, spacing: theme.spacing(\.md)) {
                 UnreachedStatView(
                     title: String(localized: "미전도 인구", bundle: .module),
-                    stat: detail.unreachedPopulation,
+                    stat: stats.unreachedPopulation,
                     unit: String(localized: "명", bundle: .module)
                 )
                 UnreachedStatView(
                     title: String(localized: "미전도 종족", bundle: .module),
-                    stat: detail.unreachedPeoples,
+                    stat: stats.unreachedGroups,
                     unit: String(localized: "종족", bundle: .module)
                 )
             }
@@ -111,6 +113,8 @@ private enum Layout {
 }
 
 #Preview {
-    CountryInfoCard(detail: .sample) {}
-        .appPreview()
+    if let stats = CountryDetail.sample.stats {
+        CountryInfoCard(stats: stats, mapBaseURL: nil, mapHighlightURL: nil) {}
+            .appPreview()
+    }
 }

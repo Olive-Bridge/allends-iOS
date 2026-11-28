@@ -3,28 +3,26 @@
 //  Domain
 //
 
+import Foundation
+
 /// 기획서 "종교 비율" 표시 규칙으로 묶은 결과.
 ///
 /// - 기독교는 항상 맨 앞이고 0% 여도 들어간다.
 /// - 그다음 기독교·기타·미상을 뺀 가장 큰 종교 2개를 비율 순으로 둔다.
 /// - 나머지 종교와 기타·미상은 맨 뒤 기타 한 칸으로 합친다. 합이 0 이면 기타 칸은 없다.
-/// - 주요 종교는 묶기 전 가장 큰 종교다.
+/// 주요 종교는 계산하지 않는다. 서버가 `CountryStats.primaryReligion` 으로 준 값을 쓴다.
 public struct ReligionBreakdown: Sendable, Hashable {
     /// 화면에 보일 칸. 최대 4개.
     public let segments: [ReligionShare]
-    /// 묶기 전 가장 큰 종교. 입력이 비어 있으면 미상이다.
-    public let primary: Religion
 
     public init(shares: [ReligionShare]) {
-        primary = Self.largest(in: shares) ?? .unknown
-
         let christianity = shares
             .filter { $0.religion == .christianity }
-            .reduce(0) { $0 + $1.percent }
+            .reduce(Decimal.zero) { $0 + $1.percent }
         let ranked = Self.ranked(shares.filter { !Self.excludedFromRanking.contains($0.religion) })
         let top = Array(ranked.prefix(Self.rankedSlotCount))
-        let remainder = ranked.dropFirst(Self.rankedSlotCount).reduce(0) { $0 + $1.percent }
-            + shares.filter { Self.mergedIntoOther.contains($0.religion) }.reduce(0) { $0 + $1.percent }
+        let remainder = ranked.dropFirst(Self.rankedSlotCount).reduce(Decimal.zero) { $0 + $1.percent }
+            + shares.filter { Self.mergedIntoOther.contains($0.religion) }.reduce(Decimal.zero) { $0 + $1.percent }
 
         var segments = [ReligionShare(religion: .christianity, percent: christianity)]
         segments.append(contentsOf: top)
@@ -49,10 +47,6 @@ public struct ReligionBreakdown: Sendable, Hashable {
             }
             return order(of: lhs.religion) < order(of: rhs.religion)
         }
-    }
-
-    private static func largest(in shares: [ReligionShare]) -> Religion? {
-        ranked(shares).first?.religion
     }
 
     private static func order(of religion: Religion) -> Int {

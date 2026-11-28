@@ -7,11 +7,15 @@ import Foundation
 
 /// 국가 수치의 표시 형식.
 public nonisolated enum ProfileNumberFormat {
-    /// 0~100 비율. 소수 첫째 자리로 반올림한 값이 1% 미만이면 소수 첫째 자리까지 쓰고,
+    /// 0~100 비율(서버가 주는 `Decimal`). 소수 첫째 자리로 반올림한 값이 1% 미만이면 소수 첫째 자리까지 쓰고,
     /// 그 이상이면 끝자리 0 을 지운다.
     ///
     /// 예: 0 → "0.0%", 0.8 → "0.8%", 0.96 → "1%", 29.9 → "29.9%", 96 → "96%".
-    public static func percent(_ value: Double, locale: Locale = .current) -> String {
+    public static func percent(_ value: Decimal, locale: Locale = .current) -> String {
+        percent(double: NSDecimalNumber(decimal: value).doubleValue, locale: locale)
+    }
+
+    private static func percent(double value: Double, locale: Locale) -> String {
         let rounded = (value * roundingScale).rounded() / roundingScale
         let fraction = rounded / percentScale
         let style = FloatingPointFormatStyle<Double>.Percent(locale: locale)

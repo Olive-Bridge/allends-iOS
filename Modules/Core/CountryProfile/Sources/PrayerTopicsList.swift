@@ -39,7 +39,7 @@ struct PrayerTopicsList: View {
                 .fontWeight(.bold)
                 .frame(width: Layout.numberSize, height: Layout.numberSize)
                 .background(theme.colors.prayerNumberBackground, in: Circle())
-            Text(topic)
+            Text(CountryBodyText.attributed(topic, accent: theme.colors.accent))
                 .appText(\.bodyMedium, color: \.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)

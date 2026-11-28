@@ -16,18 +16,18 @@ import WorldInterface
 public struct WorldView: View {
     /// - Parameter pinnedISO2s: 처음 고정해 둘 나라. 기능 단계에서 기기 저장소로 옮긴다.
     public init(
-        summary: WorldSummary,
+        stats: WorldStats,
         countries: [CountrySummary],
         pinnedISO2s: [String] = [],
         router: any Routing
     ) {
-        self.summary = summary
+        self.stats = stats
         self.countries = countries
         self.router = router
         _pinned = State(initialValue: pinnedISO2s)
     }
 
-    private let summary: WorldSummary
+    private let stats: WorldStats
     private let countries: [CountrySummary]
     private let router: any Routing
 
@@ -124,7 +124,7 @@ public struct WorldView: View {
                 Text(String(localized: "세계", bundle: .module))
                     .appText(\.display, color: \.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                WorldSummaryCard(summary: summary) { isShowingDefinition = true }
+                WorldSummaryCard(stats: stats) { isShowingDefinition = true }
                 AppSearchField(placeholder: String(localized: "나라 이름으로 검색", bundle: .module), text: $query)
                 ContinentTabBar(selection: $filter)
                 HStack {
@@ -182,7 +182,7 @@ public struct WorldView: View {
     /// 목록 제목 오른쪽 수. 검색 중이면 찾은 나라 수, 아니면 대륙 탭의 전체 나라 수다.
     private func countSummary(visibleCount: Int) -> String {
         guard WorldListState.isSearching(query) else {
-            return String(localized: "\(filter.countryCount(in: summary))개국", bundle: .module)
+            return String(localized: "\(filter.countryCount(in: countries))개국", bundle: .module)
         }
         return String(localized: "검색 결과 \(visibleCount)개국", bundle: .module)
     }
@@ -219,7 +219,7 @@ public struct WorldView: View {
 
 #Preview {
     NavigationStack {
-        WorldView(summary: .sample, countries: CountrySummary.samples, pinnedISO2s: ["MM", "SO"], router: Router())
+        WorldView(stats: .sample, countries: CountrySummary.samples, pinnedISO2s: ["MM", "SO"], router: Router())
     }
     .appPreview(padding: false)
 }

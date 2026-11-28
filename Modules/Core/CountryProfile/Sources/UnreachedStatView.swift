@@ -10,7 +10,7 @@ import SwiftUI
 /// 미전도 수치 한 칸. 라벨, 큰 %, 작은 "부분 / 전체 단위".
 struct UnreachedStatView: View {
     let title: String
-    let stat: UnreachedStat
+    let stat: PartOfTotal
     /// "명", "종족" 같은 단위.
     let unit: String
 
@@ -39,7 +39,7 @@ struct UnreachedStatView: View {
 #Preview {
     UnreachedStatView(
         title: "미전도 인구",
-        stat: CountryDetail.sample.unreachedPopulation,
+        stat: PartOfTotal(part: 487_000, total: 51_530_000, percent: 1),
         unit: "명"
     )
     .appPreview()

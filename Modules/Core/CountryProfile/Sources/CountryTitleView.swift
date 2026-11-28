@@ -25,10 +25,14 @@ struct CountryTitleView: View {
                     .appText(\.titleLarge, color: \.textPrimary)
                     .accessibilityAddTraits(.isHeader)
             }
-            Text(String(localized: "\(detail.regionName) · \(detail.continent.displayName)", bundle: .module))
+            Text(regionText)
                 .appText(\.bodySmall, color: \.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var regionText: String {
+        RegionLine.text(subregion: detail.m49Subregion, continent: detail.continent)
     }
 }
 

@@ -17,7 +17,7 @@ struct ReligionBarView: View {
         GeometryReader { proxy in
             HStack(spacing: Layout.gap) {
                 let widths = ReligionBarLayout.widths(
-                    percents: segments.map(\.percent),
+                    percents: segments.map { NSDecimalNumber(decimal: $0.percent).doubleValue },
                     total: proxy.size.width,
                     gap: Layout.gap,
                     minimum: Layout.minimumWidth
@@ -48,6 +48,6 @@ private enum Layout {
 }
 
 #Preview {
-    ReligionBarView(segments: ReligionBreakdown(shares: CountryDetail.sample.religions).segments)
+    ReligionBarView(segments: ReligionBreakdown(shares: CountryDetail.sample.stats?.religions ?? []).segments)
         .appPreview()
 }

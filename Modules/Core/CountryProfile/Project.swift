@@ -15,6 +15,10 @@ let project = Project.core(
         .module(.designSystem),
         .module(.domain),
     ],
+    // 표시 함수 테스트가 Domain 의 LocalDate·ImageScale 을 쓴다.
+    testDependencies: [
+        .module(.domain),
+    ],
     hasResources: true,
     isMainActorByDefault: true
 )

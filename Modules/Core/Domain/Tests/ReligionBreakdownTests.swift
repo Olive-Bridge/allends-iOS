@@ -4,6 +4,7 @@
 //
 
 import Domain
+import Foundation
 import Testing
 
 @Suite("ReligionBreakdown")
@@ -12,16 +13,16 @@ struct ReligionBreakdownTests {
     private let example1 = [
         ReligionShare(religion: .islam, percent: 96),
         ReligionShare(religion: .christianity, percent: 2),
-        ReligionShare(religion: .nonReligious, percent: 1.2),
-        ReligionShare(religion: .other, percent: 0.6),
-        ReligionShare(religion: .unknown, percent: 0.2),
+        ReligionShare(religion: .nonreligious, percent: d("1.2")),
+        ReligionShare(religion: .other, percent: d("0.6")),
+        ReligionShare(religion: .unknown, percent: d("0.2")),
     ]
 
     /// 시안 `Religion` 대지 예시 2.
     private let example2 = [
         ReligionShare(religion: .buddhism, percent: 38),
         ReligionShare(religion: .christianity, percent: 30),
-        ReligionShare(religion: .nonReligious, percent: 22),
+        ReligionShare(religion: .nonreligious, percent: 22),
         ReligionShare(religion: .ethnic, percent: 7),
         ReligionShare(religion: .islam, percent: 2),
         ReligionShare(religion: .other, percent: 1),
@@ -34,9 +35,9 @@ struct ReligionBreakdownTests {
         ReligionShare(religion: .islam, percent: 14),
         ReligionShare(religion: .christianity, percent: 9),
         ReligionShare(religion: .buddhism, percent: 4),
-        ReligionShare(religion: .nonReligious, percent: 2),
-        ReligionShare(religion: .other, percent: 0.7),
-        ReligionShare(religion: .unknown, percent: 0.3),
+        ReligionShare(religion: .nonreligious, percent: 2),
+        ReligionShare(religion: .other, percent: d("0.7")),
+        ReligionShare(religion: .unknown, percent: d("0.3")),
     ]
 
     @Test("기독교가 0% 여도 맨 앞에 0으로 들어간다")
@@ -55,8 +56,8 @@ struct ReligionBreakdownTests {
     func segments_큰종교3개이상_상위2개만비율순() {
         let breakdown = ReligionBreakdown(shares: example2)
 
-        #expect(breakdown.segments.map(\.religion) == [.christianity, .buddhism, .nonReligious, .other])
-        #expect(breakdown.segments.map(\.percent).prefix(3) == [30, 38, 22])
+        #expect(breakdown.segments.map(\.religion) == [.christianity, .buddhism, .nonreligious, .other])
+        #expect(Array(breakdown.segments.map(\.percent).prefix(3)) == [30, 38, 22])
         #expect(isClose(breakdown.segments.last?.percent, 10))
     }
 
@@ -64,8 +65,8 @@ struct ReligionBreakdownTests {
     func segments_기타와미상_상위선정에서빠지고기타에합산() {
         let breakdown = ReligionBreakdown(shares: example1)
 
-        #expect(breakdown.segments.map(\.religion) == [.christianity, .islam, .nonReligious, .other])
-        #expect(isClose(breakdown.segments.last?.percent, 0.8))
+        #expect(breakdown.segments.map(\.religion) == [.christianity, .islam, .nonreligious, .other])
+        #expect(isClose(breakdown.segments.last?.percent, d("0.8")))
     }
 
     @Test("예시 3은 힌두교·민족 종교가 상위 2개이고 나머지가 기타로 합쳐진다")
@@ -80,24 +81,19 @@ struct ReligionBreakdownTests {
     func segments_남는종교없음_기타칸없음() {
         let breakdown = ReligionBreakdown(shares: [
             ReligionShare(religion: .christianity, percent: 60),
-            ReligionShare(religion: .nonReligious, percent: 40),
+            ReligionShare(religion: .nonreligious, percent: 40),
         ])
 
-        #expect(breakdown.segments.map(\.religion) == [.christianity, .nonReligious])
+        #expect(breakdown.segments.map(\.religion) == [.christianity, .nonreligious])
     }
 
-    @Test("주요 종교는 기타로 묶이기 전 가장 큰 종교다")
-    func primary_기타로묶이기전_가장큰종교() {
-        #expect(ReligionBreakdown(shares: example1).primary == .islam)
-        #expect(ReligionBreakdown(shares: example2).primary == .buddhism)
-        #expect(ReligionBreakdown(shares: example3).primary == .hinduism)
-        #expect(ReligionBreakdown(shares: CountryDetail.sample.religions).primary == .nonReligious)
+    /// Decimal 은 십진 연산이라 0.6 + 0.2 가 정확히 0.8 이다.
+    private func isClose(_ value: Decimal?, _ expected: Decimal) -> Bool {
+        value == expected
     }
+}
 
-    private func isClose(_ value: Double?, _ expected: Double) -> Bool {
-        guard let value else { return false }
-        return abs(value - expected) < tolerance
-    }
-
-    private let tolerance = 0.000_1
+/// 소수 리터럴을 Double 을 거치지 않고 정확한 Decimal 로 만든다.
+private func d(_ string: String) -> Decimal {
+    Decimal(string: string) ?? 0
 }

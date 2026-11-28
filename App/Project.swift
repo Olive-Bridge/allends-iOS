@@ -22,6 +22,7 @@ let project = Project.app(
         .module(.data),
         .module(.domain),
         .module(.networking),
+        .module(.core("Persistence")),
         .module(.designSystem),
         .module(.navigation),
         .module(.diagnostics),
@@ -39,6 +40,8 @@ let project = Project.app(
     testDependencies: [
         // 테스트가 직접 import 하는 모듈. 앱을 거쳐 링크돼도 명시해야 `tuist inspect dependencies` 가 통과한다.
         .module(.diagnostics), // 진단 싱크·브레드크럼 테스트
+        .module(.domain), // 활성화 실행기 테스트의 Repository 대역
+        .testing(.domain), // StubAppLanguageRepository
         .module(.featureInterface("World")), // Route·라우터·딥링크 테스트의 WorldRoute
         .module(.featureInterface("MyPrayer")), // AppRoute 테스트의 MyPrayerRoute
         .module(.navigation), // AppRoute·라우터 테스트

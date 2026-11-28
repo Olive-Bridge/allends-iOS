@@ -21,7 +21,7 @@ struct WorldDemoApp: App {
         WindowGroup {
             NavigationStack(path: $router.path) {
                 WorldView(
-                    summary: .sample,
+                    stats: .sample,
                     countries: CountrySummary.samples,
                     pinnedISO2s: CountrySummary.samplePinnedISO2s,
                     router: router

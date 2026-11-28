@@ -22,6 +22,7 @@ public struct CountryProfileView: View {
     private let todayDate: Date?
 
     @Environment(\.theme) private var theme
+    @Environment(\.displayScale) private var displayScale
     @State private var isShowingDefinition = false
 
     public var body: some View {
@@ -32,14 +33,28 @@ public struct CountryProfileView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         CountryTitleView(detail: detail)
                             .padding(.top, Layout.titleTop)
-                        CountryInfoCard(detail: detail) { isShowingDefinition = true }
-                            .padding(.top, theme.spacing(\.lg))
-                        CountrySituationSection(situations: detail.situations)
-                            .padding(.top, Layout.sectionTop)
-                        PrayerTopicsList(topics: detail.prayerTopics)
-                            .padding(.top, Layout.sectionTop)
-                        CountrySourceFooter(sources: detail.sources, writtenAt: detail.writtenAt)
-                            .padding(.vertical, theme.spacing(\.lg))
+                        // 수치 원천과 서버 캐시가 모두 없으면 stats 가 nil 이다. 그때는 정보 카드를 빼고 본문만 보인다.
+                        if let stats = detail.stats {
+                            CountryInfoCard(
+                                stats: stats,
+                                mapBaseURL: MapImageURL.preferred(detail.map.base, scale: displayScale),
+                                mapHighlightURL: MapImageURL.preferred(detail.map.highlight, scale: displayScale)
+                            ) { isShowingDefinition = true }
+                                .padding(.top, theme.spacing(\.lg))
+                        }
+                        // 게시된 글이 없으면 content 가 nil 이다.
+                        if let content = detail.content {
+                            CountrySituationSection(markup: content.body)
+                                .padding(.top, Layout.sectionTop)
+                            PrayerTopicsList(topics: content.prayers)
+                                .padding(.top, Layout.sectionTop)
+                        }
+                        CountrySourceFooter(
+                            sources: detail.sources,
+                            writtenOn: detail.content?.writtenOn,
+                            attribution: detail.attribution,
+                            showsAttribution: detail.stats != nil
+                        )
                     }
                     .appScreenPadding()
                 }
@@ -54,7 +69,7 @@ public struct CountryProfileView: View {
     }
 
     private func hero(topInset: CGFloat) -> some View {
-        CountryHeroImage(url: detail.photoURL)
+        CountryHeroImage(url: detail.photo?.url)
             .overlay(alignment: .topLeading) {
                 if let todayDate {
                     todayBadge(date: todayDate)
@@ -82,7 +97,7 @@ private enum Layout {
 }
 
 #Preview("라이트") {
-    CountryProfileView(detail: .sample, todayDate: CountryDetail.sample.writtenAt)
+    CountryProfileView(detail: .sample, todayDate: .now)
         .safeAreaInset(edge: .bottom) {
             PrayButtonBar(countryName: CountryDetail.sample.displayName, isPrayed: false) {}
         }
@@ -96,4 +111,31 @@ private enum Layout {
         }
         .appPreview(padding: false)
         .preferredColorScheme(.dark)
+}
+
+#Preview("수치 없음") {
+    CountryProfileView(detail: CountryDetail.sample.replacing(stats: nil), todayDate: nil)
+        .appPreview(padding: false)
+}
+
+#Preview("본문 없음") {
+    CountryProfileView(detail: CountryDetail.sample.replacing(content: nil), todayDate: nil)
+        .appPreview(padding: false)
+}
+
+private extension CountryDetail {
+    /// 미리보기용. `stats` 나 `content` 만 바꾼 사본.
+    func replacing(stats: CountryStats?) -> CountryDetail {
+        CountryDetail(
+            iso2: iso2, m49Region: m49Region, m49Subregion: m49Subregion, stats: stats, content: content,
+            sources: sources, photo: photo, map: map, attribution: attribution
+        )
+    }
+
+    func replacing(content: CountryContent?) -> CountryDetail {
+        CountryDetail(
+            iso2: iso2, m49Region: m49Region, m49Subregion: m49Subregion, stats: stats, content: content,
+            sources: sources, photo: photo, map: map, attribution: attribution
+        )
+    }
 }

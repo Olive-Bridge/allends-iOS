@@ -23,6 +23,7 @@ import ProjectDescription
 ///      ├──→ FeatureInterface   (Route 를 화면으로 바꾸기 위해)
 ///      ├──→ Data ──→ Domain
 ///      │      ├───→ Diagnostics
+///      │      ├───→ Persistence (core)
 ///      │      └───→ Networking ──→ OpenAPIRuntime, OpenAPIURLSession, HTTPTypes (외부)
 ///      ├──→ Domain, DesignSystem, Navigation, Networking, Diagnostics
 ///      └──→ Tracking, FeatureFlags   (전송·값 출처 구현을 꽂기 위해)
@@ -159,6 +160,7 @@ public extension Module {
         .feature("MyPrayer"),
         .feature("Settings"),
         .countryProfile,
+        .core("Persistence"),
         // new-module.sh 가 이 줄 위에 추가한다. 지우거나 옮기지 않는다.
     ]
 
@@ -220,7 +222,8 @@ public extension Module {
             true
         case (.data, .domain),
              (.data, .diagnostics),
-             (.data, .networking):
+             (.data, .networking),
+             (.data, .core("Persistence")):
             true
         default:
             false

@@ -22,12 +22,9 @@ enum ContinentFilter: Hashable, CaseIterable {
         }
     }
 
-    /// 이 탭의 나라 수.
-    func countryCount(in summary: WorldSummary) -> Int {
-        switch self {
-        case .all: summary.countryCount
-        case let .continent(continent): summary.continentCountryCounts[continent] ?? 0
-        }
+    /// 이 탭의 나라 수. 서버 나라 목록에서 센다.
+    func countryCount(in countries: [CountrySummary]) -> Int {
+        countries.count { includes($0) }
     }
 
     func includes(_ country: CountrySummary) -> Bool {

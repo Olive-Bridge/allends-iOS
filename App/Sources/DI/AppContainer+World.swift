@@ -15,7 +15,7 @@ extension AppContainer {
     /// 서버 연결 전이라 샘플을 넘긴다(기능 단계에서 바꾼다).
     func makeWorldView(router: any Routing) -> WorldView {
         WorldView(
-            summary: .sample,
+            stats: .sample,
             countries: CountrySummary.samples,
             pinnedISO2s: CountrySummary.samplePinnedISO2s,
             router: router

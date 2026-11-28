@@ -44,6 +44,6 @@ private enum Layout {
 }
 
 #Preview {
-    ReligionLegendView(segments: ReligionBreakdown(shares: CountryDetail.sample.religions).segments)
+    ReligionLegendView(segments: ReligionBreakdown(shares: CountryDetail.sample.stats?.religions ?? []).segments)
         .appPreview()
 }

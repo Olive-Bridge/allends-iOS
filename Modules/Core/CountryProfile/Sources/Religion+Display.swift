@@ -16,7 +16,7 @@ extension Religion {
         case .buddhism: String(localized: "불교", bundle: .module)
         case .hinduism: String(localized: "힌두교", bundle: .module)
         case .ethnic: String(localized: "민족 종교", bundle: .module)
-        case .nonReligious: String(localized: "무종교", bundle: .module)
+        case .nonreligious: String(localized: "무종교", bundle: .module)
         case .other: String(localized: "기타", bundle: .module)
         case .unknown: String(localized: "미상", bundle: .module)
         }
@@ -30,7 +30,7 @@ extension Religion {
         case .buddhism: \.religionBuddhism
         case .hinduism: \.religionHinduism
         case .ethnic: \.religionEthnic
-        case .nonReligious: \.religionNonReligious
+        case .nonreligious: \.religionNonReligious
         case .other: \.religionOther
         case .unknown: \.religionUnknown
         }

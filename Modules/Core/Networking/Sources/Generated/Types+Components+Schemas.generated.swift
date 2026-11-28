@@ -37,16 +37,24 @@ extension Components {
         }
         /// - Remark: Generated from `#/components/schemas/ConfigResponse`.
         public struct ConfigResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ConfigResponse/update`.
+            public var update: Components.Schemas.UpdatePolicyOut?
             /// - Remark: Generated from `#/components/schemas/ConfigResponse/notices`.
             public var notices: [Components.Schemas.NoticeOut]
             /// Creates a new `ConfigResponse`.
             ///
             /// - Parameters:
+            ///   - update:
             ///   - notices:
-            public init(notices: [Components.Schemas.NoticeOut]) {
+            public init(
+                update: Components.Schemas.UpdatePolicyOut? = nil,
+                notices: [Components.Schemas.NoticeOut]
+            ) {
+                self.update = update
                 self.notices = notices
             }
             public enum CodingKeys: String, CodingKey {
+                case update
                 case notices
             }
         }
@@ -60,6 +68,8 @@ extension Components {
             public var prayers: [Swift.String]
             /// - Remark: Generated from `#/components/schemas/ContentOut/written_on`.
             public var writtenOn: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ContentOut/reviewed_on`.
+            public var reviewedOn: Swift.String?
             /// Creates a new `ContentOut`.
             ///
             /// - Parameters:
@@ -67,22 +77,26 @@ extension Components {
             ///   - body:
             ///   - prayers:
             ///   - writtenOn:
+            ///   - reviewedOn:
             public init(
                 lang: Swift.String,
                 body: Swift.String,
                 prayers: [Swift.String],
-                writtenOn: Swift.String
+                writtenOn: Swift.String,
+                reviewedOn: Swift.String? = nil
             ) {
                 self.lang = lang
                 self.body = body
                 self.prayers = prayers
                 self.writtenOn = writtenOn
+                self.reviewedOn = reviewedOn
             }
             public enum CodingKeys: String, CodingKey {
                 case lang
                 case body
                 case prayers
                 case writtenOn = "written_on"
+                case reviewedOn = "reviewed_on"
             }
         }
         /// - Remark: Generated from `#/components/schemas/CountryDetailResponse`.
@@ -93,8 +107,14 @@ extension Components {
             public var m49Region: Swift.String
             /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/m49_subregion`.
             public var m49Subregion: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/stats`.
+            public var stats: Components.Schemas.StatsOut?
+            /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/content`.
+            public var content: Components.Schemas.ContentOut?
             /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/sources`.
             public var sources: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/photo`.
+            public var photo: Components.Schemas.PhotoOut?
             /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/map`.
             public var map: Components.Schemas.MapOut
             /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/attribution`.
@@ -105,21 +125,30 @@ extension Components {
             ///   - iso2:
             ///   - m49Region:
             ///   - m49Subregion:
+            ///   - stats:
+            ///   - content:
             ///   - sources:
+            ///   - photo:
             ///   - map:
             ///   - attribution:
             public init(
                 iso2: Swift.String,
                 m49Region: Swift.String,
                 m49Subregion: Swift.String,
+                stats: Components.Schemas.StatsOut? = nil,
+                content: Components.Schemas.ContentOut? = nil,
                 sources: [Swift.String],
+                photo: Components.Schemas.PhotoOut? = nil,
                 map: Components.Schemas.MapOut,
                 attribution: Components.Schemas.AttributionOut
             ) {
                 self.iso2 = iso2
                 self.m49Region = m49Region
                 self.m49Subregion = m49Subregion
+                self.stats = stats
+                self.content = content
                 self.sources = sources
+                self.photo = photo
                 self.map = map
                 self.attribution = attribution
             }
@@ -127,7 +156,10 @@ extension Components {
                 case iso2
                 case m49Region = "m49_region"
                 case m49Subregion = "m49_subregion"
+                case stats
+                case content
                 case sources
+                case photo
                 case map
                 case attribution
             }
@@ -308,37 +340,49 @@ extension Components {
             public var title: Swift.String
             /// - Remark: Generated from `#/components/schemas/NoticeOut/body`.
             public var body: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NoticeOut/url`.
+            public var url: Swift.String?
             /// - Remark: Generated from `#/components/schemas/NoticeOut/dismissible`.
             public var dismissible: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/NoticeOut/starts_at`.
             public var startsAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/NoticeOut/ends_at`.
+            public var endsAt: Foundation.Date?
             /// Creates a new `NoticeOut`.
             ///
             /// - Parameters:
             ///   - id:
             ///   - title:
             ///   - body:
+            ///   - url:
             ///   - dismissible:
             ///   - startsAt:
+            ///   - endsAt:
             public init(
                 id: Swift.Int,
                 title: Swift.String,
                 body: Swift.String,
+                url: Swift.String? = nil,
                 dismissible: Swift.Bool,
-                startsAt: Foundation.Date
+                startsAt: Foundation.Date,
+                endsAt: Foundation.Date? = nil
             ) {
                 self.id = id
                 self.title = title
                 self.body = body
+                self.url = url
                 self.dismissible = dismissible
                 self.startsAt = startsAt
+                self.endsAt = endsAt
             }
             public enum CodingKeys: String, CodingKey {
                 case id
                 case title
                 case body
+                case url
                 case dismissible
                 case startsAt = "starts_at"
+                case endsAt = "ends_at"
             }
         }
         /// - Remark: Generated from `#/components/schemas/PartOfTotal`.
@@ -508,6 +552,8 @@ extension Components {
             public var date: Swift.String
             /// - Remark: Generated from `#/components/schemas/TodayResponse/iso2`.
             public var iso2: Swift.String
+            /// - Remark: Generated from `#/components/schemas/TodayResponse/cycle_no`.
+            public var cycleNo: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/TodayResponse/is_override`.
             public var isOverride: Swift.Bool
             /// Creates a new `TodayResponse`.
@@ -515,19 +561,23 @@ extension Components {
             /// - Parameters:
             ///   - date:
             ///   - iso2:
+            ///   - cycleNo:
             ///   - isOverride:
             public init(
                 date: Swift.String,
                 iso2: Swift.String,
+                cycleNo: Swift.Int? = nil,
                 isOverride: Swift.Bool
             ) {
                 self.date = date
                 self.iso2 = iso2
+                self.cycleNo = cycleNo
                 self.isOverride = isOverride
             }
             public enum CodingKeys: String, CodingKey {
                 case date
                 case iso2
+                case cycleNo = "cycle_no"
                 case isOverride = "is_override"
             }
         }
