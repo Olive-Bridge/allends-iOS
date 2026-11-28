@@ -139,7 +139,7 @@ struct ComponentSnapshotTests {
                 // 하네스는 배경을 칠하지 않으므로, 다크 모드 외형이 보이도록 화면 배경을 깐다.
                 .appScreenBackground(),
             named: "AppSheetHeader",
-            size: CGSize(width: 320, height: 160),
+            size: CGSize(width: 320, height: 180),
             colorScheme: condition.scheme,
             dynamicTypeSize: condition.size
         )

@@ -8,6 +8,19 @@ Tuist 로 모듈화한 iOS 앱 템플릿에서 시작했다. iOS 17 이상, Swif
 Claude Code 설정(스킬·훅·빌드 스크립트)은 [.claude/README.md](.claude/README.md)에 따로 정리되어 있다.
 
 코드는 [MIT 라이선스](LICENSE)다. 앱에 보여 주는 나라 수치는 Joshua Project 데이터이고, 이 저장소에는 들어 있지 않다.
+제목 서체 Noto Serif KR·SC·TC 는 [SIL Open Font License 1.1](Modules/Core/DesignSystem/Resources/Fonts/OFL.txt)이고,
+앱에서 쓰는 글자만 남긴 파일을 넣었다(`Scripts/font-subset.sh`).
+
+## 제목 서체
+
+제목 토큰(`display`, `titleLarge`, `titleMedium`)은 Noto Serif Bold, 나머지는 시스템 서체다(`AppFontProvider`).
+서체 파일에는 7개 언어의 197개국 이름과 문자열 카탈로그(`*.xcstrings`)의 글자만 들어 있다(세 파일 합쳐 약 760KB).
+
+- **문구를 더하거나 번역을 넣으면** `Scripts/font-subset.sh` 를 다시 돌리고 결과를 함께 커밋한다.
+  돌리지 않으면 새 글자만 굵은 시스템 서체로 보인다.
+- 서버에서 오는 문구(공지 제목 등)처럼 미리 알 수 없는 글자에는 세리프 토큰을 쓰지 않는다.
+- 간체·번체 사용자는 `AppFontProvider(serifScript:)` 로 문자 체계를 바꾼 테마를 쓴다(앱 언어 설정 기능에서 연결한다).
+
 
 ## 처음 실행
 

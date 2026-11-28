@@ -10,6 +10,8 @@
 - 탭: 오늘(`Today`) · 세계(`World`) · 나의 기도(`MyPrayer`) · 설정(`Settings`). 국가 상세는 `WorldRoute.country(iso2:)`
 - 7개 언어(ko 원문, en, es, pt, zh-Hans, zh-Hant, fr). 목록은 `AppConstants.supportedLanguages`
 - 색은 기획서 "디자인" 표를 `DesignSystem` 의 `ColorTokens` 로 옮겼다. 강조 글자는 `accent`, 강조 바탕은 `accentFill`
+- 제목 서체는 글자를 줄인 Noto Serif. `*.xcstrings` 에 문구를 더하면 `Scripts/font-subset.sh` 를 다시 돌린다
+- 서버 API 가 바뀌면 `Scripts/openapi-sync.sh` → `Scripts/openapi-generate.sh`
 - iOS 17.0 / Swift 6.0 / Xcode 27.0
 - 아키텍처: MVVM + Router, Clean Architecture, Tuist + 모듈화
 - 최소 지원 버전의 출처는 `Tuist/ProjectDescriptionHelpers/AppConstants.swift`입니다

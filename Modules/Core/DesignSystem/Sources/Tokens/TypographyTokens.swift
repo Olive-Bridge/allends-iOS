@@ -119,15 +119,20 @@ public struct TypographyTokens {
 
 public extension TypographyTokens {
     static let standard = TypographyTokens(
-        display: FontToken(size: 32, weight: .bold, textStyle: .largeTitle, lineHeightMultiple: 1.25, tracking: -0.4),
-        titleLarge: FontToken(size: 26, weight: .bold, textStyle: .title, lineHeightMultiple: 1.3, tracking: -0.3),
-        titleMedium: FontToken(size: 20, weight: .semibold, textStyle: .title2, lineHeightMultiple: 1.35),
+        // 화면 제목(display·titleLarge·titleMedium)은 Noto Serif. AppFontProvider 가 .serif 를 바꿔 그린다.
+        display: FontToken(
+            size: 32, weight: .bold, textStyle: .largeTitle, lineHeightMultiple: 1.25, tracking: -0.4, design: .serif
+        ),
+        titleLarge: FontToken(
+            size: 26, weight: .bold, textStyle: .title, lineHeightMultiple: 1.3, tracking: -0.3, design: .serif
+        ),
+        titleMedium: FontToken(size: 20, weight: .bold, textStyle: .title2, lineHeightMultiple: 1.35, design: .serif),
         titleSmall: FontToken(size: 17, weight: .semibold, textStyle: .title3, lineHeightMultiple: 1.4),
         bodyLarge: FontToken(size: 17, weight: .regular, textStyle: .body, lineHeightMultiple: 1.5),
         bodyMedium: FontToken(size: 15, weight: .regular, textStyle: .callout, lineHeightMultiple: 1.5),
         bodySmall: FontToken(size: 13, weight: .regular, textStyle: .subheadline, lineHeightMultiple: 1.45),
         label: FontToken(size: 15, weight: .semibold, textStyle: .headline, lineHeightMultiple: 1.2),
         caption: FontToken(size: 12, weight: .medium, textStyle: .caption, lineHeightMultiple: 1.3),
-        provider: SystemFontProvider()
+        provider: AppFontProvider()
     )
 }
