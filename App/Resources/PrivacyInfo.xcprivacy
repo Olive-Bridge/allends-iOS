@@ -8,7 +8,7 @@
   - 수집 데이터는 Firebase 로 보내는 것만 적는다. Firebase 를 어디까지 쓸지 정하면 함께 고친다.
       Crashlytics → 충돌 데이터, Analytics → 제품 상호작용. 둘 다 사용자와 연결하지 않는다.
       Messaging(긴급 지정 푸시)이 쓰는 Firebase 설치 ID 는 SDK 매니페스트가 적는다.
-  - Release 이고 GoogleService-Info.plist 가 있을 때만 Firebase 를 켠다(FirebaseBootstrap).
+  - Crashlytics·Analytics 는 Release 이고 설정 파일이 있을 때만 수집한다. Debug 는 Messaging 만 쓴다(FirebaseBootstrap).
 -->
 <plist version="1.0">
 <dict>

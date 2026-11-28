@@ -61,7 +61,7 @@ final class AppContainer {
         )
     }
 
-    /// Firebase 를 초기화했으면 Crashlytics 로, 아니면 로그로만 남긴다. 건너뛴 이유를 로그로 남긴다.
+    /// Firebase 를 모두 켰으면(Release) Crashlytics 로, 아니면 로그로만 남긴다. 그 이유를 로그로 남긴다.
     ///
     /// Release 에서 실제로 수집되는지가 이 분기로 정해지므로 테스트한다(`AppContainerDiagnosticSinkTests`).
     static func makeDiagnosticSink(
@@ -71,22 +71,24 @@ final class AppContainer {
         switch firebaseDecision {
         case .configure:
             return CrashlyticsDiagnosticSink()
-        case .skipDebug:
-            logger.notice("Firebase 초기화 건너뜀(Debug 빌드). 진단은 로그로만 남깁니다.")
+        case .configureMessagingOnly:
+            logger.notice("Firebase 는 Messaging 만 씁니다(Debug 빌드). 진단은 로그로만 남깁니다.")
+        case .skipTests:
+            logger.notice("Firebase 초기화 건너뜀(테스트 실행 중). 진단은 로그로만 남깁니다.")
         case .skipMissingConfigFile:
             logger.notice("Firebase 초기화 건너뜀(설정 파일 없음). 진단은 로그로만 남깁니다.")
         }
         return LoggerDiagnosticSink(logger: logger)
     }
 
-    /// Firebase 를 초기화했으면 Analytics 로, 아니면 로그로만 남긴다.
+    /// Firebase 를 모두 켰으면(Release) Analytics 로, 아니면 로그로만 남긴다.
     ///
     /// 건너뛴 이유는 `makeDiagnosticSink` 가 이미 남기므로 여기서는 남기지 않는다(`AppContainerEventTrackerTests`).
     static func makeEventTracker(firebaseDecision: FirebaseBootstrap.Decision, logger: Logger) -> any EventTracking {
         switch firebaseDecision {
         case .configure:
             FirebaseEventTracker()
-        case .skipDebug, .skipMissingConfigFile:
+        case .configureMessagingOnly, .skipTests, .skipMissingConfigFile:
             LoggerEventTracker(logger: logger)
         }
     }

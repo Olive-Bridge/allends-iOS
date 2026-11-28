@@ -43,6 +43,12 @@ let project = Project.app(
         "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
     ],
     scripts: [
+        // 빌드 설정(Debug/Release)에 맞는 GoogleService-Info.plist 를 앱에 넣는다(App/Firebase/README.md).
+        .post(
+            path: .relativeToRoot("Scripts/firebase-config.sh"),
+            name: "Copy Firebase config",
+            basedOnDependencyAnalysis: false
+        ),
         // Release 이고 GoogleService-Info.plist 가 있을 때만 올린다. 아니면 경고만 남긴다.
         .post(
             path: .relativeToRoot("Scripts/crashlytics-upload-symbols.sh"),

@@ -14,7 +14,7 @@
 - **같은 에러는 5분에 한 번**: `DiagnosticReporter`가 fingerprint(operation × 에러 타입(case) × 코드)별로 마지막 전송 시각을 기억한다. 반복 에러가 Crashlytics의 비치명 슬롯을 밀어내지 않는다.
 - **breadcrumb**: 끝난 요청마다 `"GET /items 200 123ms rid=…"` 한 줄이 남는다. Crashlytics에서는 비치명 에러와 크래시 리포트 양쪽에 붙는다.
 - **전송 수단은 싱크로 교체**: `DiagnosticEventSink & BreadcrumbRecording`을 구현하면 된다. 보고하는 쪽(Data)은 그대로다.
-- **Debug와 설정 파일이 없을 때는 로그로만**: Firebase를 초기화하지 않고 `LoggerDiagnosticSink`가 Console에 남긴다. 무엇이 보고될지 Debug에서 확인할 수 있다.
+- **Debug와 설정 파일이 없을 때는 로그로만**: Crashlytics로 보내지 않고 `LoggerDiagnosticSink`가 Console에 남긴다(Debug는 푸시 때문에 Firebase를 켜지만 Crashlytics 수집은 끈다). 무엇이 보고될지 Debug에서 확인할 수 있다.
 - **취소는 info**: 취소로 끝난 요청의 breadcrumb는 에러가 아니라 info 레벨이다.
 - **요약값만**: 에러 설명, URL 쿼리, 헤더, 바디는 담지 않는다. 타입 이름, 코드, operation ID, request ID뿐이다.
 
@@ -168,16 +168,15 @@ Debug로 실행해 개발 서버 없이 목록을 불러오면 `보고:` 줄이 
 
 ## Crashlytics 켜기
 
-지금은 `GoogleService-Info.plist`가 없어서 Release에서도 Firebase를 초기화하지 않는다. 앱은 크래시 없이 로그 싱크로 동작하고 dSYM 업로드는 경고만 남기고 건너뛴다.
-파일만 넣으면 다음 Release 빌드부터 켜진다.
+설정 파일은 빌드 설정마다 `App/Firebase/<Debug|Release>/`에 둔다(저장소에는 올리지 않는다. [App/Firebase/README.md](../../../App/Firebase/README.md)).
+Release 파일이 있으면 Release 빌드에서 Crashlytics가 켜지고 dSYM이 올라간다. 파일이 없으면(CI) 로그 싱크로 동작하고 dSYM 업로드는 경고만 남긴다.
 
-1. Firebase 콘솔에서 번들 ID `com.olivebridge.allends`로 iOS 앱을 등록한다. App Check를 켜고 API 키 제한을 건다.
-2. `GoogleService-Info.plist`를 `App/Resources/`에 넣고 커밋한다.
-3. `./.claude/scripts/xcbuild.sh build -configuration Release`를 돌려 dSYM 업로드 스크립트가 실행되는지(경고가 사라지는지) 본다.
-4. Release 빌드를 디버거 없이 실행하고 보고 대상 실패를 일으킨다. 앱을 다시 실행한 뒤 대시보드의 비치명 에러와 로그 탭을 확인한다. 필요하면 `-FIRDebugEnabled` 실행 인자로 "Completed report submission"을 확인한다.
-5. 개인정보 처리방침과 App Store Connect App Privacy에 Crash Data와 기타 진단 데이터(사용자에 연결되지 않음, 추적 아님)를 선언한다.
+1. Firebase 콘솔(`allends-960e3`)에서 App Check를 켜고 API 키 제한을 건다.
+2. `./.claude/scripts/xcbuild.sh build -configuration Release`를 돌려 dSYM 업로드 스크립트가 실행되는지(경고가 없는지) 본다.
+3. Release 빌드를 디버거 없이 실행하고 보고 대상 실패를 일으킨다. 앱을 다시 실행한 뒤 대시보드의 비치명 에러와 로그 탭을 확인한다. 필요하면 `-FIRDebugEnabled` 실행 인자로 "Completed report submission"을 확인한다.
+4. 개인정보 처리방침과 App Store Connect App Privacy에 Crash Data와 기타 진단 데이터(사용자에 연결되지 않음, 추적 아님)를 선언한다.
 
-Debug는 plist가 있어도 수집하지 않는다(시끄럽고 dSYM이 없으며 테스트 호스트도 Debug다).
+Debug는 Firebase를 켜되(개발 앱의 푸시) Crashlytics·Analytics 수집은 끈다. 시끄럽고 dSYM이 없기 때문이다. 단위 테스트 중에는 Firebase를 아예 켜지 않는다.
 
 ### 대시보드에서 읽기
 
