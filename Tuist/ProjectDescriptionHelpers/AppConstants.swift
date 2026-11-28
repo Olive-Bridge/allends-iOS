@@ -34,6 +34,14 @@ public enum AppConstants {
     /// 이 목록에 없는 언어를 쓰는 기기는 개발 지역(영어)으로 떨어진다. 기획서의 "없으면 영어" 규칙이다.
     public static let supportedLanguages = ["ko", "en", "es", "pt", "zh-Hans", "zh-Hant", "fr"]
 
+    /// 앱과 데모 앱 Info.plist 에 `$(KEY)` 로 넣는 클라이언트 키 이름(`InfoPlist.runnable`).
+    ///
+    /// 값은 `Configurations/ClientKeys.xcconfig` 에서 온다. 키를 더하거나 뺄 때는
+    /// `Configurations/ClientKeys.xcconfig.example` 과 함께 바꾼다.
+    /// 환경 설정(`API_BASE_URL`, `LOG_LEVEL`)은 클라이언트 키가 아니므로 여기 두지 않는다.
+    /// AllEnds 는 아직 앱 번들에 넣을 클라이언트 키가 없다(Joshua Project 키는 서버에만 있다).
+    public static let clientKeys: [String] = []
+
     /// 모듈 이름으로 번들 ID 를 만든다.
     public static func bundleID(for name: String) -> String {
         "\(bundleIDPrefix).\(name.lowercased())"

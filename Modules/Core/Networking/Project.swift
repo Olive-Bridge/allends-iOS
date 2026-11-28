@@ -20,6 +20,7 @@ let project = Project.core(
     testDependencies: [
         .external(name: "OpenAPIRuntime"), // 미들웨어 테스트가 HTTPBody 를 만든다
         .external(name: "HTTPTypes"),
+        .testing(.networking), // 테스트가 자기 픽스처·대역을 쓴다
     ],
     hasTestingSupport: true
 )
