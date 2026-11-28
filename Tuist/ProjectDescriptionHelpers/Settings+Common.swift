@@ -20,6 +20,8 @@ public extension Settings {
     static let common: Settings = .settings(
         base: [
             "APP_NAME": .string(AppConstants.appName),
+            "DEVELOPMENT_TEAM": .string(AppConstants.developmentTeam),
+            "CODE_SIGN_STYLE": "Automatic",
             "SWIFT_VERSION": "6.0",
             "SWIFT_EMIT_LOC_STRINGS": "YES",
             "CLANG_WARN_DOCUMENTATION_COMMENTS": "YES",
