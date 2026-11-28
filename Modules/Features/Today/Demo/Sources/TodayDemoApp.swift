@@ -7,6 +7,7 @@
 //
 
 import DesignSystem
+import Domain
 import Navigation
 import SwiftUI
 import Today
@@ -19,11 +20,11 @@ struct TodayDemoApp: App {
     var body: some Scene {
         WindowGroup {
             NavigationStack(path: $router.path) {
-                TodayView()
+                TodayView(detail: .sample, router: router)
                     .navigationDestination(for: TodayRoute.self) { route in
                         switch route {
                         case .main:
-                            TodayView()
+                            TodayView(detail: .sample, router: router)
                         }
                     }
             }

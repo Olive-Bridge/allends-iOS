@@ -19,15 +19,26 @@ struct SettingsDemoApp: App {
     var body: some Scene {
         WindowGroup {
             NavigationStack(path: $router.path) {
-                SettingsView()
+                SettingsView(appVersion: DemoValue.appVersion, latestVersion: DemoValue.latestVersion, router: router)
                     .navigationDestination(for: SettingsRoute.self) { route in
                         switch route {
                         case .main:
-                            SettingsView()
+                            SettingsView(
+                                appVersion: DemoValue.appVersion,
+                                latestVersion: DemoValue.latestVersion,
+                                router: router
+                            )
+                        case .language:
+                            LanguageSelectionView()
                         }
                     }
             }
             .theme(.standard)
         }
     }
+}
+
+private enum DemoValue {
+    static let appVersion = "1.0.0"
+    static let latestVersion = "1.1.0"
 }

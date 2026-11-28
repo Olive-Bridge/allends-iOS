@@ -13,4 +13,10 @@ struct MyPrayerTests {
     func route_sameCase_isEqual() {
         #expect(MyPrayerRoute.main == .main)
     }
+
+    @Test("새 Route 도 같은 case 끼리 같고 main 과는 다르다")
+    func route_newCase_isEqualToItselfOnly() {
+        #expect(MyPrayerRoute.prayedCountries == .prayedCountries)
+        #expect(MyPrayerRoute.prayedCountries != .main)
+    }
 }

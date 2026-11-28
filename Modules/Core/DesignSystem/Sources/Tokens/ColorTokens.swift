@@ -71,6 +71,32 @@ enum ColorPalette {
     static let mapLandDark = Color(rgb: 0x3C3934)
     static let mapSeaDark = Color(rgb: 0x1C1B19)
 
+    // 옅은 강조 면·컨트롤 홈
+    /// 시안 값 0xF1F4FB 는 위에 올린 textSecondary 가 4.47:1 이라 4.5:1 을 넘도록 한 단계 밝혔다.
+    static let navyTint = Color(rgb: 0xF3F5FC)
+    static let navyTintDark = Color(rgb: 0x272830)
+    static let creamTrack = Color(rgb: 0xEFE8DD)
+    static let charcoalTrack = Color(rgb: 0x2A2926)
+
+    // 종교 비율 막대. 다크 값 중 이슬람·힌두교·민족 종교·미상은 시안에 없어
+    // 시안에 있는 4색의 명도 변화에 맞춰 정했다.
+    static let religionChristianity = navy
+    static let religionChristianityDark = navyLight
+    static let religionNonReligious = Color(rgb: 0xBDB5AA)
+    static let religionNonReligiousDark = Color(rgb: 0x827D75)
+    static let religionBuddhism = Color(rgb: 0xEAC27D)
+    static let religionBuddhismDark = Color(rgb: 0xD9B06A)
+    static let religionOther = Color(rgb: 0xCDBFE3)
+    static let religionOtherDark = Color(rgb: 0x9F92BD)
+    static let religionIslam = Color(rgb: 0x7FB2A4)
+    static let religionIslamDark = Color(rgb: 0x6A9A8D)
+    static let religionHinduism = Color(rgb: 0xE39C7B)
+    static let religionHinduismDark = Color(rgb: 0xCB8667)
+    static let religionEthnic = Color(rgb: 0xB99B86)
+    static let religionEthnicDark = Color(rgb: 0x9A7F6C)
+    static let religionUnknown = Color(rgb: 0xE6DED2)
+    static let religionUnknownDark = Color(rgb: 0x5E5A54)
+
     // Status
     static let greenSubtle = Color(rgb: 0xE3F7EF)
     static let greenSubtleDark = Color(rgb: 0x10352A)
@@ -130,6 +156,16 @@ public struct ColorTokens {
         prayerNumberBackground: Color,
         mapLand: Color,
         mapSea: Color,
+        accentTint: Color,
+        controlTrack: Color,
+        religionChristianity: Color,
+        religionIslam: Color,
+        religionBuddhism: Color,
+        religionHinduism: Color,
+        religionEthnic: Color,
+        religionNonReligious: Color,
+        religionOther: Color,
+        religionUnknown: Color,
         overlay: Color,
         controlKnob: Color
     ) {
@@ -166,6 +202,16 @@ public struct ColorTokens {
         self.prayerNumberBackground = prayerNumberBackground
         self.mapLand = mapLand
         self.mapSea = mapSea
+        self.accentTint = accentTint
+        self.controlTrack = controlTrack
+        self.religionChristianity = religionChristianity
+        self.religionIslam = religionIslam
+        self.religionBuddhism = religionBuddhism
+        self.religionHinduism = religionHinduism
+        self.religionEthnic = religionEthnic
+        self.religionNonReligious = religionNonReligious
+        self.religionOther = religionOther
+        self.religionUnknown = religionUnknown
         self.overlay = overlay
         self.controlKnob = controlKnob
     }
@@ -232,6 +278,23 @@ public struct ColorTokens {
     public var mapLand: Color
     /// 지도 이미지의 바다.
     public var mapSea: Color
+    /// 흰 카드 위에서도 보이는 옅은 강조 면(고정한 나라 행, 안내 박스).
+    ///
+    /// `accent` 글자는 이 위에서 4.4:1 이라 큰 글자에만 쓴다.
+    public var accentTint: Color
+    /// 세그먼트 컨트롤과 진행 막대의 홈.
+    public var controlTrack: Color
+
+    // Religion
+    /// 종교 비율 막대와 범례의 칸 색. 글자가 아니므로 대비 검사 대상이 아니다.
+    public var religionChristianity: Color
+    public var religionIslam: Color
+    public var religionBuddhism: Color
+    public var religionHinduism: Color
+    public var religionEthnic: Color
+    public var religionNonReligious: Color
+    public var religionOther: Color
+    public var religionUnknown: Color
 
     /// Etc
     public var overlay: Color
@@ -283,6 +346,17 @@ public extension ColorTokens {
         ),
         mapLand: Color(light: ColorPalette.mapLand, dark: ColorPalette.mapLandDark),
         mapSea: Color(light: ColorPalette.mapSea, dark: ColorPalette.mapSeaDark),
+        accentTint: Color(light: ColorPalette.navyTint, dark: ColorPalette.navyTintDark),
+        controlTrack: Color(light: ColorPalette.creamTrack, dark: ColorPalette.charcoalTrack),
+
+        religionChristianity: Color(light: ColorPalette.religionChristianity, dark: ColorPalette.religionChristianityDark),
+        religionIslam: Color(light: ColorPalette.religionIslam, dark: ColorPalette.religionIslamDark),
+        religionBuddhism: Color(light: ColorPalette.religionBuddhism, dark: ColorPalette.religionBuddhismDark),
+        religionHinduism: Color(light: ColorPalette.religionHinduism, dark: ColorPalette.religionHinduismDark),
+        religionEthnic: Color(light: ColorPalette.religionEthnic, dark: ColorPalette.religionEthnicDark),
+        religionNonReligious: Color(light: ColorPalette.religionNonReligious, dark: ColorPalette.religionNonReligiousDark),
+        religionOther: Color(light: ColorPalette.religionOther, dark: ColorPalette.religionOtherDark),
+        religionUnknown: Color(light: ColorPalette.religionUnknown, dark: ColorPalette.religionUnknownDark),
 
         overlay: Color(
             light: ColorPalette.black.opacity(0.4),

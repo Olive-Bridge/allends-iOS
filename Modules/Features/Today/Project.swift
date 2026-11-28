@@ -12,13 +12,16 @@ let project = Project.feature(
         .module(.navigation),
     ],
     dependencies: [
+        .module(.countryProfile),
         .module(.designSystem),
+        .module(.domain),
         .module(.navigation),
     ],
     hasResources: true,
     hasDemoApp: true,
     demoDependencies: [
         .module(.designSystem),
+        .module(.domain),
         .module(.navigation),
     ]
 )

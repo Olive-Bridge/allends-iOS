@@ -15,6 +15,7 @@ import ProjectDescription
 ///     App ──→ Feature ──→ FeatureInterface ──→ Domain
 ///      │         │                 └──────→ Navigation (Route 프로토콜)
 ///      │         ├──────→ Domain
+///      │         ├──────→ CountryProfile ──→ DesignSystem, Domain
 ///      │         ├──────→ DesignSystem
 ///      │         ├──────→ Navigation
 ///      │         ├──────→ Tracking
@@ -68,6 +69,9 @@ public enum Module: Sendable {
     /// Bool 플래그 선언과 조회 프로토콜, 기본값 제공자. Foundation 과 os 외에는 import 하지 않는다.
     /// 값 출처(Firebase Remote Config 등)는 App 이 꽂는다.
     case featureFlags
+    /// 오늘의 나라·국가 상세가 함께 쓰는 10개 항목 화면과 미전도 기준 안내.
+    /// Domain 모델을 DesignSystem 으로 그린다. 피처끼리는 의존할 수 없어 Core 에 둔다.
+    case countryProfile
     /// 이름으로 가리키는 Core 모듈(`Modules/Core/<name>`).
     ///
     /// 새 Core 모듈은 이 case 로 추가한다(`Scripts/new-module.sh core <Name>`).
@@ -102,6 +106,8 @@ public enum Module: Sendable {
             "Tracking"
         case .featureFlags:
             "FeatureFlags"
+        case .countryProfile:
+            "CountryProfile"
         case let .core(name):
             name
         }
@@ -111,7 +117,7 @@ public enum Module: Sendable {
         switch self {
         case let .feature(name), let .featureInterface(name):
             .relativeToRoot("Modules/Features/\(name)")
-        case .domain, .data, .designSystem, .networking, .navigation, .diagnostics, .tracking, .featureFlags, .core:
+        case .domain, .data, .designSystem, .networking, .navigation, .diagnostics, .tracking, .featureFlags, .countryProfile, .core:
             .relativeToRoot("Modules/Core/\(name)")
         }
     }
@@ -152,6 +158,7 @@ public extension Module {
         .feature("World"),
         .feature("MyPrayer"),
         .feature("Settings"),
+        .countryProfile,
         // new-module.sh 가 이 줄 위에 추가한다. 지우거나 옮기지 않는다.
     ]
 
@@ -202,7 +209,11 @@ public extension Module {
              (.feature, .designSystem),
              (.feature, .navigation),
              (.feature, .tracking),
-             (.feature, .featureFlags):
+             (.feature, .featureFlags),
+             (.feature, .countryProfile):
+            true
+        case (.countryProfile, .designSystem),
+             (.countryProfile, .domain):
             true
         case (.featureInterface, .domain),
              (.featureInterface, .navigation):

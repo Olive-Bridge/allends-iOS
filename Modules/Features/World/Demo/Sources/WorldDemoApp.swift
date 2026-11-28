@@ -7,6 +7,7 @@
 //
 
 import DesignSystem
+import Domain
 import Navigation
 import SwiftUI
 import World
@@ -19,13 +20,22 @@ struct WorldDemoApp: App {
     var body: some Scene {
         WindowGroup {
             NavigationStack(path: $router.path) {
-                WorldView()
-                    .navigationDestination(for: WorldRoute.self) { route in
-                        switch route {
-                        case let .country(iso2):
-                            CountryDetailView(iso2: iso2)
-                        }
+                WorldView(
+                    summary: .sample,
+                    countries: CountrySummary.samples,
+                    pinnedISO2s: CountrySummary.samplePinnedISO2s,
+                    router: router
+                )
+                .navigationDestination(for: WorldRoute.self) { route in
+                    switch route {
+                    case let .country(iso2):
+                        CountryDetailView(
+                            detail: CountryDetail.sample(iso2: iso2),
+                            isInitiallyPinned: CountrySummary.samplePinnedISO2s.contains(iso2),
+                            router: router
+                        )
                     }
+                }
             }
             .theme(.standard)
         }

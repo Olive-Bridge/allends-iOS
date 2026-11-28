@@ -34,3 +34,19 @@
 
 - `accentSubtle`(#F7F8FC)이 흰 카드 위에서 거의 보이지 않는다(대비 기준 때문에 아주 옅다). 배지를 카드 위에 쓸 때 다시 본다.
 - 다크 모드의 비활성 주 버튼(`accentFillDisabled`)이 활성 버튼과 비슷해 보인다.
+
+## 뷰 구현(2026-11-29)에서 남긴 것
+
+- **샘플 데이터 제거.** `Modules/Core/Domain/Sources/*+Sample.swift`·`SampleDate.swift` 와 App·데모가 넘기는 샘플
+  (`AppContainer+*.swift` 의 `.sample`, 설정의 최신 버전 `SettingsSample`, 나의 기도 알림 시간 기본값 `ReminderTimes`)은
+  Release 에도 들어간다. 서버·기기 기록을 연결하는 기능 단계에서 지운다.
+- **핀·삭제 아이콘이 `AppIcon` 에 없다.** `pin`, `pin.fill`, `info.circle`, `minus.circle` 을 피처에서 SF Symbol 이름으로 직접 쓴다.
+  DesignSystem 에 케이스를 더하고 바꾼다.
+- **세계 탭 검색 필드 모양이 시안과 다르다.** `AppSearchField` 는 캡슐·`surfaceMuted` 바탕이고 시안은 흰 바탕·테두리·모서리 12 다.
+- **수 표기에 자릿수 쉼표가 빠진다.** `.notation(.compactName)` 이 "5,153만" 대신 "5153만" 을 만든다.
+- **라틴 문자 색인이 화면을 넘친다.** 세계 탭 색인은 영어 등에서 26칸 × 24pt 다. 목록 제목 행(약 500pt) 아래에서 시작하면
+  탭 바 아래로 넘친다. 번역 단계에서 칸 높이를 줄이거나 일부 글자를 점으로 접는다.
+- **강조 바탕 위 작은 글자의 시안 색.** 세계 현황 카드와 연속 기록 카드의 작은 글자는 시안의 `onAccentSecondary`(#E0E6F5, 3.9:1)가
+  4.5:1 에 못 미쳐 `onAccent`(흰색)로 바꿨다. 위계를 색으로 다시 나누려면 시안에서 대비를 맞춘 색을 받는다.
+- **기도 완료를 VoiceOver 로 알리기.** 기도 버튼이 완료 표시로 바뀌면 포커스가 다른 곳으로 옮겨진다.
+  기도를 저장하는 기능 단계에서 `AccessibilityNotification.Announcement` 로 완료를 알린다.
