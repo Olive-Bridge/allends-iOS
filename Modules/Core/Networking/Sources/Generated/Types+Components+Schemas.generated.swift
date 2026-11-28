@@ -12,111 +12,593 @@ public import struct Foundation.Date
 extension Components {
     /// Types generated from the `#/components/schemas` section of the OpenAPI document.
     public enum Schemas {
-        /// - Remark: Generated from `#/components/schemas/Item`.
-        public struct Item: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/Item/id`.
-            public var id: Swift.String
-            /// - Remark: Generated from `#/components/schemas/Item/title`.
-            public var title: Swift.String
-            /// Creates a new `Item`.
+        /// - Remark: Generated from `#/components/schemas/AttributionOut`.
+        public struct AttributionOut: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AttributionOut/text`.
+            public var text: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AttributionOut/url`.
+            public var url: Swift.String
+            /// Creates a new `AttributionOut`.
             ///
             /// - Parameters:
-            ///   - id:
-            ///   - title:
+            ///   - text:
+            ///   - url:
             public init(
-                id: Swift.String,
-                title: Swift.String
+                text: Swift.String,
+                url: Swift.String
             ) {
-                self.id = id
-                self.title = title
+                self.text = text
+                self.url = url
             }
             public enum CodingKeys: String, CodingKey {
-                case id
-                case title
+                case text
+                case url
             }
         }
-        /// - Remark: Generated from `#/components/schemas/LoginRequest`.
-        public struct LoginRequest: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/LoginRequest/email`.
-            public var email: Swift.String
-            /// - Remark: Generated from `#/components/schemas/LoginRequest/password`.
-            public var password: Swift.String
-            /// Creates a new `LoginRequest`.
+        /// - Remark: Generated from `#/components/schemas/ConfigResponse`.
+        public struct ConfigResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ConfigResponse/notices`.
+            public var notices: [Components.Schemas.NoticeOut]
+            /// Creates a new `ConfigResponse`.
             ///
             /// - Parameters:
-            ///   - email:
-            ///   - password:
-            public init(
-                email: Swift.String,
-                password: Swift.String
-            ) {
-                self.email = email
-                self.password = password
+            ///   - notices:
+            public init(notices: [Components.Schemas.NoticeOut]) {
+                self.notices = notices
             }
             public enum CodingKeys: String, CodingKey {
-                case email
-                case password
+                case notices
             }
         }
-        /// - Remark: Generated from `#/components/schemas/RefreshRequest`.
-        public struct RefreshRequest: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/RefreshRequest/refreshToken`.
-            public var refreshToken: Swift.String
-            /// Creates a new `RefreshRequest`.
+        /// - Remark: Generated from `#/components/schemas/ContentOut`.
+        public struct ContentOut: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ContentOut/lang`.
+            public var lang: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ContentOut/body`.
+            public var body: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ContentOut/prayers`.
+            public var prayers: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/ContentOut/written_on`.
+            public var writtenOn: Swift.String
+            /// Creates a new `ContentOut`.
             ///
             /// - Parameters:
-            ///   - refreshToken:
-            public init(refreshToken: Swift.String) {
-                self.refreshToken = refreshToken
+            ///   - lang:
+            ///   - body:
+            ///   - prayers:
+            ///   - writtenOn:
+            public init(
+                lang: Swift.String,
+                body: Swift.String,
+                prayers: [Swift.String],
+                writtenOn: Swift.String
+            ) {
+                self.lang = lang
+                self.body = body
+                self.prayers = prayers
+                self.writtenOn = writtenOn
             }
             public enum CodingKeys: String, CodingKey {
-                case refreshToken
+                case lang
+                case body
+                case prayers
+                case writtenOn = "written_on"
             }
         }
-        /// - Remark: Generated from `#/components/schemas/TokenPair`.
-        public struct TokenPair: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/TokenPair/accessToken`.
-            public var accessToken: Swift.String
-            /// - Remark: Generated from `#/components/schemas/TokenPair/refreshToken`.
-            public var refreshToken: Swift.String
-            /// Creates a new `TokenPair`.
+        /// - Remark: Generated from `#/components/schemas/CountryDetailResponse`.
+        public struct CountryDetailResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/iso2`.
+            public var iso2: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/m49_region`.
+            public var m49Region: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/m49_subregion`.
+            public var m49Subregion: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/sources`.
+            public var sources: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/map`.
+            public var map: Components.Schemas.MapOut
+            /// - Remark: Generated from `#/components/schemas/CountryDetailResponse/attribution`.
+            public var attribution: Components.Schemas.AttributionOut
+            /// Creates a new `CountryDetailResponse`.
             ///
             /// - Parameters:
-            ///   - accessToken:
-            ///   - refreshToken:
+            ///   - iso2:
+            ///   - m49Region:
+            ///   - m49Subregion:
+            ///   - sources:
+            ///   - map:
+            ///   - attribution:
             public init(
-                accessToken: Swift.String,
-                refreshToken: Swift.String
+                iso2: Swift.String,
+                m49Region: Swift.String,
+                m49Subregion: Swift.String,
+                sources: [Swift.String],
+                map: Components.Schemas.MapOut,
+                attribution: Components.Schemas.AttributionOut
             ) {
-                self.accessToken = accessToken
-                self.refreshToken = refreshToken
+                self.iso2 = iso2
+                self.m49Region = m49Region
+                self.m49Subregion = m49Subregion
+                self.sources = sources
+                self.map = map
+                self.attribution = attribution
             }
             public enum CodingKeys: String, CodingKey {
-                case accessToken
-                case refreshToken
+                case iso2
+                case m49Region = "m49_region"
+                case m49Subregion = "m49_subregion"
+                case sources
+                case map
+                case attribution
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CountryListResponse`.
+        public struct CountryListResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CountryListResponse/countries`.
+            public var countries: [Components.Schemas.CountrySummary]
+            /// Creates a new `CountryListResponse`.
+            ///
+            /// - Parameters:
+            ///   - countries:
+            public init(countries: [Components.Schemas.CountrySummary]) {
+                self.countries = countries
+            }
+            public enum CodingKeys: String, CodingKey {
+                case countries
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CountrySummary`.
+        public struct CountrySummary: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CountrySummary/iso2`.
+            public var iso2: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CountrySummary/m49_region`.
+            public var m49Region: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CountrySummary/m49_subregion`.
+            public var m49Subregion: Swift.String
+            /// Creates a new `CountrySummary`.
+            ///
+            /// - Parameters:
+            ///   - iso2:
+            ///   - m49Region:
+            ///   - m49Subregion:
+            public init(
+                iso2: Swift.String,
+                m49Region: Swift.String,
+                m49Subregion: Swift.String
+            ) {
+                self.iso2 = iso2
+                self.m49Region = m49Region
+                self.m49Subregion = m49Subregion
+            }
+            public enum CodingKeys: String, CodingKey {
+                case iso2
+                case m49Region = "m49_region"
+                case m49Subregion = "m49_subregion"
             }
         }
         /// - Remark: Generated from `#/components/schemas/ErrorResponse`.
         public struct ErrorResponse: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ErrorResponse/code`.
-            public var code: Swift.String
-            /// - Remark: Generated from `#/components/schemas/ErrorResponse/message`.
-            public var message: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ErrorResponse/error`.
+            public struct _ErrorPayload: Codable, Hashable, Sendable {
+                /// 예: DATE_OUT_OF_RANGE, COUNTRY_NOT_FOUND
+                ///
+                /// - Remark: Generated from `#/components/schemas/ErrorResponse/error/code`.
+                public var code: Swift.String
+                /// - Remark: Generated from `#/components/schemas/ErrorResponse/error/message`.
+                public var message: Swift.String
+                /// Creates a new `_ErrorPayload`.
+                ///
+                /// - Parameters:
+                ///   - code: 예: DATE_OUT_OF_RANGE, COUNTRY_NOT_FOUND
+                ///   - message:
+                public init(
+                    code: Swift.String,
+                    message: Swift.String
+                ) {
+                    self.code = code
+                    self.message = message
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case code
+                    case message
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/ErrorResponse/error`.
+            public var error: Components.Schemas.ErrorResponse._ErrorPayload
             /// Creates a new `ErrorResponse`.
             ///
             /// - Parameters:
-            ///   - code:
-            ///   - message:
-            public init(
-                code: Swift.String,
-                message: Swift.String
-            ) {
-                self.code = code
-                self.message = message
+            ///   - error:
+            public init(error: Components.Schemas.ErrorResponse._ErrorPayload) {
+                self.error = error
             }
             public enum CodingKeys: String, CodingKey {
-                case code
-                case message
+                case error
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/HealthResponse`.
+        public struct HealthResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/HealthResponse/status`.
+            public var status: Swift.String
+            /// Creates a new `HealthResponse`.
+            ///
+            /// - Parameters:
+            ///   - status:
+            public init(status: Swift.String) {
+                self.status = status
+            }
+            public enum CodingKeys: String, CodingKey {
+                case status
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Lang`.
+        @frozen public enum Lang: String, Codable, Hashable, Sendable, CaseIterable {
+            case ko = "ko"
+            case en = "en"
+            case es = "es"
+            case pt = "pt"
+            case zhHans = "zh-Hans"
+            case zhHant = "zh-Hant"
+            case fr = "fr"
+        }
+        /// - Remark: Generated from `#/components/schemas/MapOut`.
+        public struct MapOut: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MapOut/base`.
+            public struct BasePayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                public var additionalProperties: [String: Swift.String]
+                /// Creates a new `BasePayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                public init(additionalProperties: [String: Swift.String] = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                public init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                public func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/MapOut/base`.
+            public var base: Components.Schemas.MapOut.BasePayload
+            /// - Remark: Generated from `#/components/schemas/MapOut/highlight`.
+            public struct HighlightPayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                public var additionalProperties: [String: Swift.String]
+                /// Creates a new `HighlightPayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                public init(additionalProperties: [String: Swift.String] = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                public init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                public func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/MapOut/highlight`.
+            public var highlight: Components.Schemas.MapOut.HighlightPayload
+            /// Creates a new `MapOut`.
+            ///
+            /// - Parameters:
+            ///   - base:
+            ///   - highlight:
+            public init(
+                base: Components.Schemas.MapOut.BasePayload,
+                highlight: Components.Schemas.MapOut.HighlightPayload
+            ) {
+                self.base = base
+                self.highlight = highlight
+            }
+            public enum CodingKeys: String, CodingKey {
+                case base
+                case highlight
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NoticeOut`.
+        public struct NoticeOut: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NoticeOut/id`.
+            public var id: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/NoticeOut/title`.
+            public var title: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NoticeOut/body`.
+            public var body: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NoticeOut/dismissible`.
+            public var dismissible: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/NoticeOut/starts_at`.
+            public var startsAt: Foundation.Date
+            /// Creates a new `NoticeOut`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - title:
+            ///   - body:
+            ///   - dismissible:
+            ///   - startsAt:
+            public init(
+                id: Swift.Int,
+                title: Swift.String,
+                body: Swift.String,
+                dismissible: Swift.Bool,
+                startsAt: Foundation.Date
+            ) {
+                self.id = id
+                self.title = title
+                self.body = body
+                self.dismissible = dismissible
+                self.startsAt = startsAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case title
+                case body
+                case dismissible
+                case startsAt = "starts_at"
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PartOfTotal`.
+        public struct PartOfTotal: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PartOfTotal/part`.
+            public var part: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PartOfTotal/total`.
+            public var total: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PartOfTotal/pct`.
+            public var pct: Swift.String
+            /// Creates a new `PartOfTotal`.
+            ///
+            /// - Parameters:
+            ///   - part:
+            ///   - total:
+            ///   - pct:
+            public init(
+                part: Swift.Int,
+                total: Swift.Int,
+                pct: Swift.String
+            ) {
+                self.part = part
+                self.total = total
+                self.pct = pct
+            }
+            public enum CodingKeys: String, CodingKey {
+                case part
+                case total
+                case pct
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PhotoOut`.
+        public struct PhotoOut: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PhotoOut/url`.
+            public var url: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PhotoOut/width`.
+            public var width: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PhotoOut/height`.
+            public var height: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PhotoOut/photographer_name`.
+            public var photographerName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PhotoOut/photographer_url`.
+            public var photographerUrl: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PhotoOut/source_url`.
+            public var sourceUrl: Swift.String
+            /// Creates a new `PhotoOut`.
+            ///
+            /// - Parameters:
+            ///   - url:
+            ///   - width:
+            ///   - height:
+            ///   - photographerName:
+            ///   - photographerUrl:
+            ///   - sourceUrl:
+            public init(
+                url: Swift.String,
+                width: Swift.Int,
+                height: Swift.Int,
+                photographerName: Swift.String,
+                photographerUrl: Swift.String,
+                sourceUrl: Swift.String
+            ) {
+                self.url = url
+                self.width = width
+                self.height = height
+                self.photographerName = photographerName
+                self.photographerUrl = photographerUrl
+                self.sourceUrl = sourceUrl
+            }
+            public enum CodingKeys: String, CodingKey {
+                case url
+                case width
+                case height
+                case photographerName = "photographer_name"
+                case photographerUrl = "photographer_url"
+                case sourceUrl = "source_url"
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Platform`.
+        @frozen public enum Platform: String, Codable, Hashable, Sendable, CaseIterable {
+            case ios = "ios"
+        }
+        /// - Remark: Generated from `#/components/schemas/Religion`.
+        @frozen public enum Religion: String, Codable, Hashable, Sendable, CaseIterable {
+            case christianity = "christianity"
+            case islam = "islam"
+            case buddhism = "buddhism"
+            case hinduism = "hinduism"
+            case ethnic = "ethnic"
+            case nonreligious = "nonreligious"
+            case other = "other"
+            case unknown = "unknown"
+        }
+        /// - Remark: Generated from `#/components/schemas/ReligionShareOut`.
+        public struct ReligionShareOut: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ReligionShareOut/key`.
+            public var key: Components.Schemas.Religion
+            /// - Remark: Generated from `#/components/schemas/ReligionShareOut/pct`.
+            public var pct: Swift.String
+            /// Creates a new `ReligionShareOut`.
+            ///
+            /// - Parameters:
+            ///   - key:
+            ///   - pct:
+            public init(
+                key: Components.Schemas.Religion,
+                pct: Swift.String
+            ) {
+                self.key = key
+                self.pct = pct
+            }
+            public enum CodingKeys: String, CodingKey {
+                case key
+                case pct
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/StatsOut`.
+        public struct StatsOut: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/StatsOut/population`.
+            public var population: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/StatsOut/unreached_population`.
+            public var unreachedPopulation: Components.Schemas.PartOfTotal
+            /// - Remark: Generated from `#/components/schemas/StatsOut/unreached_groups`.
+            public var unreachedGroups: Components.Schemas.PartOfTotal
+            /// - Remark: Generated from `#/components/schemas/StatsOut/primary_religion`.
+            public var primaryReligion: Components.Schemas.Religion
+            /// - Remark: Generated from `#/components/schemas/StatsOut/religions`.
+            public var religions: [Components.Schemas.ReligionShareOut]
+            /// - Remark: Generated from `#/components/schemas/StatsOut/fetched_at`.
+            public var fetchedAt: Foundation.Date
+            /// Creates a new `StatsOut`.
+            ///
+            /// - Parameters:
+            ///   - population:
+            ///   - unreachedPopulation:
+            ///   - unreachedGroups:
+            ///   - primaryReligion:
+            ///   - religions:
+            ///   - fetchedAt:
+            public init(
+                population: Swift.Int,
+                unreachedPopulation: Components.Schemas.PartOfTotal,
+                unreachedGroups: Components.Schemas.PartOfTotal,
+                primaryReligion: Components.Schemas.Religion,
+                religions: [Components.Schemas.ReligionShareOut],
+                fetchedAt: Foundation.Date
+            ) {
+                self.population = population
+                self.unreachedPopulation = unreachedPopulation
+                self.unreachedGroups = unreachedGroups
+                self.primaryReligion = primaryReligion
+                self.religions = religions
+                self.fetchedAt = fetchedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case population
+                case unreachedPopulation = "unreached_population"
+                case unreachedGroups = "unreached_groups"
+                case primaryReligion = "primary_religion"
+                case religions
+                case fetchedAt = "fetched_at"
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/TodayResponse`.
+        public struct TodayResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TodayResponse/date`.
+            public var date: Swift.String
+            /// - Remark: Generated from `#/components/schemas/TodayResponse/iso2`.
+            public var iso2: Swift.String
+            /// - Remark: Generated from `#/components/schemas/TodayResponse/is_override`.
+            public var isOverride: Swift.Bool
+            /// Creates a new `TodayResponse`.
+            ///
+            /// - Parameters:
+            ///   - date:
+            ///   - iso2:
+            ///   - isOverride:
+            public init(
+                date: Swift.String,
+                iso2: Swift.String,
+                isOverride: Swift.Bool
+            ) {
+                self.date = date
+                self.iso2 = iso2
+                self.isOverride = isOverride
+            }
+            public enum CodingKeys: String, CodingKey {
+                case date
+                case iso2
+                case isOverride = "is_override"
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/UpdatePolicyOut`.
+        public struct UpdatePolicyOut: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/UpdatePolicyOut/min_version`.
+            public var minVersion: Swift.String
+            /// - Remark: Generated from `#/components/schemas/UpdatePolicyOut/latest_version`.
+            public var latestVersion: Swift.String
+            /// - Remark: Generated from `#/components/schemas/UpdatePolicyOut/store_url`.
+            public var storeUrl: Swift.String
+            /// Creates a new `UpdatePolicyOut`.
+            ///
+            /// - Parameters:
+            ///   - minVersion:
+            ///   - latestVersion:
+            ///   - storeUrl:
+            public init(
+                minVersion: Swift.String,
+                latestVersion: Swift.String,
+                storeUrl: Swift.String
+            ) {
+                self.minVersion = minVersion
+                self.latestVersion = latestVersion
+                self.storeUrl = storeUrl
+            }
+            public enum CodingKeys: String, CodingKey {
+                case minVersion = "min_version"
+                case latestVersion = "latest_version"
+                case storeUrl = "store_url"
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/WorldResponse`.
+        public struct WorldResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/WorldResponse/unreached_population`.
+            public var unreachedPopulation: Components.Schemas.PartOfTotal
+            /// - Remark: Generated from `#/components/schemas/WorldResponse/unreached_groups`.
+            public var unreachedGroups: Components.Schemas.PartOfTotal
+            /// - Remark: Generated from `#/components/schemas/WorldResponse/languages_without_resources`.
+            public var languagesWithoutResources: Components.Schemas.PartOfTotal
+            /// - Remark: Generated from `#/components/schemas/WorldResponse/christian_pct`.
+            public var christianPct: Swift.String
+            /// - Remark: Generated from `#/components/schemas/WorldResponse/fetched_at`.
+            public var fetchedAt: Foundation.Date
+            /// Creates a new `WorldResponse`.
+            ///
+            /// - Parameters:
+            ///   - unreachedPopulation:
+            ///   - unreachedGroups:
+            ///   - languagesWithoutResources:
+            ///   - christianPct:
+            ///   - fetchedAt:
+            public init(
+                unreachedPopulation: Components.Schemas.PartOfTotal,
+                unreachedGroups: Components.Schemas.PartOfTotal,
+                languagesWithoutResources: Components.Schemas.PartOfTotal,
+                christianPct: Swift.String,
+                fetchedAt: Foundation.Date
+            ) {
+                self.unreachedPopulation = unreachedPopulation
+                self.unreachedGroups = unreachedGroups
+                self.languagesWithoutResources = languagesWithoutResources
+                self.christianPct = christianPct
+                self.fetchedAt = fetchedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case unreachedPopulation = "unreached_population"
+                case unreachedGroups = "unreached_groups"
+                case languagesWithoutResources = "languages_without_resources"
+                case christianPct = "christian_pct"
+                case fetchedAt = "fetched_at"
             }
         }
     }

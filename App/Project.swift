@@ -55,6 +55,8 @@ let project = Project.app(
     ],
     additionalInfoPlist: [
         "CFBundleLocalizations": .array(AppConstants.supportedLanguages.map { .string($0) }),
+        // HTTPS 외의 암호화를 쓰지 않는다. App Store Connect 의 수출 규정 질문을 업로드마다 건너뛴다.
+        "ITSAppUsesNonExemptEncryption": false,
         // Analytics 가 광고 네트워크(SKAdNetwork)에 앱을 등록하지 않게 한다. 광고 기여 측정을 쓰지 않는다.
         "GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED": false,
     ]

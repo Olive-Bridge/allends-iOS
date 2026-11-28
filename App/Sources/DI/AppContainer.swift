@@ -3,9 +3,7 @@
 //  AllEnds
 //
 
-import Data
 import Diagnostics
-import Domain
 import FeatureFlags
 import Foundation
 import Networking
@@ -14,14 +12,17 @@ import Tracking
 
 /// 앱의 조립 지점(composition root).
 ///
-/// 구현 타입(`APIClientFactory`, `KeychainTokenStore`, `RemoteItemRepository`,
+/// 구현 타입(`APIClientFactory`,
 /// `DiagnosticReporter`, `CrashlyticsDiagnosticSink`, `LoggerDiagnosticSink`, `NetworkBreadcrumbAdapter`,
 /// `FirebaseEventTracker`, `LoggerEventTracker`, `DefaultFeatureFlagProvider`)을
 /// 아는 곳은 여기뿐이다.
 /// 피처는 Domain 프로토콜만 받는다. 피처별 화면 생성은 `AppContainer+<Feature>.swift` 에 둔다.
 @MainActor
 final class AppContainer {
-    let itemRepository: any ItemRepository
+    /// 생성된 API 클라이언트. 기능 구현 때 Data 의 Repository 에 넘기고, 피처는 Domain 프로토콜만 받는다.
+    let apiClient: any APIProtocol
+    /// Repository 가 함께 쓰는 실패 보고기. 같은 실패의 중복 억제를 앱 전체에서 공유한다.
+    let diagnosticReporter: any DiagnosticReporting
     /// 피처에 넘길 이벤트 기록기. 앱 전체에서 하나를 쓴다.
     let eventTracker: any EventTracking
     /// 피처에 넘길 플래그 제공자. 앱 전체에서 하나를 쓴다.
@@ -35,15 +36,14 @@ final class AppContainer {
         let firebaseDecision = FirebaseBootstrap.configureIfAvailable()
 
         guard let bundleIdentifier = Bundle.main.bundleIdentifier else {
-            preconditionFailure("번들 ID 가 없습니다. Keychain 서비스 이름과 로그 subsystem 을 정할 수 없습니다.")
+            preconditionFailure("번들 ID 가 없습니다. 로그 subsystem 을 정할 수 없습니다.")
         }
 
         let diagnosticSink = Self.makeDiagnosticSink(
             firebaseDecision: firebaseDecision,
             logger: Logger(subsystem: bundleIdentifier, category: LogCategory.diagnostics)
         )
-        // 생성 클라이언트를 부르는 Repository 가 함께 쓴다. 같은 실패의 중복 억제를 앱 전체에서 공유한다.
-        let diagnosticReporter = DiagnosticReporter(sink: diagnosticSink)
+        diagnosticReporter = DiagnosticReporter(sink: diagnosticSink)
         eventTracker = Self.makeEventTracker(
             firebaseDecision: firebaseDecision,
             logger: Logger(subsystem: bundleIdentifier, category: LogCategory.tracking)
@@ -53,19 +53,12 @@ final class AppContainer {
         featureFlags = DefaultFeatureFlagProvider()
 
         session = APIClientFactory.makeSession()
-        let logger = Logger(subsystem: bundleIdentifier, category: LogCategory.session)
-        let client = APIClientFactory.make(
+        apiClient = APIClientFactory.make(
             baseURL: configuration.apiBaseURL,
             session: session,
-            tokenStore: KeychainTokenStore(service: bundleIdentifier),
             logSubsystem: bundleIdentifier,
-            activityObserver: NetworkBreadcrumbAdapter(recorder: diagnosticSink),
-            onSessionExpired: {
-                // 로그인 화면이 아직 없으므로 로그만 남긴다. 화면 전환은 범위 밖이다.
-                logger.notice("세션이 만료되어 저장된 토큰을 지웠습니다.")
-            }
+            activityObserver: NetworkBreadcrumbAdapter(recorder: diagnosticSink)
         )
-        itemRepository = RemoteItemRepository(client: client, reporter: diagnosticReporter)
     }
 
     /// Firebase 를 초기화했으면 Crashlytics 로, 아니면 로그로만 남긴다. 건너뛴 이유를 로그로 남긴다.
@@ -100,7 +93,6 @@ final class AppContainer {
 }
 
 private enum LogCategory {
-    static let session = "Session"
     static let diagnostics = "Diagnostics"
     static let tracking = "Tracking"
 }

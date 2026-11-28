@@ -44,7 +44,7 @@ Modules/Core/Networking/Sources/
 ├── Diagnostics/NetworkActivityObserving.swift  요청이 끝날 때마다 NetworkRequestRecord 를 알림
 └── Middleware/RequestIDMiddleware.swift        X-Request-ID 부여
 
-Modules/Core/Data/Sources/RemoteItemRepository.swift   catch 에서 NetworkFailure → DiagnosticFailure 로 바꿔 보고
+Modules/Core/Data/Sources/<Name>Repository.swift   (기능 구현 때 생긴다) catch 에서 NetworkFailure → DiagnosticFailure 로 바꿔 보고
 
 App/Sources/
 ├── Diagnostics/FirebaseBootstrap.swift         Release 이고 plist 가 있을 때만 Firebase 초기화
@@ -128,11 +128,11 @@ import Diagnostics
 import DiagnosticsTesting
 
 let reporter = SpyDiagnosticReporter()
-let repository = RemoteItemRepository(client: stub, reporter: reporter)
+let repository = RemoteCountryRepository(client: stub, reporter: reporter)   // 예시 이름
 
-_ = try? await repository.fetchItems()
+_ = try? await repository.fetchCountry(iso2: "KR")
 
-#expect(reporter.reported.map(\.operationID) == ["listItems"])
+#expect(reporter.reported.map(\.operationID) == ["getCountry"])
 ```
 
 - `SpyDiagnosticReporter`는 억제 없이 호출 즉시 기록한다. 기다릴 필요가 없다.

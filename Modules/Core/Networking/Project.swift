@@ -8,10 +8,10 @@
 import ProjectDescription
 import ProjectDescriptionHelpers
 
-/// OpenAPI 생성 클라이언트, 미들웨어, 토큰 저장소.
-/// 생성물은 `Scripts/openapi-generate.sh` 로 만든다(README 참고).
+/// OpenAPI 생성 클라이언트와 미들웨어(요청 ID·로그·재시도).
+/// 명세는 `Scripts/openapi-sync.sh` 가 서버 코드에서 만들고, 생성물은 `Scripts/openapi-generate.sh` 로 만든다(README 참고).
 ///
-/// NetworkingTesting 에는 `InMemoryTokenStore` 를 둔다. Data 와 App 테스트가 재사용한다.
+/// NetworkingTesting 에는 요청 기록 대역(`RecordingNetworkActivityObserver`)을 둔다.
 let project = Project.core(
     name: "Networking",
     dependencies: [

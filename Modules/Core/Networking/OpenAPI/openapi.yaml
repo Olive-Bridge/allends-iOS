@@ -1,120 +1,542 @@
-# 임시 명세. 서버 명세가 확정되면 교체한다.
-# 필드는 가정이다. 수정 후 Scripts/openapi-generate.sh 를 실행하고 생성물을 함께 커밋한다.
-# 공개 operation(토큰 없이 호출)을 추가하면 Sources/Middleware/PublicOperation.swift 도 고친다.
+# AllEnds 공개 API 명세. Scripts/openapi-sync.sh 가 서버 코드에서 만든다. 직접 고치지 않는다.
+# 바뀌면 Scripts/openapi-generate.sh 로 Swift 클라이언트를 다시 만들고 함께 커밋한다.
+# base URL 은 런타임에 주입한다(App 의 API_BASE_URL).
 openapi: 3.1.0
 info:
   title: AllEnds API
-  version: 0.0.1
-# base URL 은 런타임에 주입한다(App 의 API_BASE_URL).
+  version: 1.0.0
 servers: []
-security:
-  - bearerAuth: []
 paths:
-  /items:
+  /v1/today:
     get:
-      operationId: listItems
+      tags:
+      - public
+      summary: Get Today
+      operationId: getToday
+      parameters:
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Local date, YYYY-MM-DD
+          title: Date
+        description: Local date, YYYY-MM-DD
       responses:
-        "200":
-          description: 항목 목록
+        '200':
+          description: Successful Response
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Item"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-  /auth/login:
-    post:
-      operationId: login
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/LoginRequest"
+                $ref: '#/components/schemas/TodayResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/countries:
+    get:
+      tags:
+      - public
+      summary: List Countries
+      operationId: listCountries
       responses:
-        "200":
-          $ref: "#/components/responses/TokenPair"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-  /auth/refresh:
-    post:
-      operationId: refreshToken
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RefreshRequest"
-      responses:
-        "200":
-          $ref: "#/components/responses/TokenPair"
-        "400":
-          description: 잘못된 refresh token
+        '200':
+          description: Successful Response
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
+                $ref: '#/components/schemas/CountryListResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/countries/{iso2}:
+    get:
+      tags:
+      - public
+      summary: Get Country
+      operationId: getCountry
+      parameters:
+      - name: iso2
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Z]{2}$
+          description: Upper-case ISO2
+          title: Iso2
+        description: Upper-case ISO2
+      - name: lang
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Lang'
+          description: The app picks one of the seven languages
+        description: The app picks one of the seven languages
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountryDetailResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/world:
+    get:
+      tags:
+      - public
+      summary: Get World
+      operationId: getWorld
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorldResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/config:
+    get:
+      tags:
+      - public
+      summary: Get Config
+      description: Identical for every app version, so one CDN copy serves each platform and language.
+      operationId: getConfig
+      parameters:
+      - name: platform
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Platform'
+      - name: lang
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Lang'
+          description: The app picks one of the seven languages
+        description: The app picks one of the seven languages
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/health:
+    get:
+      tags:
+      - ops
+      summary: Health
+      operationId: getHealth
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        default:
+          $ref: '#/components/responses/Error'
 components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-  responses:
-    Unauthorized:
-      description: 인증 실패
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ErrorResponse"
-    TokenPair:
-      description: 발급된 토큰
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/TokenPair"
   schemas:
-    Item:
-      type: object
-      required: [id, title]
+    AttributionOut:
       properties:
-        id:
+        text:
           type: string
-        title:
+          title: Text
+        url:
           type: string
-    LoginRequest:
+          title: Url
       type: object
-      required: [email, password]
+      required:
+      - text
+      - url
+      title: AttributionOut
+    ConfigResponse:
       properties:
-        email:
-          type: string
-        password:
-          type: string
-    RefreshRequest:
+        update:
+          anyOf:
+          - $ref: '#/components/schemas/UpdatePolicyOut'
+          - type: 'null'
+        notices:
+          items:
+            $ref: '#/components/schemas/NoticeOut'
+          type: array
+          title: Notices
       type: object
-      required: [refreshToken]
+      required:
+      - update
+      - notices
+      title: ConfigResponse
+    ContentOut:
       properties:
-        refreshToken:
+        lang:
           type: string
-    TokenPair:
+          title: Lang
+        body:
+          type: string
+          title: Body
+        prayers:
+          items:
+            type: string
+          type: array
+          title: Prayers
+        written_on:
+          type: string
+          format: date
+          title: Written On
+        reviewed_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Reviewed On
       type: object
-      required: [accessToken, refreshToken]
+      required:
+      - lang
+      - body
+      - prayers
+      - written_on
+      - reviewed_on
+      title: ContentOut
+    CountryDetailResponse:
       properties:
-        accessToken:
+        iso2:
           type: string
-        refreshToken:
+          title: Iso2
+        m49_region:
           type: string
+          title: M49 Region
+        m49_subregion:
+          type: string
+          title: M49 Subregion
+        stats:
+          anyOf:
+          - $ref: '#/components/schemas/StatsOut'
+          - type: 'null'
+        content:
+          anyOf:
+          - $ref: '#/components/schemas/ContentOut'
+          - type: 'null'
+        sources:
+          items:
+            type: string
+          type: array
+          title: Sources
+        photo:
+          anyOf:
+          - $ref: '#/components/schemas/PhotoOut'
+          - type: 'null'
+        map:
+          $ref: '#/components/schemas/MapOut'
+        attribution:
+          $ref: '#/components/schemas/AttributionOut'
+      type: object
+      required:
+      - iso2
+      - m49_region
+      - m49_subregion
+      - stats
+      - content
+      - sources
+      - photo
+      - map
+      - attribution
+      title: CountryDetailResponse
+    CountryListResponse:
+      properties:
+        countries:
+          items:
+            $ref: '#/components/schemas/CountrySummary'
+          type: array
+          title: Countries
+      type: object
+      required:
+      - countries
+      title: CountryListResponse
+    CountrySummary:
+      properties:
+        iso2:
+          type: string
+          title: Iso2
+        m49_region:
+          type: string
+          title: M49 Region
+        m49_subregion:
+          type: string
+          title: M49 Subregion
+      type: object
+      required:
+      - iso2
+      - m49_region
+      - m49_subregion
+      title: CountrySummary
     ErrorResponse:
       type: object
-      required: [code, message]
+      required:
+      - error
       properties:
-        code:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              description: '예: DATE_OUT_OF_RANGE, COUNTRY_NOT_FOUND'
+            message:
+              type: string
+      title: ErrorResponse
+    HealthResponse:
+      properties:
+        status:
           type: string
-        message:
+          title: Status
+      type: object
+      required:
+      - status
+      title: HealthResponse
+    Lang:
+      type: string
+      enum:
+      - ko
+      - en
+      - es
+      - pt
+      - zh-Hans
+      - zh-Hant
+      - fr
+      title: Lang
+    MapOut:
+      properties:
+        base:
+          additionalProperties:
+            type: string
+          type: object
+          title: Base
+        highlight:
+          additionalProperties:
+            type: string
+          type: object
+          title: Highlight
+      type: object
+      required:
+      - base
+      - highlight
+      title: MapOut
+    NoticeOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        title:
           type: string
+          title: Title
+        body:
+          type: string
+          title: Body
+        url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Url
+        dismissible:
+          type: boolean
+          title: Dismissible
+        starts_at:
+          type: string
+          format: date-time
+          title: Starts At
+        ends_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ends At
+      type: object
+      required:
+      - id
+      - title
+      - body
+      - url
+      - dismissible
+      - starts_at
+      - ends_at
+      title: NoticeOut
+    PartOfTotal:
+      properties:
+        part:
+          type: integer
+          title: Part
+        total:
+          type: integer
+          title: Total
+        pct:
+          type: string
+          title: Pct
+      type: object
+      required:
+      - part
+      - total
+      - pct
+      title: PartOfTotal
+    PhotoOut:
+      properties:
+        url:
+          type: string
+          title: Url
+        width:
+          type: integer
+          title: Width
+        height:
+          type: integer
+          title: Height
+        photographer_name:
+          type: string
+          title: Photographer Name
+        photographer_url:
+          type: string
+          title: Photographer Url
+        source_url:
+          type: string
+          title: Source Url
+      type: object
+      required:
+      - url
+      - width
+      - height
+      - photographer_name
+      - photographer_url
+      - source_url
+      title: PhotoOut
+    Platform:
+      type: string
+      enum:
+      - ios
+      title: Platform
+    Religion:
+      type: string
+      enum:
+      - christianity
+      - islam
+      - buddhism
+      - hinduism
+      - ethnic
+      - nonreligious
+      - other
+      - unknown
+      title: Religion
+    ReligionShareOut:
+      properties:
+        key:
+          $ref: '#/components/schemas/Religion'
+        pct:
+          type: string
+          title: Pct
+      type: object
+      required:
+      - key
+      - pct
+      title: ReligionShareOut
+    StatsOut:
+      properties:
+        population:
+          type: integer
+          title: Population
+        unreached_population:
+          $ref: '#/components/schemas/PartOfTotal'
+        unreached_groups:
+          $ref: '#/components/schemas/PartOfTotal'
+        primary_religion:
+          $ref: '#/components/schemas/Religion'
+        religions:
+          items:
+            $ref: '#/components/schemas/ReligionShareOut'
+          type: array
+          title: Religions
+        fetched_at:
+          type: string
+          format: date-time
+          title: Fetched At
+      type: object
+      required:
+      - population
+      - unreached_population
+      - unreached_groups
+      - primary_religion
+      - religions
+      - fetched_at
+      title: StatsOut
+    TodayResponse:
+      properties:
+        date:
+          type: string
+          format: date
+          title: Date
+        iso2:
+          type: string
+          title: Iso2
+        cycle_no:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Cycle No
+        is_override:
+          type: boolean
+          title: Is Override
+      type: object
+      required:
+      - date
+      - iso2
+      - cycle_no
+      - is_override
+      title: TodayResponse
+    UpdatePolicyOut:
+      properties:
+        min_version:
+          type: string
+          title: Min Version
+        latest_version:
+          type: string
+          title: Latest Version
+        store_url:
+          type: string
+          title: Store Url
+      type: object
+      required:
+      - min_version
+      - latest_version
+      - store_url
+      title: UpdatePolicyOut
+    WorldResponse:
+      properties:
+        unreached_population:
+          $ref: '#/components/schemas/PartOfTotal'
+        unreached_groups:
+          $ref: '#/components/schemas/PartOfTotal'
+        languages_without_resources:
+          $ref: '#/components/schemas/PartOfTotal'
+        christian_pct:
+          type: string
+          title: Christian Pct
+        fetched_at:
+          type: string
+          format: date-time
+          title: Fetched At
+      type: object
+      required:
+      - unreached_population
+      - unreached_groups
+      - languages_without_resources
+      - christian_pct
+      - fetched_at
+      title: WorldResponse
+  responses:
+    Error:
+      description: 서버 오류 응답. 모든 오류가 이 형식이다.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

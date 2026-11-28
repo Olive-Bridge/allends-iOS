@@ -19,9 +19,6 @@ let project = Project.core(
     ],
     testDependencies: [
         .module(.domain),
-        .module(.networking), // 테스트 안의 APIProtocol 스텁
-        .module(.diagnostics), // 테스트가 DiagnosticFailure 를 직접 만든다
-        .testing(.diagnostics), // 보고를 기록하는 SpyDiagnosticReporter
-        .external(name: "OpenAPIRuntime"), // 스텁이 만드는 UndocumentedPayload
+        .module(.networking), // 생성 타입(Components.Schemas)
     ]
 )

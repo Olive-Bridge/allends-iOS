@@ -12,7 +12,7 @@ import Testing
 @Suite("RetryMiddleware")
 struct RetryMiddlewareTests {
     private let baseURL = URL(filePath: "/api")
-    private let operationID = "listItems"
+    private let operationID = "getToday"
 
     @Test("일시적 에러 뒤 성공하면 한 번 기다렸다가 성공 응답을 돌려준다")
     func intercept_transientErrorThenSuccess_retries() async throws {

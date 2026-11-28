@@ -15,7 +15,7 @@ struct CrashlyticsDiagnosticSinkTests {
     func nsError_domain_includesOperationAndType() {
         let error = CrashlyticsDiagnosticSink.nsError(for: failure(errorCode: -1001))
 
-        #expect(error.domain == "network.listItems.URLError")
+        #expect(error.domain == "network.getToday.URLError")
     }
 
     @Test("code 는 에러 코드다")
@@ -45,7 +45,7 @@ struct CrashlyticsDiagnosticSinkTests {
 
     private func failure(errorCode: Int? = -1001, requestID: String? = nil) -> DiagnosticFailure {
         DiagnosticFailure(
-            operationID: "listItems",
+            operationID: "getToday",
             errorType: "URLError",
             errorCode: errorCode,
             summary: "URLError(-1001)",

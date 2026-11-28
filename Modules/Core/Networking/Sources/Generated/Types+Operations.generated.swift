@@ -11,42 +11,64 @@ public import struct Foundation.Date
 #endif
 /// API operations, with input and output types, generated from `#/paths` in the OpenAPI document.
 public enum Operations {
-    /// - Remark: HTTP `GET /items`.
-    /// - Remark: Generated from `#/paths//items/get(listItems)`.
-    public enum ListItems {
-        public static let id: Swift.String = "listItems"
+    /// Get Today
+    ///
+    /// - Remark: HTTP `GET /v1/today`.
+    /// - Remark: Generated from `#/paths//v1/today/get(getToday)`.
+    public enum GetToday {
+        public static let id: Swift.String = "getToday"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/items/GET/header`.
+            /// - Remark: Generated from `#/paths/v1/today/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// Local date, YYYY-MM-DD
+                ///
+                /// - Remark: Generated from `#/paths/v1/today/GET/query/date`.
+                public var date: Swift.String
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - date: Local date, YYYY-MM-DD
+                public init(date: Swift.String) {
+                    self.date = date
+                }
+            }
+            public var query: Operations.GetToday.Input.Query
+            /// - Remark: Generated from `#/paths/v1/today/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListItems.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetToday.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListItems.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetToday.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.ListItems.Input.Headers
+            public var headers: Operations.GetToday.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
+            ///   - query:
             ///   - headers:
-            public init(headers: Operations.ListItems.Input.Headers = .init()) {
+            public init(
+                query: Operations.GetToday.Input.Query,
+                headers: Operations.GetToday.Input.Headers = .init()
+            ) {
+                self.query = query
                 self.headers = headers
             }
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/items/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/v1/today/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/items/GET/responses/200/content/application\/json`.
-                    case json([Components.Schemas.Item])
+                    /// - Remark: Generated from `#/paths/v1/today/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.TodayResponse)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: [Components.Schemas.Item] {
+                    public var json: Components.Schemas.TodayResponse {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -56,26 +78,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.ListItems.Output.Ok.Body
+                public var body: Operations.GetToday.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.ListItems.Output.Ok.Body) {
+                public init(body: Operations.GetToday.Output.Ok.Body) {
                     self.body = body
                 }
             }
-            /// 항목 목록
+            /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//items/get(listItems)/responses/200`.
+            /// - Remark: Generated from `#/paths//v1/today/get(getToday)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.ListItems.Output.Ok)
+            case ok(Operations.GetToday.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.ListItems.Output.Ok {
+            public var ok: Operations.GetToday.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -88,33 +110,29 @@ public enum Operations {
                     }
                 }
             }
-            /// 인증 실패
+            /// 서버 오류 응답. 모든 오류가 이 형식이다.
             ///
-            /// - Remark: Generated from `#/paths//items/get(listItems)/responses/401`.
+            /// - Remark: Generated from `#/paths//v1/today/get(getToday)/responses/default`.
             ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Components.Responses.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
             ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            public var unauthorized: Components.Responses.Unauthorized {
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
                 get throws {
                     switch self {
-                    case let .unauthorized(response):
+                    case let .`default`(_, response):
                         return response
                     default:
                         try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
+                            expectedStatus: "default",
                             response: self
                         )
                     }
                 }
             }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
         }
         @frozen public enum AcceptableContentType: AcceptableProtocol {
             case json
@@ -142,190 +160,44 @@ public enum Operations {
             }
         }
     }
-    /// - Remark: HTTP `POST /auth/login`.
-    /// - Remark: Generated from `#/paths//auth/login/post(login)`.
-    public enum Login {
-        public static let id: Swift.String = "login"
+    /// List Countries
+    ///
+    /// - Remark: HTTP `GET /v1/countries`.
+    /// - Remark: Generated from `#/paths//v1/countries/get(listCountries)`.
+    public enum ListCountries {
+        public static let id: Swift.String = "listCountries"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/auth/login/POST/header`.
+            /// - Remark: Generated from `#/paths/v1/countries/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.Login.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListCountries.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.Login.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListCountries.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.Login.Input.Headers
-            /// - Remark: Generated from `#/paths/auth/login/POST/requestBody`.
-            @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/auth/login/POST/requestBody/content/application\/json`.
-                case json(Components.Schemas.LoginRequest)
-            }
-            public var body: Operations.Login.Input.Body
+            public var headers: Operations.ListCountries.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
-            ///   - body:
-            public init(
-                headers: Operations.Login.Input.Headers = .init(),
-                body: Operations.Login.Input.Body
-            ) {
+            public init(headers: Operations.ListCountries.Input.Headers = .init()) {
                 self.headers = headers
-                self.body = body
             }
         }
         @frozen public enum Output: Sendable, Hashable {
-            /// 발급된 토큰
-            ///
-            /// - Remark: Generated from `#/paths//auth/login/post(login)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Components.Responses.TokenPair)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            public var ok: Components.Responses.TokenPair {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// 인증 실패
-            ///
-            /// - Remark: Generated from `#/paths//auth/login/post(login)/responses/401`.
-            ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Components.Responses.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
-            ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            public var unauthorized: Components.Responses.Unauthorized {
-                get throws {
-                    switch self {
-                    case let .unauthorized(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        @frozen public enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            public init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            public var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            public static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// - Remark: HTTP `POST /auth/refresh`.
-    /// - Remark: Generated from `#/paths//auth/refresh/post(refreshToken)`.
-    public enum RefreshToken {
-        public static let id: Swift.String = "refreshToken"
-        public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/auth/refresh/POST/header`.
-            public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RefreshToken.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RefreshToken.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            public var headers: Operations.RefreshToken.Input.Headers
-            /// - Remark: Generated from `#/paths/auth/refresh/POST/requestBody`.
-            @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/auth/refresh/POST/requestBody/content/application\/json`.
-                case json(Components.Schemas.RefreshRequest)
-            }
-            public var body: Operations.RefreshToken.Input.Body
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - headers:
-            ///   - body:
-            public init(
-                headers: Operations.RefreshToken.Input.Headers = .init(),
-                body: Operations.RefreshToken.Input.Body
-            ) {
-                self.headers = headers
-                self.body = body
-            }
-        }
-        @frozen public enum Output: Sendable, Hashable {
-            /// 발급된 토큰
-            ///
-            /// - Remark: Generated from `#/paths//auth/refresh/post(refreshToken)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Components.Responses.TokenPair)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            public var ok: Components.Responses.TokenPair {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/auth/refresh/POST/responses/400/content`.
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/countries/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/auth/refresh/POST/responses/400/content/application\/json`.
-                    case json(Components.Schemas.ErrorResponse)
+                    /// - Remark: Generated from `#/paths/v1/countries/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.CountryListResponse)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: Components.Schemas.ErrorResponse {
+                    public var json: Components.Schemas.CountryListResponse {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -335,65 +207,644 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.RefreshToken.Output.BadRequest.Body
-                /// Creates a new `BadRequest`.
+                public var body: Operations.ListCountries.Output.Ok.Body
+                /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.RefreshToken.Output.BadRequest.Body) {
+                public init(body: Operations.ListCountries.Output.Ok.Body) {
                     self.body = body
                 }
             }
-            /// 잘못된 refresh token
+            /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//auth/refresh/post(refreshToken)/responses/400`.
+            /// - Remark: Generated from `#/paths//v1/countries/get(listCountries)/responses/200`.
             ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.RefreshToken.Output.BadRequest)
-            /// The associated value of the enum case if `self` is `.badRequest`.
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListCountries.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
             ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.RefreshToken.Output.BadRequest {
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.ListCountries.Output.Ok {
                 get throws {
                     switch self {
-                    case let .badRequest(response):
+                    case let .ok(response):
                         return response
                     default:
                         try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
+                            expectedStatus: "ok",
                             response: self
                         )
                     }
                 }
             }
-            /// 인증 실패
+            /// 서버 오류 응답. 모든 오류가 이 형식이다.
             ///
-            /// - Remark: Generated from `#/paths//auth/refresh/post(refreshToken)/responses/401`.
+            /// - Remark: Generated from `#/paths//v1/countries/get(listCountries)/responses/default`.
             ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Components.Responses.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
             ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            public var unauthorized: Components.Responses.Unauthorized {
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
                 get throws {
                     switch self {
-                    case let .unauthorized(response):
+                    case let .`default`(_, response):
                         return response
                     default:
                         try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
+                            expectedStatus: "default",
                             response: self
                         )
                     }
                 }
             }
-            /// Undocumented response.
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Get Country
+    ///
+    /// - Remark: HTTP `GET /v1/countries/{iso2}`.
+    /// - Remark: Generated from `#/paths//v1/countries/{iso2}/get(getCountry)`.
+    public enum GetCountry {
+        public static let id: Swift.String = "getCountry"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/countries/{iso2}/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// Upper-case ISO2
+                ///
+                /// - Remark: Generated from `#/paths/v1/countries/{iso2}/GET/path/iso2`.
+                public var iso2: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - iso2: Upper-case ISO2
+                public init(iso2: Swift.String) {
+                    self.iso2 = iso2
+                }
+            }
+            public var path: Operations.GetCountry.Input.Path
+            /// - Remark: Generated from `#/paths/v1/countries/{iso2}/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// The app picks one of the seven languages
+                ///
+                /// - Remark: Generated from `#/paths/v1/countries/{iso2}/GET/query/lang`.
+                public var lang: Components.Schemas.Lang
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - lang: The app picks one of the seven languages
+                public init(lang: Components.Schemas.Lang) {
+                    self.lang = lang
+                }
+            }
+            public var query: Operations.GetCountry.Input.Query
+            /// - Remark: Generated from `#/paths/v1/countries/{iso2}/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetCountry.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetCountry.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetCountry.Input.Headers
+            /// Creates a new `Input`.
             ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+            /// - Parameters:
+            ///   - path:
+            ///   - query:
+            ///   - headers:
+            public init(
+                path: Operations.GetCountry.Input.Path,
+                query: Operations.GetCountry.Input.Query,
+                headers: Operations.GetCountry.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/countries/{iso2}/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/countries/{iso2}/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.CountryDetailResponse)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.CountryDetailResponse {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetCountry.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetCountry.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Successful Response
+            ///
+            /// - Remark: Generated from `#/paths//v1/countries/{iso2}/get(getCountry)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetCountry.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetCountry.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// 서버 오류 응답. 모든 오류가 이 형식이다.
+            ///
+            /// - Remark: Generated from `#/paths//v1/countries/{iso2}/get(getCountry)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Get World
+    ///
+    /// - Remark: HTTP `GET /v1/world`.
+    /// - Remark: Generated from `#/paths//v1/world/get(getWorld)`.
+    public enum GetWorld {
+        public static let id: Swift.String = "getWorld"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/world/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetWorld.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetWorld.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetWorld.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            public init(headers: Operations.GetWorld.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/world/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/world/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.WorldResponse)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.WorldResponse {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetWorld.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetWorld.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Successful Response
+            ///
+            /// - Remark: Generated from `#/paths//v1/world/get(getWorld)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetWorld.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetWorld.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// 서버 오류 응답. 모든 오류가 이 형식이다.
+            ///
+            /// - Remark: Generated from `#/paths//v1/world/get(getWorld)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Get Config
+    ///
+    /// Identical for every app version, so one CDN copy serves each platform and language.
+    ///
+    /// - Remark: HTTP `GET /v1/config`.
+    /// - Remark: Generated from `#/paths//v1/config/get(getConfig)`.
+    public enum GetConfig {
+        public static let id: Swift.String = "getConfig"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/config/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/config/GET/query/platform`.
+                public var platform: Components.Schemas.Platform
+                /// The app picks one of the seven languages
+                ///
+                /// - Remark: Generated from `#/paths/v1/config/GET/query/lang`.
+                public var lang: Components.Schemas.Lang
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - platform:
+                ///   - lang: The app picks one of the seven languages
+                public init(
+                    platform: Components.Schemas.Platform,
+                    lang: Components.Schemas.Lang
+                ) {
+                    self.platform = platform
+                    self.lang = lang
+                }
+            }
+            public var query: Operations.GetConfig.Input.Query
+            /// - Remark: Generated from `#/paths/v1/config/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetConfig.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetConfig.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetConfig.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            public init(
+                query: Operations.GetConfig.Input.Query,
+                headers: Operations.GetConfig.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/config/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/config/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.ConfigResponse)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ConfigResponse {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetConfig.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetConfig.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Successful Response
+            ///
+            /// - Remark: Generated from `#/paths//v1/config/get(getConfig)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetConfig.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetConfig.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// 서버 오류 응답. 모든 오류가 이 형식이다.
+            ///
+            /// - Remark: Generated from `#/paths//v1/config/get(getConfig)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Health
+    ///
+    /// - Remark: HTTP `GET /v1/health`.
+    /// - Remark: Generated from `#/paths//v1/health/get(getHealth)`.
+    public enum GetHealth {
+        public static let id: Swift.String = "getHealth"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/health/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetHealth.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetHealth.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetHealth.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            public init(headers: Operations.GetHealth.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/health/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/health/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.HealthResponse)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.HealthResponse {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetHealth.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetHealth.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Successful Response
+            ///
+            /// - Remark: Generated from `#/paths//v1/health/get(getHealth)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetHealth.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetHealth.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// 서버 오류 응답. 모든 오류가 이 형식이다.
+            ///
+            /// - Remark: Generated from `#/paths//v1/health/get(getHealth)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
         }
         @frozen public enum AcceptableContentType: AcceptableProtocol {
             case json

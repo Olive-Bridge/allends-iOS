@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  AllEnds 앱의 개인정보 매니페스트. Firebase SDK 는 각자 매니페스트를 갖고 있고, 여기는 앱 코드 몫이다.
+
+  - 추적(광고 목적의 다른 회사 데이터와 결합)은 하지 않는다.
+  - 기도 기록·핀·설정은 기기에만 둔다(UserDefaults). 서버로 보내지 않으므로 수집 데이터가 아니다.
+  - 수집 데이터는 Firebase 로 보내는 것만 적는다. Firebase 를 어디까지 쓸지 정하면 함께 고친다.
+      Crashlytics → 충돌 데이터, Analytics → 제품 상호작용. 둘 다 사용자와 연결하지 않는다.
+  - Release 이고 GoogleService-Info.plist 가 있을 때만 Firebase 를 켠다(FirebaseBootstrap).
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCrashData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<!-- 앱 자신만 읽고 쓰는 값(기도 기록, 핀, 화면 모드, 앱 언어, 알림 시간). -->
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -12,7 +12,7 @@ import Testing
 @Suite("RequestIDMiddleware")
 struct RequestIDMiddlewareTests {
     private let baseURL = URL(filePath: "/api")
-    private let operationID = "listItems"
+    private let operationID = "getToday"
     private let middleware = RequestIDMiddleware(makeID: { "generated-id" })
 
     @Test("요청에 헤더가 없으면 새 ID 를 붙인다")

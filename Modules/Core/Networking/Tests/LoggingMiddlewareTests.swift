@@ -13,7 +13,7 @@ import Testing
 @Suite("LoggingMiddleware")
 struct LoggingMiddlewareTests {
     private let baseURL = URL(filePath: "/api")
-    private let operationID = "listItems"
+    private let operationID = "getToday"
 
     @Test("성공하면 status 와 request ID 가 담긴 요약을 하나 알린다")
     func intercept_success_reportsStatusAndRequestID() async throws {

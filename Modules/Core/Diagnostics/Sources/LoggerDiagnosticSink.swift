@@ -35,7 +35,7 @@ public struct LoggerDiagnosticSink: DiagnosticEventSink, BreadcrumbRecording {
         "[\(breadcrumb.category)] \(breadcrumb.message)"
     }
 
-    /// `"보고: listItems URLError(-1004) URLError(-1004) rid=…"` 형태. 없는 값은 `-` 로 채운다.
+    /// `"보고: getToday URLError(-1004) URLError(-1004) rid=…"` 형태. 없는 값은 `-` 로 채운다.
     static func message(for failure: DiagnosticFailure) -> String {
         let operationID = failure.operationID ?? Placeholder.missing
         let errorCode = failure.errorCode.map(String.init) ?? Placeholder.missing

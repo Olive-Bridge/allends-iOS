@@ -38,7 +38,7 @@ App/                        앱 타깃. 모듈을 조립하는 곳
   Sources/Navigation/       탭, 탭별 스택, Route → 화면 매핑
 Modules/
   Core/
-    Domain/                 엔티티, 에러, Repository 프로토콜 (+ DomainTesting: 스텁·픽스처)
+    Domain/                 엔티티, 에러, Repository 프로토콜 (지금은 AppLanguage)
     Data/                   Repository 구현, DTO
     Networking/             OpenAPI 생성 클라이언트, 미들웨어, 토큰 저장소
     Diagnostics/            진단 타입, 중복 억제 보고기, 로그 싱크 (+ DiagnosticsTesting: 스파이)
@@ -67,12 +67,15 @@ Tuist/ProjectDescriptionHelpers/
 MVVM + Router. 최상위는 TabView 이고, 탭마다 `Router` 하나와 `NavigationStack` 하나를 가진다.
 
 ```
-HomeViewModel.select(item)
-  └─ router.push(HomeRoute.detail(id:))      뷰모델은 Routing 프로토콜만 안다
+WorldViewModel.select(country)
+  └─ router.push(WorldRoute.country(iso2:))  뷰모델은 Routing 프로토콜만 안다
        └─ NavigationStack(path: $router.path)
             └─ .appDestinations(container)    App 이 Route 를 화면으로 바꾼다
-                 └─ container.makeView(for: HomeRoute) → HomeDetailView
+                 └─ container.makeView(for: WorldRoute) → CountryDetailView
 ```
+
+오늘 탭이나 나의 기도 탭에서 국가 상세로 갈 때도 `WorldRoute.country(iso2:)` 를 push 한다.
+딥링크는 `allends://world/countries/KR` 이다. 탭 루트는 `allends://today`, `world`, `my-prayer`, `settings`.
 
 - Route 는 각 피처 Interface 의 `Hashable` enum 이다. 연관값에는 식별자만 담는다.
 - 다른 피처로 갈 때도 그 피처 Interface 의 Route 를 push 한다. 피처끼리 구현을 import 하지 않는다.
@@ -101,7 +104,7 @@ Tuist 는 프로젝트마다 스킴 하나를 만든다. 데모 타깃은 그 �
 
 ## CI
 
-`.github/workflows/ci.yml` 이 PR 과 `main` 푸시마다 두 잡을 병렬로 돌린다.
+`.github/workflows/ci.yml` 이 PR 마다(그리고 Actions 탭의 수동 실행으로) 두 잡을 병렬로 돌린다. `main` 푸시에는 돌지 않는다.
 Tuist 계정·시크릿·저장소 변수가 없어도 그대로 동작한다.
 
 | 잡 | 검사 |
@@ -135,7 +138,7 @@ Scripts/openapi-generate.sh --check
 - **브랜치 보호**에서 `lint`, `build-test` 를 required status check 로 거는 것을 권장한다.
   워크플로를 지우거나 잡 이름을 바꾸기 전에는 이 설정을 먼저 풀어야 PR 이 막히지 않는다.
 - macOS 러너는 분당 과금 배수가 크다(비공개 저장소). 같은 PR 에 새 커밋이 오면 이전 실행은 취소된다.
-  `main` 푸시는 커밋마다 따로 돌아 연달아 머지해도 모든 커밋에 결과가 남는다.
+  `main` 은 PR 머지로만 바뀌므로 같은 커밋을 두 번 돌리지 않으려고 `main` 푸시 실행은 뺐다.
 - 외부 액션은 커밋 SHA 로 고정돼 있다(뒤에 버전 주석). Dependabot(`.github/dependabot.yml`)이 월 1회
   모든 액션을 PR 하나로 묶어 SHA 와 주석을 함께 올린다. 손으로 올릴 때도 둘을 함께 바꾼다.
 

@@ -118,9 +118,9 @@ private final class FixedClock: Sendable {
 
 private extension DiagnosticFailure {
     static let timeout = DiagnosticFailure(
-        operationID: "listItems", errorType: "URLError", errorCode: -1001, summary: "URLError(-1001)", requestID: nil
+        operationID: "getToday", errorType: "URLError", errorCode: -1001, summary: "URLError(-1001)", requestID: nil
     )
     static let decoding = DiagnosticFailure(
-        operationID: "listItems", errorType: "DecodingError", errorCode: nil, summary: "DecodingError", requestID: "id"
+        operationID: "getToday", errorType: "DecodingError", errorCode: nil, summary: "DecodingError", requestID: "id"
     )
 }

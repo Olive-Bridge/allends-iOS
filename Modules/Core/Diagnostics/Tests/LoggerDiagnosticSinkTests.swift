@@ -19,14 +19,14 @@ struct LoggerDiagnosticSinkTests {
     @Test("보고는 operation, 타입(코드), 요약, request ID 를 한 줄로 남긴다")
     func message_failureWithAllFields_includesEveryField() {
         let failure = DiagnosticFailure(
-            operationID: "listItems",
+            operationID: "getToday",
             errorType: "URLError",
             errorCode: -1004,
             summary: "URLError(-1004)",
             requestID: "abc"
         )
 
-        #expect(LoggerDiagnosticSink.message(for: failure) == "보고: listItems URLError(-1004) URLError(-1004) rid=abc")
+        #expect(LoggerDiagnosticSink.message(for: failure) == "보고: getToday URLError(-1004) URLError(-1004) rid=abc")
     }
 
     @Test("없는 값은 - 로 채운다")

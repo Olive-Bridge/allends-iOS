@@ -69,11 +69,11 @@ public struct NetworkFailure: Sendable, Equatable {
         error is CancellationError || (error as? URLError)?.code == .cancelled
     }
 
-    /// 취소, 오프라인류, 인증 만료는 보고하지 않는다.
+    /// 취소와 오프라인류는 보고하지 않는다.
     ///
-    /// 취소는 실패가 아니고, 오프라인은 사용자 환경 탓이며, 인증 만료는 서버가 기록한다.
+    /// 취소는 실패가 아니고, 오프라인은 사용자 환경 탓이다.
     private static func isReportable(_ error: any Error) -> Bool {
-        if error is CancellationError || error is AuthenticationError {
+        if error is CancellationError {
             return false
         }
         if let urlError = error as? URLError {

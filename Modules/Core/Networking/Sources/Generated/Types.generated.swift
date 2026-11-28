@@ -11,45 +11,105 @@ public import struct Foundation.Date
 #endif
 /// A type that performs HTTP operations defined by the OpenAPI document.
 public protocol APIProtocol: Sendable {
-    /// - Remark: HTTP `GET /items`.
-    /// - Remark: Generated from `#/paths//items/get(listItems)`.
-    func listItems(_ input: Operations.ListItems.Input) async throws -> Operations.ListItems.Output
-    /// - Remark: HTTP `POST /auth/login`.
-    /// - Remark: Generated from `#/paths//auth/login/post(login)`.
-    func login(_ input: Operations.Login.Input) async throws -> Operations.Login.Output
-    /// - Remark: HTTP `POST /auth/refresh`.
-    /// - Remark: Generated from `#/paths//auth/refresh/post(refreshToken)`.
-    func refreshToken(_ input: Operations.RefreshToken.Input) async throws -> Operations.RefreshToken.Output
+    /// Get Today
+    ///
+    /// - Remark: HTTP `GET /v1/today`.
+    /// - Remark: Generated from `#/paths//v1/today/get(getToday)`.
+    func getToday(_ input: Operations.GetToday.Input) async throws -> Operations.GetToday.Output
+    /// List Countries
+    ///
+    /// - Remark: HTTP `GET /v1/countries`.
+    /// - Remark: Generated from `#/paths//v1/countries/get(listCountries)`.
+    func listCountries(_ input: Operations.ListCountries.Input) async throws -> Operations.ListCountries.Output
+    /// Get Country
+    ///
+    /// - Remark: HTTP `GET /v1/countries/{iso2}`.
+    /// - Remark: Generated from `#/paths//v1/countries/{iso2}/get(getCountry)`.
+    func getCountry(_ input: Operations.GetCountry.Input) async throws -> Operations.GetCountry.Output
+    /// Get World
+    ///
+    /// - Remark: HTTP `GET /v1/world`.
+    /// - Remark: Generated from `#/paths//v1/world/get(getWorld)`.
+    func getWorld(_ input: Operations.GetWorld.Input) async throws -> Operations.GetWorld.Output
+    /// Get Config
+    ///
+    /// Identical for every app version, so one CDN copy serves each platform and language.
+    ///
+    /// - Remark: HTTP `GET /v1/config`.
+    /// - Remark: Generated from `#/paths//v1/config/get(getConfig)`.
+    func getConfig(_ input: Operations.GetConfig.Input) async throws -> Operations.GetConfig.Output
+    /// Health
+    ///
+    /// - Remark: HTTP `GET /v1/health`.
+    /// - Remark: Generated from `#/paths//v1/health/get(getHealth)`.
+    func getHealth(_ input: Operations.GetHealth.Input) async throws -> Operations.GetHealth.Output
 }
 
 /// Convenience overloads for operation inputs.
 extension APIProtocol {
-    /// - Remark: HTTP `GET /items`.
-    /// - Remark: Generated from `#/paths//items/get(listItems)`.
-    public func listItems(headers: Operations.ListItems.Input.Headers = .init()) async throws -> Operations.ListItems.Output {
-        try await listItems(Operations.ListItems.Input(headers: headers))
-    }
-    /// - Remark: HTTP `POST /auth/login`.
-    /// - Remark: Generated from `#/paths//auth/login/post(login)`.
-    public func login(
-        headers: Operations.Login.Input.Headers = .init(),
-        body: Operations.Login.Input.Body
-    ) async throws -> Operations.Login.Output {
-        try await login(Operations.Login.Input(
-            headers: headers,
-            body: body
+    /// Get Today
+    ///
+    /// - Remark: HTTP `GET /v1/today`.
+    /// - Remark: Generated from `#/paths//v1/today/get(getToday)`.
+    public func getToday(
+        query: Operations.GetToday.Input.Query,
+        headers: Operations.GetToday.Input.Headers = .init()
+    ) async throws -> Operations.GetToday.Output {
+        try await getToday(Operations.GetToday.Input(
+            query: query,
+            headers: headers
         ))
     }
-    /// - Remark: HTTP `POST /auth/refresh`.
-    /// - Remark: Generated from `#/paths//auth/refresh/post(refreshToken)`.
-    public func refreshToken(
-        headers: Operations.RefreshToken.Input.Headers = .init(),
-        body: Operations.RefreshToken.Input.Body
-    ) async throws -> Operations.RefreshToken.Output {
-        try await refreshToken(Operations.RefreshToken.Input(
-            headers: headers,
-            body: body
+    /// List Countries
+    ///
+    /// - Remark: HTTP `GET /v1/countries`.
+    /// - Remark: Generated from `#/paths//v1/countries/get(listCountries)`.
+    public func listCountries(headers: Operations.ListCountries.Input.Headers = .init()) async throws -> Operations.ListCountries.Output {
+        try await listCountries(Operations.ListCountries.Input(headers: headers))
+    }
+    /// Get Country
+    ///
+    /// - Remark: HTTP `GET /v1/countries/{iso2}`.
+    /// - Remark: Generated from `#/paths//v1/countries/{iso2}/get(getCountry)`.
+    public func getCountry(
+        path: Operations.GetCountry.Input.Path,
+        query: Operations.GetCountry.Input.Query,
+        headers: Operations.GetCountry.Input.Headers = .init()
+    ) async throws -> Operations.GetCountry.Output {
+        try await getCountry(Operations.GetCountry.Input(
+            path: path,
+            query: query,
+            headers: headers
         ))
+    }
+    /// Get World
+    ///
+    /// - Remark: HTTP `GET /v1/world`.
+    /// - Remark: Generated from `#/paths//v1/world/get(getWorld)`.
+    public func getWorld(headers: Operations.GetWorld.Input.Headers = .init()) async throws -> Operations.GetWorld.Output {
+        try await getWorld(Operations.GetWorld.Input(headers: headers))
+    }
+    /// Get Config
+    ///
+    /// Identical for every app version, so one CDN copy serves each platform and language.
+    ///
+    /// - Remark: HTTP `GET /v1/config`.
+    /// - Remark: Generated from `#/paths//v1/config/get(getConfig)`.
+    public func getConfig(
+        query: Operations.GetConfig.Input.Query,
+        headers: Operations.GetConfig.Input.Headers = .init()
+    ) async throws -> Operations.GetConfig.Output {
+        try await getConfig(Operations.GetConfig.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Health
+    ///
+    /// - Remark: HTTP `GET /v1/health`.
+    /// - Remark: Generated from `#/paths//v1/health/get(getHealth)`.
+    public func getHealth(headers: Operations.GetHealth.Input.Headers = .init()) async throws -> Operations.GetHealth.Output {
+        try await getHealth(Operations.GetHealth.Input(headers: headers))
     }
 }
 

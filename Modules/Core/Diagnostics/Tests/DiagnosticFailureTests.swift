@@ -18,7 +18,7 @@ struct DiagnosticFailureTests {
 
     @Test("operation 이 다르면 fingerprint 가 다르다")
     func fingerprint_differentOperation_differs() {
-        #expect(failure(operationID: "listItems").fingerprint != failure(operationID: "login").fingerprint)
+        #expect(failure(operationID: "getToday").fingerprint != failure(operationID: "getCountry").fingerprint)
     }
 
     @Test("에러 타입이 다르면 fingerprint 가 다르다")
@@ -32,7 +32,7 @@ struct DiagnosticFailureTests {
     }
 
     private func failure(
-        operationID: String? = "listItems",
+        operationID: String? = "getToday",
         errorType: String = "URLError",
         errorCode: Int? = -1001,
         summary: String = "URLError(-1001)",

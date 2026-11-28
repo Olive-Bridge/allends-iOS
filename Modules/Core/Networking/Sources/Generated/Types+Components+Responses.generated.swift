@@ -12,10 +12,10 @@ public import struct Foundation.Date
 extension Components {
     /// Types generated from the `#/components/responses` section of the OpenAPI document.
     public enum Responses {
-        public struct Unauthorized: Sendable, Hashable {
-            /// - Remark: Generated from `#/components/responses/Unauthorized/content`.
+        public struct _Error: Sendable, Hashable {
+            /// - Remark: Generated from `#/components/responses/Error/content`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/components/responses/Unauthorized/content/application\/json`.
+                /// - Remark: Generated from `#/components/responses/Error/content/application\/json`.
                 case json(Components.Schemas.ErrorResponse)
                 /// The associated value of the enum case if `self` is `.json`.
                 ///
@@ -31,40 +31,12 @@ extension Components {
                 }
             }
             /// Received HTTP response body
-            public var body: Components.Responses.Unauthorized.Body
-            /// Creates a new `Unauthorized`.
+            public var body: Components.Responses._Error.Body
+            /// Creates a new `_Error`.
             ///
             /// - Parameters:
             ///   - body: Received HTTP response body
-            public init(body: Components.Responses.Unauthorized.Body) {
-                self.body = body
-            }
-        }
-        public struct TokenPair: Sendable, Hashable {
-            /// - Remark: Generated from `#/components/responses/TokenPair/content`.
-            @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/components/responses/TokenPair/content/application\/json`.
-                case json(Components.Schemas.TokenPair)
-                /// The associated value of the enum case if `self` is `.json`.
-                ///
-                /// - Throws: An error if `self` is not `.json`.
-                /// - SeeAlso: `.json`.
-                public var json: Components.Schemas.TokenPair {
-                    get throws {
-                        switch self {
-                        case let .json(body):
-                            return body
-                        }
-                    }
-                }
-            }
-            /// Received HTTP response body
-            public var body: Components.Responses.TokenPair.Body
-            /// Creates a new `TokenPair`.
-            ///
-            /// - Parameters:
-            ///   - body: Received HTTP response body
-            public init(body: Components.Responses.TokenPair.Body) {
+            public init(body: Components.Responses._Error.Body) {
                 self.body = body
             }
         }

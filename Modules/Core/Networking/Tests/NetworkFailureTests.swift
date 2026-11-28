@@ -11,7 +11,7 @@ import Testing
 
 @Suite("NetworkFailure 보고 판정과 요약")
 struct NetworkFailureTests {
-    @Test("취소, 오프라인류, 인증 만료는 보고하지 않는다", arguments: FailureCase.excluded, [false, true])
+    @Test("취소와 오프라인류는 보고하지 않는다", arguments: FailureCase.excluded, [false, true])
     private func describe_excludedError_isNotReportable(testCase: FailureCase, wrapped: Bool) {
         let error = wrapped ? FailureCase.wrappedByRuntime(testCase.error) : testCase.error
 
@@ -43,10 +43,10 @@ struct NetworkFailureTests {
     }
 
     @Test("런타임이 감싼 미들웨어 에러는 원래 에러의 타입 이름으로 요약한다")
-    func describe_wrappedAuthenticationError_summarizesTypeName() {
-        let failure = NetworkFailure.describe(FailureCase.wrappedByRuntime(AuthenticationError.sessionExpired))
+    func describe_wrappedMiddlewareError_summarizesTypeName() {
+        let failure = NetworkFailure.describe(FailureCase.wrappedByRuntime(SampleMiddlewareError.rejected))
 
-        #expect(failure.summary == "AuthenticationError")
+        #expect(failure.summary == "SampleMiddlewareError")
     }
 
     @Test("감싸지 않은 URLError 도 코드로 요약한다")
@@ -77,9 +77,9 @@ struct NetworkFailureTests {
 
     @Test("연관값이 없는 case 는 타입 이름만 남는다")
     func describe_enumWithoutPayload_keepsTypeName() {
-        let failure = NetworkFailure.describe(FailureCase.wrappedByRuntime(AuthenticationError.refreshFailed))
+        let failure = NetworkFailure.describe(FailureCase.wrappedByRuntime(SampleMiddlewareError.rejected))
 
-        #expect(failure.errorType == "AuthenticationError")
+        #expect(failure.errorType == "SampleMiddlewareError")
     }
 
     @Test("취소는 취소로 표시한다", arguments: [FailureCase.cancellation, .urlError(.cancelled)])
@@ -127,6 +127,11 @@ struct NetworkFailureTests {
     }
 }
 
+/// 미들웨어가 던지는 에러 대역. 연관값이 없는 case 하나다.
+private enum SampleMiddlewareError: Error {
+    case rejected
+}
+
 private enum FailureCodingKey: CodingKey {
     case id
 }
@@ -135,10 +140,9 @@ private enum FailureCodingKey: CodingKey {
 private enum FailureCase: Sendable, CustomTestStringConvertible {
     case cancellation
     case urlError(URLError.Code)
-    case authentication
     case decoding
 
-    static let operationID = "listItems"
+    static let operationID = "getToday"
 
     static let excluded: [FailureCase] = [
         .cancellation,
@@ -147,7 +151,6 @@ private enum FailureCase: Sendable, CustomTestStringConvertible {
         .urlError(.networkConnectionLost),
         .urlError(.dataNotAllowed),
         .urlError(.internationalRoamingOff),
-        .authentication,
     ]
 
     static let reportable: [FailureCase] = [
@@ -166,8 +169,6 @@ private enum FailureCase: Sendable, CustomTestStringConvertible {
             CancellationError()
         case let .urlError(code):
             URLError(code)
-        case .authentication:
-            AuthenticationError.sessionExpired
         case .decoding:
             Self.decodingError
         }
@@ -179,8 +180,6 @@ private enum FailureCase: Sendable, CustomTestStringConvertible {
             "CancellationError"
         case let .urlError(code):
             "URLError(\(code.rawValue))"
-        case .authentication:
-            "AuthenticationError"
         case .decoding:
             "DecodingError"
         }
