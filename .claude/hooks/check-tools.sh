@@ -79,9 +79,24 @@ if [ -f "$root/buildServer.json" ] && command -v jq >/dev/null 2>&1; then
     if [ ! -d "$bs_root" ]; then
       add "- buildServer.json 이 가리키는 DerivedData 가 없습니다 → LSP 심볼 조회가 조용히 실패합니다. \`xcode-build-server config\` 를 다시 실행하세요."
     else
-      # 같은 프로젝트의 DerivedData 가 여럿이고 그중 최신이 아니면 해시가 바뀐 것이다.
+      # 같은 워크스페이스의 DerivedData 가 여럿이고 그중 최신이 아니면 해시가 바뀐 것이다.
+      # 이름(프로젝트명-해시)만으로 고르면 git worktree 처럼 다른 경로에 있는 같은 이름 프로젝트의
+      # DerivedData 까지 섞여 거짓 경고가 뜬다. 각 DerivedData 의 info.plist 에 적힌
+      # WorkspacePath 가 buildServer.json 의 워크스페이스와 같은 것만 비교한다.
+      # -project 로 설정하면 workspace 가 X.xcodeproj/project.xcworkspace 로 적히고
+      # WorkspacePath 는 X.xcodeproj 라서 그 꼬리를 떼어 맞춘다.
+      bs_ws=$(jq -r '.workspace // empty' "$root/buildServer.json" 2>/dev/null)
+      bs_ws=${bs_ws%/project.xcworkspace}
       prefix=${bs_root%-*}
-      newest=$(ls -dt "$prefix"-* 2>/dev/null | head -1)
+      newest=""
+      while IFS= read -r dd; do
+        if [ -n "$bs_ws" ]; then
+          dd_ws=$(plutil -extract WorkspacePath raw -o - "$dd/info.plist" 2>/dev/null) || continue
+          [ "$dd_ws" = "$bs_ws" ] || continue
+        fi
+        newest=$dd
+        break
+      done < <(ls -dt "$prefix"-* 2>/dev/null)
       if [ -n "$newest" ] && [ "$newest" != "$bs_root" ]; then
         add "- buildServer.json 이 오래된 DerivedData 를 가리킵니다(최신: $(basename "$newest")) → LSP 심볼 조회가 조용히 실패합니다. \`xcode-build-server config\` 를 다시 실행하세요."
       fi
