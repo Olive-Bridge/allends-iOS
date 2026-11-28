@@ -33,6 +33,8 @@ let project = Project.app(
         .external(name: "FirebaseCore"),
         // IDFA 를 수집하지 않는 제품(GoogleAppMeasurementCore). IdentitySupport 는 넣지 않는다.
         .external(name: "FirebaseAnalyticsCore"),
+        // 긴급 지정 푸시(FCM 토픽 emergency_<lang>). 서버는 기기 토큰을 저장하지 않는다.
+        .external(name: "FirebaseMessaging"),
     ],
     targetSettings: [
         // Firebase 정적 라이브러리의 Objective-C 카테고리를 링크한다.
@@ -57,5 +59,10 @@ let project = Project.app(
         "ITSAppUsesNonExemptEncryption": false,
         // Analytics 가 광고 네트워크(SKAdNetwork)에 앱을 등록하지 않게 한다. 광고 기여 측정을 쓰지 않는다.
         "GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED": false,
-    ]
+    ],
+    // 원격 푸시(APNs). 배포용으로 내보낼 때 Xcode 가 production 으로 바꿔 서명한다.
+    // 실제로 받으려면 개발자 계정에서 번들 ID 에 Push Notifications 를 켜고, APNs 키를 Firebase 에 올린다.
+    entitlements: .dictionary([
+        "aps-environment": "development",
+    ])
 )
