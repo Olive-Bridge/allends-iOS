@@ -32,7 +32,7 @@ enum AppTab: Hashable, CaseIterable, Identifiable {
         switch self {
         case .today: .today
         case .world: .world
-        case .myPrayer: .prayer
+        case .myPrayer: .heart
         case .settings: .settings
         }
     }

@@ -26,8 +26,6 @@ public enum AppIcon: String, CaseIterable {
     case today = "sun.max"
     /// 세계 탭.
     case world = "globe.asia.australia"
-    /// 나의 기도 탭.
-    case prayer = "hands.and.sparkles"
 
     // Action
     case add = "plus"

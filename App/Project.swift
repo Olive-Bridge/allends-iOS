@@ -57,6 +57,9 @@ let project = Project.app(
         "CFBundleLocalizations": .array(AppConstants.supportedLanguages.map { .string($0) }),
         // HTTPS 외의 암호화를 쓰지 않는다. App Store Connect 의 수출 규정 질문을 업로드마다 건너뛴다.
         "ITSAppUsesNonExemptEncryption": false,
+        // 실행 화면을 앱 바탕색(크림 / 다크 먹색)으로 칠해, 첫 화면으로 넘어갈 때 흰 화면이 번쩍이지 않게 한다.
+        // 색 값은 Assets.xcassets 의 LaunchBackground(= ColorTokens.background)다.
+        "UILaunchScreen": ["UIColorName": "LaunchBackground"],
         // Analytics 가 광고 네트워크(SKAdNetwork)에 앱을 등록하지 않게 한다. 광고 기여 측정을 쓰지 않는다.
         "GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED": false,
     ],
