@@ -23,6 +23,11 @@ final class AllEndsSmokeUITests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        // `open(_:)` 로 딥링크를 연 뒤에는 XCTest 가 프로세스(pid 0)를 잃어 terminate() 가 실패한다(CI, iPhone Duo).
+        // 실행 중으로 보일 때만 끝낸다. 남은 실행은 다음 테스트의 launch() 가 끝낸다.
+        guard app.state != .notRunning, app.state != .unknown else {
+            return
+        }
         app.terminate()
     }
 
