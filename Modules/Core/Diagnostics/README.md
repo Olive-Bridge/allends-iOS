@@ -12,9 +12,9 @@
 - **서버가 볼 수 없는 에러만 보고**: 전송 실패(연결 불가, 타임아웃)와 응답 디코딩 실패만 올린다. 취소, 오프라인류 `URLError`, 인증 만료는 보고하지 않는다. 판정은 Networking의 `NetworkFailure.isReportable`이 한다.
 - **서버 로그와 연결**: 모든 요청에 `X-Request-ID`가 붙고, 보고와 breadcrumb에 같은 값(`requestID`, `rid=`)이 남는다. 서버가 받지 못한 요청(전송 실패)의 보고에는 ID가 없지만 breadcrumb에는 남는다.
 - **같은 에러는 5분에 한 번**: `DiagnosticReporter`가 fingerprint(operation × 에러 타입(case) × 코드)별로 마지막 전송 시각을 기억한다. 반복 에러가 Crashlytics의 비치명 슬롯을 밀어내지 않는다.
-- **breadcrumb**: 끝난 요청마다 `"GET /items 200 123ms rid=…"` 한 줄이 남는다. Crashlytics에서는 비치명 에러와 크래시 리포트 양쪽에 붙는다.
+- **breadcrumb**: 끝난 요청마다 `"GET /v1/today 200 123ms rid=…"` 한 줄이 남는다. Crashlytics에서는 비치명 에러와 크래시 리포트 양쪽에 붙는다.
 - **전송 수단은 싱크로 교체**: `DiagnosticEventSink & BreadcrumbRecording`을 구현하면 된다. 보고하는 쪽(Data)은 그대로다.
-- **Debug와 설정 파일이 없을 때는 로그로만**: Firebase를 초기화하지 않고 `LoggerDiagnosticSink`가 Console에 남긴다. 무엇이 보고될지 Debug에서 확인할 수 있다.
+- **Debug와 설정 파일이 없을 때는 로그로만**: Crashlytics로 보내지 않고 `LoggerDiagnosticSink`가 Console에 남긴다(Debug는 푸시 때문에 Firebase를 켜지만 Crashlytics 수집은 끈다). 무엇이 보고될지 Debug에서 확인할 수 있다.
 - **취소는 info**: 취소로 끝난 요청의 breadcrumb는 에러가 아니라 info 레벨이다.
 - **요약값만**: 에러 설명, URL 쿼리, 헤더, 바디는 담지 않는다. 타입 이름, 코드, operation ID, request ID뿐이다.
 
@@ -162,22 +162,21 @@ subsystem은 앱 번들 ID다(Debug는 `.dev`가 붙는다).
 | `Networking` | 요청 로그(`rid=` 포함) |
 | `Diagnostics` | `LoggerDiagnosticSink`의 breadcrumb와 `보고: <operation> <errorType>(<code>) <summary> rid=<id>`, 싱크 선택 사유 |
 
-Debug로 실행해 개발 서버 없이 목록을 불러오면 `보고:` 줄이 한 번 찍히고, 5분 안에 다시 시도하면 찍히지 않는다.
+Debug로 실행해 비행기 모드가 아닌데 서버에 닿지 못하는 상황(예: 잘못된 `API_BASE_URL`)을 만들면 `보고:` 줄이 한 번 찍히고, 5분 안에 다시 시도하면 찍히지 않는다. 오프라인·취소는 보고하지 않는다.
 
 ---
 
 ## Crashlytics 켜기
 
-지금은 `GoogleService-Info.plist`가 없어서 Release에서도 Firebase를 초기화하지 않는다. 앱은 크래시 없이 로그 싱크로 동작하고 dSYM 업로드는 경고만 남기고 건너뛴다.
-파일만 넣으면 다음 Release 빌드부터 켜진다.
+설정 파일은 빌드 설정마다 `App/Firebase/<Debug|Release>/`에 둔다(저장소에는 올리지 않는다. [App/Firebase/README.md](../../../App/Firebase/README.md)).
+Release 파일이 있으면 Release 빌드에서 Crashlytics가 켜지고 dSYM이 올라간다. 파일이 없으면(CI) 로그 싱크로 동작하고 dSYM 업로드는 경고만 남긴다.
 
-1. Firebase 콘솔에서 번들 ID `com.olivebridge.allends`로 iOS 앱을 등록한다. App Check를 켜고 API 키 제한을 건다.
-2. `GoogleService-Info.plist`를 `App/Resources/`에 넣고 커밋한다.
-3. `./.claude/scripts/xcbuild.sh build -configuration Release`를 돌려 dSYM 업로드 스크립트가 실행되는지(경고가 사라지는지) 본다.
-4. Release 빌드를 디버거 없이 실행하고 보고 대상 실패를 일으킨다. 앱을 다시 실행한 뒤 대시보드의 비치명 에러와 로그 탭을 확인한다. 필요하면 `-FIRDebugEnabled` 실행 인자로 "Completed report submission"을 확인한다.
-5. 개인정보 처리방침과 App Store Connect App Privacy에 Crash Data와 기타 진단 데이터(사용자에 연결되지 않음, 추적 아님)를 선언한다.
+1. Firebase 콘솔(`allends-960e3`)에서 App Check를 켜고 API 키 제한을 건다.
+2. `./.claude/scripts/xcbuild.sh build -configuration Release`를 돌려 dSYM 업로드 스크립트가 실행되는지(경고가 없는지) 본다.
+3. Release 빌드를 디버거 없이 실행하고 보고 대상 실패를 일으킨다. 앱을 다시 실행한 뒤 대시보드의 비치명 에러와 로그 탭을 확인한다. 필요하면 `-FIRDebugEnabled` 실행 인자로 "Completed report submission"을 확인한다.
+4. 개인정보 처리방침과 App Store Connect App Privacy에 Crash Data와 기타 진단 데이터(사용자에 연결되지 않음, 추적 아님)를 선언한다.
 
-Debug는 plist가 있어도 수집하지 않는다(시끄럽고 dSYM이 없으며 테스트 호스트도 Debug다).
+Debug는 Firebase를 켜되(개발 앱의 푸시) Crashlytics·Analytics 수집은 끈다. 시끄럽고 dSYM이 없기 때문이다. 단위 테스트 중에는 Firebase를 아예 켜지 않는다.
 
 ### 대시보드에서 읽기
 
@@ -187,7 +186,7 @@ Debug는 plist가 있어도 수집하지 않는다(시끄럽고 dSYM이 없으�
 | code | `URLError` 코드. 없으면 `0` |
 | userInfo `summary` | `URLError(-1004)`, `DecodingError` 같은 한 단어 요약 |
 | userInfo `requestID` | 서버 로그에서 찾을 ID. 전송 실패면 없다 |
-| 로그 탭 | 그 세션의 breadcrumb(`[network] GET /items 200 123ms rid=…`) |
+| 로그 탭 | 그 세션의 breadcrumb(`[network] GET /v1/today 200 123ms rid=…`) |
 
 Crashlytics는 domain과 code로 이슈를 묶는다. 같은 operation의 같은 에러가 하나의 이슈로 모인다.
 
@@ -198,6 +197,5 @@ Crashlytics는 domain과 code로 이슈를 묶는다. 같은 operation의 같은
 - **비치명 에러는 세션당 8개**이고 **다음 실행 때** 전송된다. 5분 억제가 이 슬롯을 지킨다.
 - **Crashlytics 로그는 세션당 64KB**다. 넘치면 오래된 것부터 지워진다. 그래서 취소는 info로 남기고 breadcrumb는 한 줄로 짧게 둔다.
 - **연관값이 없는 enum case는 타입 이름만** 남는다. `DecodingError.dataCorrupted`처럼 case가 붙는 것은 연관값이 있는 case뿐이다. 연관값에는 URL이 들어갈 수 있어 case 이름만 쓴다.
-- **refresh 실패는 `refreshToken`으로 보고된다**. 토큰 갱신이 전송 단계에서 실패하면 refresh 클라이언트의 에러가 그대로 올라오므로, `listItems`를 불렀어도 operation은 실제로 실패한 `refreshToken`이다.
 - breadcrumb의 path는 쿼리를 뺀 값이다. 경로에 개인정보가 들어가는 API가 생기면 operation ID로 바꾼다.
 - 보고 지점은 Repository의 `catch`다. 새 Repository에서 빠뜨리지 않도록 위 "새 Repository에서 보고하기"를 따른다.

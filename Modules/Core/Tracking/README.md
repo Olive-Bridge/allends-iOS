@@ -22,7 +22,8 @@ Modules/Core/Tracking/
 
 App/Sources/
 ├── Tracking/FirebaseEventTracker.swift   이벤트 → Analytics.logEvent
-└── DI/AppContainer.swift                 Firebase 를 초기화했을 때만 FirebaseEventTracker, 아니면 LoggerEventTracker
+└── DI/AppContainer.swift                 Release 에서 Firebase 를 모두 켰을 때만 FirebaseEventTracker,
+                                          아니면(Debug·테스트·설정 파일 없음) LoggerEventTracker
 ```
 
 ---
@@ -36,20 +37,20 @@ App/Sources/
 ```swift
 import Tracking
 
-enum HomeEvent {
-    static let itemSelected = "home_item_selected"
+enum WorldEvent {
+    static let regionSelected = "world_region_selected"
 }
 
 @Observable
-final class HomeViewModel {
+final class WorldViewModel {
     private let tracker: any EventTracking
 
     init(tracker: any EventTracking) {
         self.tracker = tracker
     }
 
-    func select(_ item: Item) {
-        tracker.track(TrackingEvent(name: HomeEvent.itemSelected, parameters: ["id": .string(item.id)]))
+    func select(region: String) {
+        tracker.track(TrackingEvent(name: WorldEvent.regionSelected, parameters: ["region": .string(region)]))
     }
 }
 ```
@@ -57,6 +58,8 @@ final class HomeViewModel {
 - 이벤트 이름은 피처 모듈의 `enum` 네임스페이스에 상수로 둔다. 호출부에 문자열을 직접 쓰지 않는다.
 - 피처 `Project.swift`의 `dependencies`에 `.module(.tracking)`을 추가한다.
 - `track(_:)`은 동기이고 실패를 돌려주지 않는다.
+- **기도 기록은 보내지 않는다.** 어느 나라를 언제 기도했는지, 핀으로 고정한 나라는 종교 활동 정보라 기기에만 둔다(기획서 "나의 기도 탭").
+  "기도 버튼을 눌렀다"처럼 횟수만 셀 때도 나라 코드나 날짜를 파라미터에 넣지 않는다.
 
 ### 테스트에서 `SpyEventTracker` 쓰기
 
@@ -67,11 +70,11 @@ import Tracking
 import TrackingTesting
 
 let tracker = SpyEventTracker()
-let viewModel = HomeViewModel(tracker: tracker)
+let viewModel = WorldViewModel(tracker: tracker)
 
-viewModel.select(item)
+viewModel.select(region: "asia")
 
-#expect(tracker.events.map(\.name) == [HomeEvent.itemSelected])
+#expect(tracker.events.map(\.name) == [WorldEvent.regionSelected])
 ```
 
 데모 앱이나 프리뷰에서는 `LoggerEventTracker(logger:)`를 쓰면 된다.

@@ -12,6 +12,8 @@
 - 색은 기획서 "디자인" 표를 `DesignSystem` 의 `ColorTokens` 로 옮겼다. 강조 글자는 `accent`, 강조 바탕은 `accentFill`
 - 제목 서체는 글자를 줄인 Noto Serif. `*.xcstrings` 에 문구를 더하면 `Scripts/font-subset.sh` 를 다시 돌린다
 - 서버 API 가 바뀌면 `Scripts/openapi-sync.sh` → `Scripts/openapi-generate.sh`
+- Firebase 설정 파일은 `App/Firebase/<Debug|Release>/`(저장소 제외). Debug 는 Messaging 만 켠다
+- 기능 작업 전에 `docs/deferred-fixes.md`(미뤄 둔 수정)를 확인한다
 - iOS 17.0 / Swift 6.0 / Xcode 27.0
 - 아키텍처: MVVM + Router, Clean Architecture, Tuist + 모듈화
 - 최소 지원 버전의 출처는 `Tuist/ProjectDescriptionHelpers/AppConstants.swift`입니다

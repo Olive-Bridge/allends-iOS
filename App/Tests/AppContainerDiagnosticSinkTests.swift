@@ -14,15 +14,16 @@ import Testing
 @MainActor
 @Suite("AppContainer 진단 싱크 선택")
 struct AppContainerDiagnosticSinkTests {
-    @Test("Firebase 를 초기화했으면 Crashlytics 싱크를 쓴다")
+    @Test("Firebase 를 모두 켰으면 Crashlytics 싱크를 쓴다")
     func makeDiagnosticSink_configure_usesCrashlytics() {
         let sink = AppContainer.makeDiagnosticSink(firebaseDecision: .configure, logger: Logger(.disabled))
 
         #expect(sink is CrashlyticsDiagnosticSink)
     }
 
-    @Test("Firebase 를 건너뛰었으면 로그 싱크를 쓴다", arguments: [
-        FirebaseBootstrap.Decision.skipDebug,
+    @Test("Firebase 를 모두 켜지 않았으면 로그 싱크를 쓴다", arguments: [
+        FirebaseBootstrap.Decision.configureMessagingOnly,
+        FirebaseBootstrap.Decision.skipTests,
         FirebaseBootstrap.Decision.skipMissingConfigFile,
     ])
     func makeDiagnosticSink_skipped_usesLogger(decision: FirebaseBootstrap.Decision) {

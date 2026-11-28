@@ -16,7 +16,7 @@
 - **딥링크·푸시 입구가 하나**: 커스텀 URL 스킴, 푸시 알림의 링크, (나중의) Universal Link가 모두 `AppRouter.handle(_:)`로 들어온다. 앱이 실행 중이든 종료 상태든 같은 결과가 나온다.
 - **외부 입력에 안전**: 해석할 수 없는 URL·payload는 아무 일도 일으키지 않는다. 크래시나 빈 화면이 없다.
 - **늦은 요청에 안전**: 모달마다 라우터가 따로 묶여 있어, 닫힌 모달이 비동기 작업 끝에 보낸 `push`·`dismiss`가 다음에 뜬 다른 모달을 건드리지 않는다.
-- **인증 확장 지점**: `DeepLinkGate`로 링크를 지금 열지 판단한다. 거부한 링크는 보류했다가 로그인 후 이어서 연다. 지금은 모두 허용한다.
+- **열기 전 확인 지점**: `DeepLinkGate`로 링크를 지금 열지 판단한다. 거부한 링크는 보류했다가 나중에 이어서 연다. AllEnds 는 로그인이 없어 모두 허용한다(첫 안내 화면 중에 온 링크를 미룰 때 쓸 수 있다).
 
 ---
 
@@ -66,12 +66,11 @@ App ──→ Feature ──→ FeatureInterface ──→ Navigation (Route)
 ### 1. 피처 Interface에 Route 정의
 
 ```swift
-// Modules/Features/Home/Interface/Sources/HomeRoute.swift
-import Domain
+// Modules/Features/World/Interface/Sources/WorldRoute.swift
 import Navigation
 
-public enum HomeRoute: Route {
-    case detail(id: Item.ID)
+public enum WorldRoute: Route {
+    case country(iso2: String)
 }
 ```
 
@@ -81,8 +80,8 @@ Interface 타깃의 `Project.swift`에 `.module(.navigation)`을 추가한다.
 
 ```swift
 Project.feature(
-    name: "Home",
-    interfaceDependencies: [.module(.domain), .module(.navigation)],
+    name: "World",
+    interfaceDependencies: [.module(.navigation)],
     ...
 )
 ```
@@ -90,17 +89,17 @@ Project.feature(
 ### 2. 뷰모델에서 이동 요청
 
 ```swift
-import HomeInterface
 import Navigation
+import WorldInterface
 
 @MainActor @Observable
-public final class HomeViewModel {
+public final class WorldViewModel {
     @ObservationIgnored private let router: any Routing
 
-    public init(repository: any ItemRepository, router: any Routing) { ... }
+    public init(repository: any CountryRepository, router: any Routing) { ... }   // 예시
 
-    public func select(_ item: Item) {
-        router.push(HomeRoute.detail(id: item.id))
+    public func select(_ country: Country) {
+        router.push(WorldRoute.country(iso2: country.iso2))
     }
 }
 ```
@@ -108,7 +107,7 @@ public final class HomeViewModel {
 모달은 방식을 골라 띄운다. 이미 모달이 떠 있으면 교체된다(중첩하지 않는다).
 
 ```swift
-router.present(HomeRoute.detail(id: id), style: .sheet)
+router.present(WorldRoute.country(iso2: "KR"), style: .sheet)
 router.dismiss()
 ```
 
@@ -121,13 +120,15 @@ router.dismiss()
 ```swift
 // App/Sources/Navigation/AppRoute.swift
 enum AppRoute: Hashable {
-    case home(HomeRoute)
-    case transfer(TransferRoute)          // ① case 추가
+    case today(TodayRoute)
+    case world(WorldRoute)
+    case onboarding(OnboardingRoute)      // ① case 추가 (예시)
 
     init?(_ route: some Route) {
         switch route {
-        case let route as HomeRoute: self = .home(route)
-        case let route as TransferRoute: self = .transfer(route)   // ② 분기 추가
+        case let route as TodayRoute: self = .today(route)
+        case let route as WorldRoute: self = .world(route)
+        case let route as OnboardingRoute: self = .onboarding(route)   // ② 분기 추가
         default: return nil
         }
     }
@@ -136,8 +137,8 @@ enum AppRoute: Hashable {
 // App/Sources/DI/AppContainer+Navigation.swift
 func makeView(for route: AppRoute, router: any Routing) -> some View {
     switch route {
-    case let .home(route): makeView(for: route)
-    case let .transfer(route): makeTransferView(for: route, router: router)   // ③ 화면
+    case let .world(route): makeView(for: route)
+    case let .onboarding(route): makeOnboardingView(for: route, router: router)   // ③ 화면
     }
 }
 ```
@@ -158,10 +159,10 @@ func makeView(for route: AppRoute, router: any Routing) -> some View {
 
 | URL | 결과 |
 |---|---|
-| `allends://home` | Home 탭 루트 |
-| `allends://home/items/42` | Home 탭, 스택 `[.home(.detail(id: "42"))]` |
-| `https://example.com/home/items/42` | 위와 같음(Universal Link용) |
-| `allends://nope`, `allends://home/unknown` | 무시 |
+| `allends://today`, `world`, `my-prayer`, `settings` | 그 탭 루트 |
+| `allends://world/countries/KR` | 세계 탭, 스택 `[.world(.country(iso2: "KR"))]` |
+| `https://<도메인>/world/countries/KR` | 위와 같음(Universal Link 를 붙이면) |
+| `allends://nope`, `allends://world/unknown`, `allends://settings/x` | 무시 |
 
 - 커스텀 스킴은 host가 첫 세그먼트이고, `http(s)`는 host가 도메인이라 경로만 쓴다. 쿼리와 프래그먼트는 무시한다.
 - 탭 세그먼트와 스킴은 대소문자를 무시한다. 탭 뒤의 세그먼트(식별자 등)는 그대로 피처에 넘긴다.
@@ -173,9 +174,9 @@ func makeView(for route: AppRoute, router: any Routing) -> some View {
 URL 형식은 피처가 소유한다. Interface에 세그먼트 → Route 생성자를 둔다.
 
 ```swift
-// Modules/Features/Home/Interface/Sources/HomeRoute+PathComponents.swift
-public extension HomeRoute {
-    /// ["items", "42"] → .detail(id: "42")
+// Modules/Features/World/Interface/Sources/WorldRoute+PathComponents.swift
+public extension WorldRoute {
+    /// ["countries", "KR"] → .country(iso2: "KR")
     init?(pathComponents: [String]) { ... }
 }
 ```
@@ -184,7 +185,7 @@ public extension HomeRoute {
 
 ### 스킴 설정
 
-스킴은 `Tuist/ProjectDescriptionHelpers/AppConstants.swift`의 `urlScheme`이다. 템플릿으로 새 앱을 만들면 이 값만 바꾼다.
+스킴은 `Tuist/ProjectDescriptionHelpers/AppConstants.swift`의 `urlScheme`(`allends`)이다.
 앱 타깃 Info.plist의 `CFBundleURLTypes`에만 등록되고, 데모 앱은 등록하지 않는다. 바꾼 뒤에는 `tuist generate`를 다시 실행한다.
 
 ### 콜드 스타트와 보류
@@ -196,16 +197,19 @@ public extension HomeRoute {
 
 ## 푸시 알림
 
-알림을 탭하면 payload의 `link` 문자열을 딥링크와 같은 입구로 넘긴다.
+알림을 탭하면 payload의 `link` 문자열을 딥링크와 같은 입구로 넘긴다(템플릿 그대로).
 
 ```json
-{ "aps": { "alert": "새 항목" }, "link": "allends://home/items/42" }
+{ "aps": { "alert": "…" }, "link": "allends://world/countries/KR" }
 ```
 
-- 키 이름은 `PushPayload.Key.link` 한 곳에 있다. **서버와 합의한 값으로 맞춘다.**
+> **서버와 아직 맞지 않는다.** 서버의 긴급 지정 푸시는 `link` 대신 `{"type": "emergency", "iso2", "date"}` 를 보낸다
+> (`Server/app/services/push.py`). 푸시 기능을 만들 때 `PushPayload` 가 이 형식을 읽어 그 나라를 열도록 고친다.
+
+- 키 이름은 `PushPayload.Key` 한 곳에 있다.
 - `link`가 없거나 문자열이 아니거나 비어 있으면 무시한다.
 - 앱을 쓰는 중에도 배너를 보여 준다(`willPresent` → `[.banner, .list, .sound]`). 그래야 탭해서 이동할 수 있다.
-- 알림 권한 요청, 원격 알림 등록, APNs 토큰 전송은 이 모듈 범위가 아니다. 앱에 붙일 때 따로 구현한다.
+- 알림 권한 요청, 원격 알림 등록, FCM 토픽 구독은 이 모듈 범위가 아니다. 푸시 기능에서 구현한다([App/Firebase/README.md](../../../App/Firebase/README.md)).
 
 ---
 
@@ -224,25 +228,23 @@ public extension HomeRoute {
 
 ---
 
-## 인증이 필요한 목적지
+## 링크를 미뤄서 열기
 
-`AppRouter(gate:)`에 `DeepLinkGate` 구현을 넣는다. 거부한 링크는 보류되고, 로그인을 마친 뒤 `resumePending()`을 부르면 이어서 열린다.
-
-아래는 형태만 보여 주는 예시다. `SessionStore`와 "로그인이 필요한 목적지" 판단은 앱에 맞게 만든다.
+`AppRouter(gate:)`에 `DeepLinkGate` 구현을 넣는다. 거부한 링크는 보류되고, `resumePending()`을 부르면 이어서 열린다.
+AllEnds 는 로그인이 없어 지금은 `AllowAllDeepLinkGate`(모두 허용)다. 설치 직후 첫 안내 화면(언어·알림 권한, 기획서 "앱의 데이터 받기")을
+보여 주는 동안 온 링크를 미루는 데 쓸 수 있다.
 
 ```swift
 @MainActor
-struct SessionDeepLinkGate: DeepLinkGate {
-    let session: SessionStore            // 예시: 로그인 상태를 가진 타입
+struct OnboardingDeepLinkGate: DeepLinkGate {
+    let onboarding: OnboardingState      // 예시: 첫 안내를 마쳤는지
 
-    func canOpen(_ link: DeepLink) -> Bool {
-        needsLogin(link) ? session.isLoggedIn : true
+    func canOpen(_: DeepLink) -> Bool {
+        onboarding.isFinished
     }
-
-    private func needsLogin(_ link: DeepLink) -> Bool { ... }   // 예시: 탭·경로로 판단
 }
 
-// 로그인 완료 후
+// 첫 안내를 마친 뒤
 appDelegate.router.resumePending()
 ```
 
@@ -254,7 +256,7 @@ appDelegate.router.resumePending()
 - `AppRoute`에 없는 Route를 push/present하면 디버그 빌드는 `assertionFailure`로 멈추고, 릴리스 빌드는 무시한다.
 - 보류 중에 새 링크가 오면 이전 것은 버린다(마지막 것만 연다).
 - 링크는 스택을 **교체**한다. 사용자가 쌓아 둔 스택은 사라진다.
-- 탭 전환과 스택 교체를 같은 틱에 하는 동작은 탭이 하나라 아직 확인하지 않았다. 탭을 추가하면 시뮬레이터에서 한 번 확인한다.
+- 탭 전환과 스택 교체를 같은 틱에 하는 동작(다른 탭에서 `allends://world/countries/KR` 열기)은 상태 테스트(`AppRouterTests`)만 있고, 화면에서는 아직 확인하지 않았다. 시뮬레이터에서 `simctl openurl` 후 확인 창의 "열기"를 눌러 한 번 본다.
 
 ---
 
@@ -268,12 +270,12 @@ appDelegate.router.resumePending()
 import NavigationTesting
 
 let router = SpyRouter()
-let viewModel = HomeViewModel(repository: stub, router: router)
+let viewModel = WorldViewModel(repository: stub, router: router)   // 예시
 
-viewModel.select(item)
+viewModel.select(country)
 
-#expect(router.pushedRoutes == [HomeRoute.detail(id: item.id)])
-#expect(router.presentedRoutes == [.init(route: HomeRoute.detail(id: "1"), style: .sheet)])
+#expect(router.pushedRoutes == [WorldRoute.country(iso2: "KR")])
+#expect(router.presentedRoutes == [.init(route: WorldRoute.country(iso2: "KR"), style: .sheet)])
 #expect(router.dismissCount == 1)
 ```
 
@@ -287,7 +289,7 @@ App 테스트 타깃(`AllEndsTests`)에 있다. 피처를 추가하거나 URL �
 |---|---|
 | `AppRouteTests` | 모든 피처 Route가 `AppRoute`로 감싸진다 |
 | `DeepLinkParserTests` | URL 형식, 스킴 무관, 대소문자, 잘못된 입력 |
-| `HomeRoutePathComponentsTests` | Home 경로 세그먼트 |
+| `WorldTests` (World 모듈) | 국가 상세 경로 세그먼트 |
 | `AppRouterTests` | 보류·재생, 게이트, 스택 교체, 모달 바인딩 |
 | `ScopedRouterTests` | 문맥별 push/pop, 모달 교체, 닫힌 모달의 늦은 요청 무시 |
 | `PushPayloadTests` | payload → URL |
@@ -298,7 +300,7 @@ App 테스트 타깃(`AllEndsTests`)에 있다. 피처를 추가하거나 URL �
 기기는 `./.claude/scripts/xcbuild.sh udid`의 값을 쓴다. 번들 ID는 Debug 빌드에서 `.dev`가 붙는다.
 
 ```bash
-xcrun simctl openurl <udid> allends://home/items/1
+xcrun simctl openurl <udid> allends://world/countries/KR
 ```
 
 ```bash
@@ -317,8 +319,8 @@ xcrun simctl push <udid> com.olivebridge.allends.dev payload.apns
 @State private var router = Router()
 
 NavigationStack(path: $router.path) {
-    HomeView(viewModel: HomeViewModel(repository: stub, router: router))
-        .navigationDestination(for: HomeRoute.self) { route in ... }
+    WorldView()
+        .navigationDestination(for: WorldRoute.self) { route in ... }
 }
 ```
 
