@@ -1,0 +1,61 @@
+//
+//  Project.swift
+//  AllEndsManifests
+//
+//  Created by 김영훈 on 9/15/26.
+//
+
+import ProjectDescription
+import ProjectDescriptionHelpers
+
+/// 앱은 조립만 한다. (App/Sources/DI: 의존성, App/Sources/Navigation: 탭·Route → 화면)
+/// 피처는 구현과 Interface 를 모두 연결한다. 구현은 루트 화면을, Interface 는 Route 를 제공한다.
+let project = Project.app(
+    name: AppConstants.appName,
+    dependencies: [
+        .module(.feature("Today")),
+        .module(.featureInterface("Today")),
+        .module(.feature("World")),
+        .module(.featureInterface("World")),
+        .module(.feature("MyPrayer")),
+        .module(.featureInterface("MyPrayer")),
+        .module(.feature("Settings")),
+        .module(.featureInterface("Settings")),
+        .module(.data),
+        .module(.domain),
+        .module(.networking),
+        .module(.designSystem),
+        .module(.navigation),
+        .module(.diagnostics),
+        .module(.tracking),
+        .module(.featureFlags),
+        // Firebase 는 App 의 어댑터(App/Sources/Diagnostics, Tracking)만 쓴다. 모듈은 Firebase 를 모른다.
+        // 원격 설정은 자체 서버(GET /v1/config)를 쓰므로 FirebaseRemoteConfig 는 넣지 않는다.
+        .external(name: "FirebaseCrashlytics"),
+        .external(name: "FirebaseCore"),
+        // IDFA 를 수집하지 않는 제품(GoogleAppMeasurementCore). IdentitySupport 는 넣지 않는다.
+        .external(name: "FirebaseAnalyticsCore"),
+    ],
+    targetSettings: [
+        // Firebase 정적 라이브러리의 Objective-C 카테고리를 링크한다.
+        "OTHER_LDFLAGS": "$(inherited) -ObjC",
+        // dSYM 업로드 스크립트가 Tuist/.build/checkouts 의 SDK 스크립트를 읽는다.
+        "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
+    ],
+    scripts: [
+        // Release 이고 GoogleService-Info.plist 가 있을 때만 올린다. 아니면 경고만 남긴다.
+        .post(
+            path: .relativeToRoot("Scripts/crashlytics-upload-symbols.sh"),
+            name: "Upload Crashlytics dSYM",
+            inputFileListPaths: [
+                .relativeToRoot("Tuist/.build/checkouts/firebase-ios-sdk/Crashlytics/CrashlyticsInputFiles.xcfilelist"),
+            ],
+            basedOnDependencyAnalysis: false
+        ),
+    ],
+    additionalInfoPlist: [
+        "CFBundleLocalizations": .array(AppConstants.supportedLanguages.map { .string($0) }),
+        // Analytics 가 광고 네트워크(SKAdNetwork)에 앱을 등록하지 않게 한다. 광고 기여 측정을 쓰지 않는다.
+        "GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED": false,
+    ]
+)
