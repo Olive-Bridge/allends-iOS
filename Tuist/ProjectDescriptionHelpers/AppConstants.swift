@@ -18,6 +18,8 @@ public enum AppConstants {
     public static let appName = "AllEnds"
     public static let bundleIDPrefix = "com.olivebridge"
     public static let organizationName = "Olive Bridge"
+    /// Apple 개발자 팀 ID. 자동 서명에 쓴다. 비밀값이 아니다(서명된 앱에 그대로 들어 있다).
+    public static let developmentTeam = "4QUWH828P3"
     public static let deploymentTargets: DeploymentTargets = .iOS("17.0")
     public static let destinations: Destinations = .iOS
     /// 앱의 커스텀 URL 스킴(`allends://home/items/42`). `Scripts/rename.sh` 가 앱 이름 소문자로 바꾼다.
