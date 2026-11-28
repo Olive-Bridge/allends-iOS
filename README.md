@@ -127,10 +127,19 @@ Tuist 는 프로젝트마다 스킴 하나를 만든다. 데모 타깃은 그 �
 
 | 스킴 | 실행(⌘R) | 테스트(⌘U) |
 | --- | --- | --- |
-| `AllEnds` | 앱 | 앱 테스트만 |
-| `AllEnds-Workspace` | 앱 | 모든 모듈의 테스트 (빌드는 앱·모듈·데모 앱만. `Scheme+Workspace.swift`. 배포 아카이브는 `AllEnds` 스킴으로) |
+| `AllEnds` | 앱 | 앱 테스트와 UI 스모크 테스트 |
+| `AllEnds-Workspace` | 앱 | 모든 모듈의 테스트와 앱 UI 스모크 테스트 (빌드는 앱·모듈·데모 앱만. `Scheme+Workspace.swift`. 배포 아카이브는 `AllEnds` 스킴으로) |
 | `Today` · `World` · `MyPrayer` · `Settings` | 각 `<이름>Demo` | 각 `<이름>Tests` |
 | `DesignSystem` | DesignSystemDemo (카탈로그) | DesignSystemTests |
+
+**UI 스모크 테스트**(`App/UITests`, `AllEndsUITests`)는 앱을 실제로 띄워 네 탭 전환과
+딥링크(`allends://world/countries/KR` → 세계 탭의 나라 화면)만 확인한다. 세부 분기는 유닛 테스트가 맡는다.
+탭 라벨(한국어)로 찾으므로 실행 언어를 `ko` 로 고정한다. 탭 화면이 서버 데이터를 쓰게 되면
+실행 인자로 고정 데이터를 쓰게 하는 분기를 앱에 더한다(템플릿의 `-UITestStubItems` 방식).
+
+```bash
+./.claude/scripts/xcbuild.sh test -only-testing:AllEndsUITests
+```
 
 ## CI
 
