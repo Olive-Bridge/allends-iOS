@@ -2,8 +2,6 @@
 //  Project+Templates.swift
 //  ProjectDescriptionHelpers
 //
-//  Created by 김영훈 on 9/15/26.
-//
 
 import ProjectDescription
 

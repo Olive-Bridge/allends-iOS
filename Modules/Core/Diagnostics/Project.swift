@@ -2,8 +2,6 @@
 //  Project.swift
 //  AllEndsManifests
 //
-//  Created by 김영훈 on 9/22/26.
-//
 
 import ProjectDescription
 import ProjectDescriptionHelpers

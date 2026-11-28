@@ -64,3 +64,7 @@ Configurations/ClientKeys.xcconfig
 *.cer
 *.certSigningRequest
 *.mobileprovision
+### Firebase 설정 ###
+# 공개 저장소라 올리지 않는다. 키 자체는 비밀값이 아니지만(번들 ID·App Check 로 막는다) 남이 가져다 쓰기 쉽다.
+# 로컬에서는 App/Resources/ 에 두고, 없으면 Firebase 를 건너뛴다(FirebaseBootstrap, crashlytics-upload-symbols.sh).
+GoogleService-Info.plist

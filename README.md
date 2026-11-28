@@ -1,10 +1,13 @@
 # AllEnds
 
-하루에 한 나라를 위해 기도하게 돕는 선교 기도 앱의 iOS 클라이언트. 기획은 [../Docs/기획서.md](../Docs/기획서.md), 서버는 [../Server](../Server).
+하루에 한 나라를 위해 기도하게 돕는 선교 기도 앱의 iOS 클라이언트. API 서버는 별도의 비공개 저장소이고,
+앱은 공개 API(`https://allends-api.olivebridge.net/v1/...`)만 쓴다. 기획서와 서버는 로컬 작업 폴더의 `../Docs`, `../Server` 에 둔다.
 
 Tuist 로 모듈화한 iOS 앱 템플릿에서 시작했다. iOS 17 이상, Swift 6 언어 모드, Xcode 27.
 
 Claude Code 설정(스킬·훅·빌드 스크립트)은 [.claude/README.md](.claude/README.md)에 따로 정리되어 있다.
+
+코드는 [MIT 라이선스](LICENSE)다. 앱에 보여 주는 나라 수치는 Joshua Project 데이터이고, 이 저장소에는 들어 있지 않다.
 
 ## 처음 실행
 
@@ -104,7 +107,7 @@ Tuist 는 프로젝트마다 스킴 하나를 만든다. 데모 타깃은 그 �
 
 ## CI
 
-`.github/workflows/ci.yml` 이 PR 마다(그리고 Actions 탭의 수동 실행으로) 두 잡을 병렬로 돌린다. `main` 푸시에는 돌지 않는다.
+`.github/workflows/ci.yml` 이 PR 과 `main` 푸시마다(그리고 Actions 탭의 수동 실행으로) 두 잡을 병렬로 돌린다.
 Tuist 계정·시크릿·저장소 변수가 없어도 그대로 동작한다.
 
 | 잡 | 검사 |
@@ -137,8 +140,8 @@ Scripts/openapi-generate.sh --check
   (또는 `MACOS_RUNNER`)을 함께 바꾼다. 둘이 어긋나면 `tuist generate` 가 멈춘다.
 - **브랜치 보호**에서 `lint`, `build-test` 를 required status check 로 거는 것을 권장한다.
   워크플로를 지우거나 잡 이름을 바꾸기 전에는 이 설정을 먼저 풀어야 PR 이 막히지 않는다.
-- macOS 러너는 분당 과금 배수가 크다(비공개 저장소). 같은 PR 에 새 커밋이 오면 이전 실행은 취소된다.
-  `main` 은 PR 머지로만 바뀌므로 같은 커밋을 두 번 돌리지 않으려고 `main` 푸시 실행은 뺐다.
+- 공개 저장소라 기본 러너 사용 시간은 과금되지 않는다(비공개로 바꾸면 macOS 는 분당 과금 배수가 크다).
+  같은 PR 에 새 커밋이 오면 이전 실행은 취소된다. `main` 푸시는 커밋마다 따로 돌아 연달아 머지해도 모든 커밋에 결과가 남는다.
 - 외부 액션은 커밋 SHA 로 고정돼 있다(뒤에 버전 주석). Dependabot(`.github/dependabot.yml`)이 월 1회
   모든 액션을 PR 하나로 묶어 SHA 와 주석을 함께 올린다. 손으로 올릴 때도 둘을 함께 바꾼다.
 
