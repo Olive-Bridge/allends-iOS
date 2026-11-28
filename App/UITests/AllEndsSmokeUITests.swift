@@ -28,7 +28,7 @@ final class AllEndsSmokeUITests: XCTestCase {
 
     func testSwitchingTabs_selectsEachTab() {
         for label in TabLabel.all {
-            let tab = app.tabBars.buttons[label]
+            let tab = tabButton(label)
             XCTAssertTrue(tab.waitForExistence(timeout: Timeout.element), "\(label) 탭이 없습니다.")
             tab.tap()
             XCTAssertTrue(tab.isSelected, "\(label) 탭이 선택되지 않았습니다.")
@@ -37,7 +37,7 @@ final class AllEndsSmokeUITests: XCTestCase {
 
     /// 다른 탭에 있다가 나라 상세 딥링크를 열면 세계 탭으로 옮겨 그 나라 화면을 보여 준다.
     func testDeepLinkToCountry_selectsWorldTabAndShowsCountry() throws {
-        let settings = app.tabBars.buttons[TabLabel.settings]
+        let settings = tabButton(TabLabel.settings)
         XCTAssertTrue(settings.waitForExistence(timeout: Timeout.element))
         settings.tap()
 
@@ -45,7 +45,15 @@ final class AllEndsSmokeUITests: XCTestCase {
 
         // 나라 상세는 아직 나라 코드를 제목으로 보여 주는 자리표시자다(`CountryDetailView`).
         XCTAssertTrue(app.staticTexts[DeepLinkPath.countryISO2].waitForExistence(timeout: Timeout.element))
-        XCTAssertTrue(app.tabBars.buttons[TabLabel.world].isSelected)
+        XCTAssertTrue(tabButton(TabLabel.world).isSelected)
+    }
+
+    /// 탭 버튼을 탭 바 안으로 좁히지 않고 찾는다.
+    ///
+    /// 화면이 넓은 기기(iPhone Duo 펼침 등)에서는 탭이 옆 막대로 그려져 `TabBar` 요소가 없다.
+    /// 버튼과 선택 상태는 같으므로 라벨로만 찾는다(CI 가 iPhone Duo 에서 돌아 실패했다).
+    private func tabButton(_ label: String) -> XCUIElement {
+        app.buttons[label].firstMatch
     }
 
     /// 스킴은 `AppConstants.urlScheme` 이 이 타깃 Info.plist 로 넘어온 값이다(`Target.uiTestTarget`).
