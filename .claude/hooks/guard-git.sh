@@ -24,7 +24,10 @@ cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // empty')
 git_re='(^|[;&|(]|\$\()[[:space:]]*([^[:space:]]*/)?git([[:space:]]+-[cC][[:space:]]*[^[:space:]]+)*[[:space:]]+commit([[:space:]]|$)'
 printf '%s' "$cmd" | grep -Eq "$git_re" || exit 0
 
-root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
+# 브랜치는 명령이 실행되는 폴더(payload 의 cwd)에서 읽는다. 워크트리 세션은 CLAUDE_PROJECT_DIR 이
+# 원래 체크아웃(보통 main)을 가리켜서, 그 값으로 읽으면 워크트리 브랜치의 커밋까지 막는다.
+root=$(printf '%s' "$payload" | jq -r '.cwd // empty')
+[ -n "$root" ] && [ -d "$root" ] || root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 branch=$(cd "$root" && git symbolic-ref --quiet --short HEAD 2>/dev/null) || exit 0
 [ -n "$branch" ] || exit 0
 
