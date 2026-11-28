@@ -37,7 +37,7 @@ App/Sources/
 import FeatureFlags
 
 extension FeatureFlag {
-    static let homeBanner = FeatureFlag(key: "home_banner_enabled", defaultValue: false)
+    static let todayShareButton = FeatureFlag(key: "today_share_button_enabled", defaultValue: false)   // 예시
 }
 ```
 
@@ -48,15 +48,15 @@ extension FeatureFlag {
 
 ```swift
 @Observable
-final class HomeViewModel {
+final class TodayViewModel {
     private let featureFlags: any FeatureFlagProviding
 
     init(featureFlags: any FeatureFlagProviding) {
         self.featureFlags = featureFlags
     }
 
-    var showsBanner: Bool {
-        featureFlags.isEnabled(.homeBanner)
+    var showsShareButton: Bool {
+        featureFlags.isEnabled(.todayShareButton)
     }
 }
 ```
@@ -71,9 +71,9 @@ final class HomeViewModel {
 import FeatureFlags
 import FeatureFlagsTesting
 
-let viewModel = HomeViewModel(featureFlags: StubFeatureFlagProvider(overrides: [.homeBanner: true]))
+let viewModel = TodayViewModel(featureFlags: StubFeatureFlagProvider(overrides: [.todayShareButton: true]))
 
-#expect(viewModel.showsBanner)
+#expect(viewModel.showsShareButton)
 ```
 
 데모 앱이나 프리뷰에서는 `DefaultFeatureFlagProvider()`를 쓰면 된다.

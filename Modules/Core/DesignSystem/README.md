@@ -12,7 +12,7 @@ SwiftUI 디자인 시스템. 색·폰트·여백을 토큰으로 관리하고 �
 ## 특징
 
 - **토큰 기반 테마**: 색·폰트·여백·반경·그림자·애니메이션 시간을 `Theme` 하나로 묶어 환경값으로 주입한다. 인스턴스를 바꾸는 것만으로 브랜드 색, 커스텀 폰트, 화이트라벨을 지원한다.
-- **라이트·다크 자동 대응**: 색 토큰은 동적 색이라 인터페이스 스타일에 따라 저절로 바뀐다. 강조색 위 글자색(`onAccent`)도 모드마다 뒤집힌다.
+- **라이트·다크 자동 대응**: 색 토큰은 동적 색이라 인터페이스 스타일에 따라 저절로 바뀐다. 값은 기획서 "디자인" 표(크림 바탕, 파스텔 남색 강조, 다크는 따뜻한 먹색)를 따른다.
 - **접근성이 기본값**: Dynamic Type 확대, 44pt 터치 영역, VoiceOver 라벨·안내, 모션 감소 설정을 컴포넌트가 알아서 처리한다. 모든 색 조합의 WCAG AA 대비율은 테스트가 지킨다.
 - **실수를 막는 컴포넌트**
   - `AsyncButton`: 작업이 끝날 때까지 탭을 받지 않아 이중 요청을 막는다.
@@ -137,12 +137,18 @@ theme.colors.surface                           // 직접
 | 표면 | `background` `backgroundElevated` `surface` `surfacePressed` `surfaceMuted` |
 | 텍스트 | `textPrimary` `textSecondary` `textTertiary` `textDisabled` |
 | 선 | `border` `borderStrong` `separator` |
-| 강조 | `accent` `accentPressed` `accentDisabled` `accentSubtle` `onAccent` |
-| 상태 | `success` `warning` `danger` `info` (+ 각 `~Subtle`) |
+| 강조 글자 | `accent` `accentPressed` `accentSubtle` |
+| 강조 바탕 | `accentFill` `accentFillPressed` `accentFillDisabled` `onAccent` `onAccentSecondary` |
+| 상태 | `success` `warning` `danger` `info` (+ 각 `~Subtle`) `onStatus` |
+| 앱 전용 | `prayerNumber` `prayerNumberBackground` `mapLand` `mapSea` |
 | 기타 | `overlay` `controlKnob` |
 
 - 상태 색은 `success` / `successSubtle`처럼 짝으로 쓴다. 앞쪽이 콘텐츠, 뒤쪽이 배경이며 모든 조합이 WCAG AA를 만족한다.
-- `onAccent`는 강조색 **위**에 놓이는 색이다. 라이트에서는 흰 글자, 다크에서는 어두운 글자로 바뀐다.
+- 강조색은 기획서대로 **글자용과 바탕용을 나눈다.** 강조된 글자·아이콘·테두리는 `accent`, 주 버튼·선택된 칩처럼 위에 글자가 올라가는 면은 `accentFill`이다.
+  다크 모드에서 `accent`는 밝은 남색(#A7B4DA), `accentFill`은 어두운 남색(#3E4B74)이다.
+- `onAccent`는 `accentFill` **위** 글자다(라이트 흰색, 다크 #F3F0EA). `onAccentSecondary`는 3.9:1이라 큰 글자에만 쓴다.
+- `onStatus`는 상태 색을 바탕으로 깐 면(배너) 위 글자다. 다크의 상태 색은 밝으므로 글자가 어둡게 뒤집힌다.
+- 라이트 `textSecondary`는 4.5:1을 넘기려고 기획서 처음 값(#77736D)보다 한 단계 어두운 #74706A다.
 
 ### 폰트
 
@@ -153,6 +159,17 @@ Text("제목").appText(\.titleMedium)
 `display` 32 · `titleLarge` 26 · `titleMedium` 20 · `titleSmall` 17 · `bodyLarge` 17 · `bodyMedium` 15 · `bodySmall` 13 · `label` 15 · `caption` 12
 
 모두 Dynamic Type에 맞춰 커진다.
+
+**제목은 Noto Serif, 나머지는 시스템 서체**다(`AppFontProvider`). `display` `titleLarge` `titleMedium`은 `design: .serif`이고,
+`AppFontProvider`가 `.serif` 토큰만 Noto Serif Bold로 그린다.
+
+- 서체 파일(`Resources/Fonts/`)에는 앱에서 쓰는 글자만 들어 있다(세 파일 합쳐 약 760KB). 문자열 카탈로그에 문구를 더하면
+  저장소 루트에서 `Scripts/font-subset.sh`를 다시 돌린다. 빠진 글자는 굵은 시스템 서체로 대신 그린다.
+- 서버에서 오는 문구(공지 제목 등)처럼 미리 모르는 글자에는 세리프 토큰을 쓰지 않는다.
+- 간체·번체는 글자 모양이 달라 `AppFontProvider(serifScript: .simplifiedChinese / .traditionalChinese)`로 테마를 바꿔 쓴다.
+  앱 언어에 따라 고르는 연결은 언어 설정 기능에서 한다. 그 전까지는 모두 `.korean`이다.
+- Noto Serif는 줄 높이가 시스템 서체보다 크다. 고정 높이 영역에 제목을 넣을 때 여유를 둔다.
+- 서체 라이선스는 SIL OFL 1.1(`Resources/Fonts/OFL.txt`)이다.
 
 ### 메트릭
 
@@ -176,19 +193,18 @@ theme.metrics.icon.md
 
 ```swift
 var colors = ColorTokens.standard
-colors.accent = Color(light: .init(rgb: 0xE85D2A), dark: .init(rgb: 0xFF8A5C))
+colors.accent = Color(light: .init(rgb: 0x8C5521), dark: .init(rgb: 0xE8B98A))   // 예: 행사용 테마
 
 let theme = Theme(colors: colors, typography: .standard, metrics: .standard)
 ContentView().theme(theme)
 ```
 
-커스텀 폰트는 provider만 바꾼다.
+서체는 provider만 바꾼다. 간체 사용자용 테마는 이렇게 만든다.
 
 ```swift
 var typography = TypographyTokens.standard
-typography.provider = CustomFontProvider { weight in
-    weight >= .semibold ? "Pretendard-SemiBold" : "Pretendard-Regular"
-}
+typography.provider = AppFontProvider(serifScript: .simplifiedChinese)
+let theme = Theme(colors: .standard, typography: typography, metrics: .standard)
 ```
 
 팔레트를 바꾼 뒤에는 토큰 테스트를 돌려 대비율 미달이 없는지 확인한다.

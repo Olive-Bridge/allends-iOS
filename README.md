@@ -31,6 +31,10 @@ cp Configurations/ClientKeys.xcconfig.example Configurations/ClientKeys.xcconfig
 tuist generate               # AllEnds.xcworkspace 생성 후 Xcode 로 연다
 ```
 
+Firebase 설정 파일 두 개(개발 앱·정식 앱)는 저장소에 없다. Firebase 콘솔(`allends-960e3`)에서 받아
+`App/Firebase/Debug/`, `App/Firebase/Release/` 에 둔다([App/Firebase/README.md](App/Firebase/README.md)). 없어도 빌드는 되고 Firebase 만 꺼진다.
+실기기에 설치하려면 Xcode › 설정 › 계정에 Apple 개발자 팀(`4QUWH828P3`)의 Apple ID 로 로그인한다.
+
 `*.xcodeproj`, `*.xcworkspace`, `Derived/` 는 생성물이라 커밋하지 않는다.
 매니페스트(`Project.swift` 등)를 바꾸면 `tuist generate` 를 다시 실행한다.
 
@@ -52,11 +56,13 @@ xcode-build-server config -workspace AllEnds.xcworkspace -scheme AllEnds-Workspa
 App/                        앱 타깃. 모듈을 조립하는 곳
   Sources/DI/               AppContainer(구현 타입 생성), AppConfiguration(Info.plist 설정)
   Sources/Navigation/       탭, 탭별 스택, Route → 화면 매핑
+  Sources/Diagnostics/      Firebase 초기화(FirebaseBootstrap), Crashlytics 싱크
+  Firebase/                 빌드 설정별 GoogleService-Info.plist (저장소 제외)
 Modules/
   Core/
     Domain/                 엔티티, 에러, Repository 프로토콜 (지금은 AppLanguage)
     Data/                   Repository 구현, DTO
-    Networking/             OpenAPI 생성 클라이언트, 미들웨어, 토큰 저장소
+    Networking/             OpenAPI 생성 클라이언트(공개 API), 미들웨어(요청 ID·로그·재시도)
     Diagnostics/            진단 타입, 중복 억제 보고기, 로그 싱크 (+ DiagnosticsTesting: 스파이)
     Tracking/               이벤트 기록 프로토콜, 로그 기록기 (+ TrackingTesting: 스파이)
     FeatureFlags/           Bool 플래그 선언·조회 프로토콜, 기본값 제공자 (+ FeatureFlagsTesting: 스텁)
@@ -74,6 +80,14 @@ Tuist/ProjectDescriptionHelpers/
   Module.swift              모듈 목록과 경로, 의존 그래프
   Project+Templates.swift   feature / core / app 템플릿
   Settings+Common.swift     공통 빌드 설정
+Scripts/
+  openapi-sync.sh           서버 코드에서 공개 API 명세를 뽑는다(../Server 필요)
+  openapi-generate.sh       명세로 Swift 클라이언트를 만든다(--check: 생성물 검사)
+  font-subset.sh            제목 서체에서 쓰는 글자만 남긴다
+  firebase-config.sh        (빌드 단계) 빌드 설정에 맞는 Firebase 설정 파일을 앱에 넣는다
+  crashlytics-upload-symbols.sh  (빌드 단계) Release dSYM 업로드
+  new-module.sh             모듈 추가
+  rename.sh                 템플릿에서 앱 이름을 바꿀 때 쓴 스크립트
 ```
 
 의존 방향과 각 모듈의 역할은 `Module.swift` 상단 주석이 기준이다.
@@ -208,35 +222,11 @@ mise exec -- tuist generate
 만든 뒤 import 를 늘리면 `enforceExplicitDependencies` 때문에 그 모듈을 해당 타깃의
 `*Dependencies` 에 모두 적어야 한다. 빠지면 `tuist generate` 가 실패한다.
 
-## 새 앱으로 복제할 때 바꿀 곳
+## 템플릿에서 가져온 것
 
-깨끗한 작업 트리에서 실행한다.
-
-```bash
-Scripts/rename.sh MyApp com.example "Example Inc"
-mise exec -- tuist install && mise exec -- tuist generate
-```
-
-형식은 `Scripts/rename.sh <NewName> <bundlePrefix> [<organizationName>]` 이다. 조직 이름을 생략하면 그대로 둔다.
-옛 값은 `AppConstants.swift` 에서 읽으므로 여러 번 실행해도 된다.
-
-- git 이 추적하는 텍스트 파일 전부에서 옛 앱 이름, URL 스킴(앱 이름 소문자), 번들 ID 접두사, 조직 이름을
-  대소문자를 구분해 부분 문자열로 치환한다. 헤더 주석, `@testable import`, `xcbuild.sh` 의 스킴,
-  `CLAUDE.md` 도 포함된다. `docs/plans/`(당시 기록)와 `*.generated.swift` 는 건드리지 않는다.
-- 경로에 앱 이름이 들어간 파일(`App/Sources/<앱 이름>App.swift`, `App/Tests/<앱 이름>Tests.swift`)은 `git mv` 한다.
-- 부분 문자열 치환이라, 옛 이름이 흔한 단어라면 다른 단어 안의 것도 바뀐다. 결과는 `git diff` 로 검토하고,
-  되돌리려면 `git reset --hard` 한다.
-
-스크립트가 하지 않는 일:
-
-- 옛 워크스페이스(`<옛 이름>.xcworkspace`) 삭제
-- Firebase `GoogleService-Info.plist` 를 새 번들 ID 로 다시 받기
-- `Configurations/ClientKeys.xcconfig`
-- App Store Connect·개발자 계정의 번들 ID 등록
-- 저장소 폴더 이름
-
-`.github/workflows/ci.yml` 은 바꿀 곳이 없다. 스킴·워크스페이스 이름은 `xcbuild.sh` 에서 읽는다.
-앱 표시 이름(`APP_DISPLAY_NAME`)은 xcconfig 가 `$(APP_NAME)` 으로 `appName` 을 따라간다.
+이 저장소는 Tuist 모듈화 템플릿을 `Scripts/rename.sh AllEnds com.olivebridge "Olive Bridge"` 로 바꿔 시작했다.
+템플릿 시절의 샘플(Home 피처, Item 도메인, 토큰 인증)은 지웠다. 모듈 README 의 코드 예시 일부는 사용법을 보여 주는 예시이고,
+실제 타입은 기능을 만들며 생긴다.
 
 ## 코드 스타일
 
