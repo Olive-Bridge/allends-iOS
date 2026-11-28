@@ -76,6 +76,10 @@ public enum ColorTokenContrastPairs {
         // 라이트에서 3.9:1. 기획서 색 그대로이고, 큰 글자에만 쓴다(ColorTokens.onAccentSecondary).
         Pair("onAccentSecondary / accentFill", \.onAccentSecondary, \.accentFill, largeText),
         Pair("textTertiary / background", \.textTertiary, \.background, largeText),
+        // 고정한 나라 행, 미전도 기준 박스. 강조 글자는 큰 수치에만 쓴다(ColorTokens.accentTint).
+        Pair("accent / accentTint", \.accent, \.accentTint, largeText),
+        Pair("textPrimary / accentTint", \.textPrimary, \.accentTint, normalText),
+        Pair("textSecondary / accentTint", \.textSecondary, \.accentTint, normalText),
         Pair("borderStrong / surface", \.borderStrong, \.surface, nonText),
         Pair("danger / background", \.danger, \.background, nonText),
     ]

@@ -15,6 +15,7 @@ public extension Scheme {
     ///   빌드 액션   앱, 모든 모듈 구현 타깃, 데모 앱. 외부 패키지는 필요한 만큼 암시적으로 빌드된다.
     ///   테스트 액션 앱과 모든 모듈의 테스트 타깃, 앱 UI 스모크 테스트. 테스트할 때만 빌드된다.
     ///   커버리지 대상 앱과 모듈 구현 타깃. 수집은 CI 가 `-enableCodeCoverage YES` 로 켠다.
+    ///   테스트 언어   한국어(ko, KR). 문구 테스트가 원문을 단정한다.
     ///
     /// 모듈 목록은 `Module.all` / `Module.withDemoApp` 에서 읽는다.
     ///
@@ -35,7 +36,13 @@ public extension Scheme {
             buildAction: .buildAction(targets: [app] + modules + demoApps),
             testAction: .targets(
                 tests.map { .testableTarget(target: $0) },
-                options: .options(coverage: false, codeCoverageTargets: [app] + modules)
+                // 테스트가 원문(한국어) 문구를 단정하므로 시뮬레이터·CI 언어와 상관없이 한국어로 돌린다.
+                options: .options(
+                    language: "ko",
+                    region: "KR",
+                    coverage: false,
+                    codeCoverageTargets: [app] + modules
+                )
             ),
             runAction: .runAction(executable: app),
             archiveAction: .archiveAction(configuration: .release),

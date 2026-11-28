@@ -1,9 +1,34 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
-    "설정" : {
-
-    }
+    "Joshua Project" : {
+      "shouldTranslate" : false
+    },
+    "Made with Natural Earth" : {
+      "shouldTranslate" : false
+    },
+    "Olive Bridge" : {
+      "shouldTranslate" : false
+    },
+    "Unsplash 작가" : {},
+    "다크" : {},
+    "데이터 출처" : {},
+    "라이트" : {},
+    "메일 앱이 열리고, 앱 버전·기기·언어 정보가 함께 담겨요." : {},
+    "사진 크레딧" : {},
+    "설정" : {},
+    "시스템" : {},
+    "앱 문제나 잘못된 정보를 알려주세요" : {},
+    "앱 버전" : {},
+    "앱 언어" : {},
+    "언어" : {},
+    "업데이트" : {},
+    "오류 신고" : {},
+    "정보" : {},
+    "지도" : {},
+    "지원" : {},
+    "현재 %@ · 최신 %@" : {},
+    "화면 모드" : {}
   },
   "version" : "1.0"
 }

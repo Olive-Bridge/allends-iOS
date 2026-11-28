@@ -41,6 +41,9 @@ pick_simulator() {
       | (.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)")) as $v
       | .value[]
       | select(.name | test("^iPhone"))
+      # 접이식 iPhone Duo 는 CI 러너에서 런타임을 못 찾거나 테스트 프로세스가 연결 전에 죽는 일이 잦다.
+      # 목록 마지막에 오기 쉬워 자동 선택에서 뺀다. 직접 쓰려면 IOS_SIM_UDID 로 지정한다.
+      | select(.name | test("Duo") | not)
       | { rank: (($v.a | tonumber) * 1000 + ($v.b | tonumber)), name, udid }
     ]
     | sort_by(.rank) | last | "\(.udid)\t\(.name)"

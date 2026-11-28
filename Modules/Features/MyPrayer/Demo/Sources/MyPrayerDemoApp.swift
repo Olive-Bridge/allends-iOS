@@ -7,6 +7,7 @@
 //
 
 import DesignSystem
+import Domain
 import MyPrayer
 import MyPrayerInterface
 import Navigation
@@ -19,11 +20,14 @@ struct MyPrayerDemoApp: App {
     var body: some Scene {
         WindowGroup {
             NavigationStack(path: $router.path) {
-                MyPrayerView()
+                MyPrayerView(summary: .sample, router: router)
                     .navigationDestination(for: MyPrayerRoute.self) { route in
                         switch route {
                         case .main:
-                            MyPrayerView()
+                            MyPrayerView(summary: .sample, router: router)
+                        case .prayedCountries:
+                            // 국가 상세는 World 피처 화면이라 데모에서는 열리지 않는다.
+                            PrayedCountriesView(summary: .sample, records: PrayedCountry.samples, router: router)
                         }
                     }
             }

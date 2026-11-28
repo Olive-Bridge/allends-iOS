@@ -310,12 +310,27 @@ struct TokenScaleTests {
         #expect(sizes == sizes.sorted(by: >), "폰트 크기 순서가 어긋났습니다: \(sizes)")
     }
 
+    @Test("수치 스케일이 역순으로 정렬되고 footnote 가 가장 작다")
+    func figureScaleIsOrdered() {
+        let sizes: [CGFloat] = [
+            typography.figureXLarge.size,
+            typography.figureLarge.size,
+            typography.figureMedium.size,
+            typography.figureSmall.size,
+        ]
+
+        #expect(sizes == sizes.sorted(by: >), "수치 크기 순서가 어긋났습니다: \(sizes)")
+        #expect(typography.footnote.size < typography.caption.size)
+    }
+
     @Test("행간이 폰트 크기보다 작지 않다")
     func lineHeightIsNotSmallerThanFontSize() {
         let tokens: [FontToken] = [
             typography.display, typography.titleLarge, typography.titleMedium,
             typography.titleSmall, typography.bodyLarge, typography.bodyMedium,
             typography.bodySmall, typography.label, typography.caption,
+            typography.figureXLarge, typography.figureLarge, typography.figureMedium,
+            typography.figureSmall, typography.footnote,
         ]
 
         for token in tokens {

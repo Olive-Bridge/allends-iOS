@@ -23,15 +23,16 @@ struct TabRootView: View {
 
     @ViewBuilder
     private var root: some View {
+        let tabRouter = router.router(for: tab)
         switch tab {
         case .today:
-            container.makeTodayView()
+            container.makeTodayView(router: tabRouter)
         case .world:
-            container.makeWorldView()
+            container.makeWorldView(router: tabRouter)
         case .myPrayer:
-            container.makeMyPrayerView()
+            container.makeMyPrayerView(router: tabRouter)
         case .settings:
-            container.makeSettingsView()
+            container.makeSettingsView(router: tabRouter)
         }
     }
 }

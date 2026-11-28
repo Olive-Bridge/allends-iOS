@@ -48,8 +48,10 @@ final class AllEndsSmokeUITests: XCTestCase {
 
         try app.open(countryURL(iso2: DeepLinkPath.countryISO2))
 
-        // 나라 상세는 아직 나라 코드를 제목으로 보여 주는 자리표시자다(`CountryDetailView`).
-        XCTAssertTrue(app.staticTexts[DeepLinkPath.countryISO2].waitForExistence(timeout: Timeout.element))
+        // 나라 상세는 국가명을 제목으로 보여 준다. 앱 언어를 한국어로 고정했으므로 한국어 국가명이다.
+        let locale = Locale(identifier: Language.localeIdentifier)
+        let countryName = try XCTUnwrap(locale.localizedString(forRegionCode: DeepLinkPath.countryISO2))
+        XCTAssertTrue(app.staticTexts[countryName].waitForExistence(timeout: Timeout.element))
         XCTAssertTrue(tabButton(TabLabel.world).isSelected)
     }
 
@@ -82,7 +84,8 @@ private enum TabLabel {
 }
 
 private enum Language {
-    static let korean = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+    static let localeIdentifier = "ko_KR"
+    static let korean = ["-AppleLanguages", "(ko)", "-AppleLocale", localeIdentifier]
 }
 
 private enum InfoKey {

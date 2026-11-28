@@ -3,22 +3,40 @@
 //  AllEnds
 //
 
+import Foundation
+import Navigation
 import Settings
 import SettingsInterface
 import SwiftUI
 
 extension AppContainer {
     /// Settings 탭의 루트 화면.
-    func makeSettingsView() -> SettingsView {
-        SettingsView()
+    func makeSettingsView(router: any Routing) -> SettingsView {
+        SettingsView(appVersion: Self.appVersion, latestVersion: SettingsSample.latestVersion, router: router)
     }
 
     /// `SettingsRoute` 를 화면으로 바꾼다. 어느 탭의 스택에서 push 되든 여기를 거친다.
     @ViewBuilder
-    func makeView(for route: SettingsRoute) -> some View {
+    func makeView(for route: SettingsRoute, router: any Routing) -> some View {
         switch route {
         case .main:
-            SettingsView()
+            makeSettingsView(router: router)
+        case .language:
+            LanguageSelectionView()
         }
     }
+
+    /// 설치된 앱 버전(`CFBundleShortVersionString`). 읽지 못하면 빈 문자열.
+    private static var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: InfoKey.shortVersion) as? String ?? ""
+    }
+}
+
+private enum InfoKey {
+    static let shortVersion = "CFBundleShortVersionString"
+}
+
+/// 서버 연결 전 자리표시 값. 기능 단계에서 App Store 조회로 바꾼다.
+private enum SettingsSample {
+    static let latestVersion = "1.1.0"
 }

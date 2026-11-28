@@ -43,6 +43,7 @@ let project = Project.app(
         .module(.domain), // 활성화 실행기 테스트의 Repository 대역
         .testing(.domain), // StubAppLanguageRepository
         .module(.featureInterface("World")), // Route·라우터·딥링크 테스트의 WorldRoute
+        .module(.featureInterface("MyPrayer")), // AppRoute 테스트의 MyPrayerRoute
         .module(.navigation), // AppRoute·라우터 테스트
         .module(.networking), // NetworkBreadcrumbAdapter 테스트
         .module(.tracking), // 이벤트 기록기 테스트

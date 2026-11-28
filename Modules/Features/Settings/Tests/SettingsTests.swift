@@ -13,4 +13,10 @@ struct SettingsTests {
     func route_sameCase_isEqual() {
         #expect(SettingsRoute.main == .main)
     }
+
+    @Test("새 Route 도 같은 case 끼리 같고 main 과는 다르다")
+    func route_newCase_isEqualToItselfOnly() {
+        #expect(SettingsRoute.language == .language)
+        #expect(SettingsRoute.language != .main)
+    }
 }

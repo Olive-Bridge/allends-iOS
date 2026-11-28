@@ -90,6 +90,11 @@ public struct TypographyTokens {
         bodySmall: FontToken,
         label: FontToken,
         caption: FontToken,
+        figureXLarge: FontToken,
+        figureLarge: FontToken,
+        figureMedium: FontToken,
+        figureSmall: FontToken,
+        footnote: FontToken,
         provider: any FontProviding
     ) {
         self.display = display
@@ -101,6 +106,11 @@ public struct TypographyTokens {
         self.bodySmall = bodySmall
         self.label = label
         self.caption = caption
+        self.figureXLarge = figureXLarge
+        self.figureLarge = figureLarge
+        self.figureMedium = figureMedium
+        self.figureSmall = figureSmall
+        self.footnote = footnote
         self.provider = provider
     }
 
@@ -113,6 +123,18 @@ public struct TypographyTokens {
     public var bodySmall: FontToken
     public var label: FontToken
     public var caption: FontToken
+
+    /// 수치. 본문 서체(산세리프)를 굵게 쓴다. 연속 기록 일수, 비율, 인구처럼 한눈에 읽는 숫자에 쓴다.
+    /// 연속 기록 일수처럼 카드의 주인공 수치(40).
+    public var figureXLarge: FontToken
+    /// 미전도 비율, 기도한 나라 비율(26).
+    public var figureLarge: FontToken
+    /// 세계 현황, 기도한 날 같은 카드 수치(22).
+    public var figureMedium: FontToken
+    /// 정보 카드의 인구·주요 종교(18).
+    public var figureSmall: FontToken
+    /// 출처·안내처럼 가장 작은 글자(11).
+    public var footnote: FontToken
 
     public var provider: any FontProviding
 }
@@ -133,6 +155,11 @@ public extension TypographyTokens {
         bodySmall: FontToken(size: 13, weight: .regular, textStyle: .subheadline, lineHeightMultiple: 1.45),
         label: FontToken(size: 15, weight: .semibold, textStyle: .headline, lineHeightMultiple: 1.2),
         caption: FontToken(size: 12, weight: .medium, textStyle: .caption, lineHeightMultiple: 1.3),
+        figureXLarge: FontToken(size: 40, weight: .bold, textStyle: .largeTitle, lineHeightMultiple: 1.1),
+        figureLarge: FontToken(size: 26, weight: .bold, textStyle: .title, lineHeightMultiple: 1.2),
+        figureMedium: FontToken(size: 22, weight: .bold, textStyle: .title2, lineHeightMultiple: 1.2),
+        figureSmall: FontToken(size: 18, weight: .bold, textStyle: .title3, lineHeightMultiple: 1.25),
+        footnote: FontToken(size: 11, weight: .regular, textStyle: .caption2, lineHeightMultiple: 1.6),
         provider: AppFontProvider()
     )
 }
