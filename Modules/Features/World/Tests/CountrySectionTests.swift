@@ -9,7 +9,7 @@ import Testing
 
 @Suite("CountrySection")
 struct CountrySectionTests {
-    private let names = ["A": "가나", "B": "그리스", "C": "기니", "D": "몽골", "E": "1번국", "F": "中國"]
+    private let names = ["A": "가나", "B": "그리스", "C": "기니", "D": "몽골", "E": "1번국", "F": "Ελλάδα"]
 
     private func name(_ iso2: String) -> String {
         names[iso2] ?? iso2
@@ -27,7 +27,7 @@ struct CountrySectionTests {
     func make_색인밖키_맨뒤에정렬() {
         let sections = make(["F", "E", "D", "A"])
 
-        #expect(sections.map(\.key) == ["ㄱ", "ㅁ", IndexKey.fallback, "中"])
+        #expect(sections.map(\.key) == ["ㄱ", "ㅁ", IndexKey.fallback, "Ε"])
     }
 
     @Test("나라가 없는 키는 섹션을 만들지 않는다")
@@ -65,6 +65,21 @@ struct CountrySectionTests {
         #expect(sections.first?.iso2s == ["EG", "EC", "ER", "ES"])
     }
 
+    @Test("번체 중국어는 획순이 아니라 병음순으로 섹션 안을 정렬한다")
+    func make_번체중국어_병음순정렬() {
+        // 병음: 巴西 ba xi, 巴拿馬 ba na ma, 不丹 bu dan, 秘魯 bi lu(변환기 독음 mi 를 고친다).
+        let names = ["BR": "巴西", "PA": "巴拿馬", "BT": "不丹", "PE": "秘魯"]
+
+        let sections = CountrySection.make(
+            iso2s: ["BT", "BR", "PE", "PA"],
+            keys: IndexKey.keys(for: Self.traditionalChinese),
+            locale: Self.traditionalChinese
+        ) { names[$0] ?? $0 }
+
+        #expect(sections.map(\.key) == ["B"])
+        #expect(sections.first?.iso2s == ["PA", "BR", "PE", "BT"])
+    }
+
     /// 한국어 이름표(`names`)와 초성 색인으로 묶는다.
     private func make(_ iso2s: [String]) -> [CountrySection] {
         CountrySection.make(iso2s: iso2s, keys: IndexKey.koreanKeys, locale: Self.korean, name: name)
@@ -73,4 +88,5 @@ struct CountrySectionTests {
     private static let korean = Locale(identifier: "ko")
     private static let english = Locale(identifier: "en")
     private static let french = Locale(identifier: "fr")
+    private static let traditionalChinese = Locale(identifier: "zh-Hant")
 }

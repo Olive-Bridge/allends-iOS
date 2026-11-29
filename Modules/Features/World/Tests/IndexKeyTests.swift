@@ -24,6 +24,22 @@ struct IndexKeyTests {
         #expect(IndexKey.key(for: name) == expected)
     }
 
+    @Test("한자는 병음 첫 글자다", arguments: [("中国", "Z"), ("韓國", "H"), ("美國", "M"), ("澳大利亚", "A"), ("厄瓜多尔", "E")])
+    func key_한자_병음첫글자(name: String, expected: String) {
+        #expect(IndexKey.key(for: name) == expected)
+    }
+
+    @Test("변환기 독음과 다르게 읽는 국가명 첫 글자를 고친다", arguments: ["秘鲁", "秘魯"])
+    func key_다르게읽는첫글자_고친독음(name: String) {
+        #expect(IndexKey.key(for: name) == "B")
+    }
+
+    @Test("중국어 화면만 병음으로 정렬하고 다른 언어는 이름 그대로다")
+    func sortName_언어별_정렬이름() {
+        #expect(IndexKey.sortName(for: "巴西", locale: Locale(identifier: "zh-Hans")) == "ba xi")
+        #expect(IndexKey.sortName(for: "Brésil", locale: Locale(identifier: "fr")) == "Brésil")
+    }
+
     @Test("빈 문자열이나 글자가 아니면 기본 키다", arguments: ["", "1", " "])
     func key_빈문자열_기본키(name: String) {
         #expect(IndexKey.key(for: name) == IndexKey.fallback)
@@ -37,11 +53,21 @@ struct IndexKeyTests {
     }
 
     @Test("앱 언어 locale 에 따라 색인 목록을 고른다", arguments: [
-        ("ko", true), ("en", false), ("fr", false), ("es", false), ("pt", false), ("zh-Hans", false), ("zh-Hant", false),
+        ("ko", IndexKey.koreanKeys), ("en", IndexKey.latinKeys), ("fr", IndexKey.latinKeys), ("es", IndexKey.latinKeys),
+        ("pt", IndexKey.latinKeys), ("zh-Hans", IndexKey.chineseKeys), ("zh-Hant", IndexKey.chineseKeys),
     ])
-    func keys_앱언어locale_색인목록(identifier: String, isKorean: Bool) {
-        let keys = IndexKey.keys(for: Locale(identifier: identifier))
+    func keys_앱언어locale_색인목록(identifier: String, expected: [String]) {
+        #expect(IndexKey.keys(for: Locale(identifier: identifier)) == expected)
+    }
 
-        #expect(keys == (isKorean ? IndexKey.koreanKeys : IndexKey.latinKeys))
+    @Test("중국어 색인은 병음이 시작할 수 없는 I·U·V 를 뺀다")
+    func chineseKeys_병음_IUV제외() {
+        #expect(IndexKey.chineseKeys.count == 23)
+        #expect(!IndexKey.chineseKeys.contains("I"))
+    }
+
+    @Test("병음으로 바꾼 이름의 키는 원래 이름의 키와 같다", arguments: ["秘魯", "中國", "澳大利亚", "厄瓜多尔"])
+    func key_병음이름_원래키와같음(name: String) {
+        #expect(IndexKey.key(for: IndexKey.romanized(name)) == IndexKey.key(for: name))
     }
 }

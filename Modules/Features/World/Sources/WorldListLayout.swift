@@ -11,6 +11,9 @@ enum WorldListLayout {
     static let cardTrailing: CGFloat = 36
     /// 색인의 화면 오른쪽 여백.
     static let indexTrailing: CGFloat = 8
+    /// 색인 칸 하나의 높이와 칸 사이 간격. 들어갈 칸 수를 셀 때(`IndexBarOverlay.capacity`)도 쓴다.
+    nonisolated static let indexKeyHeight: CGFloat = 22
+    nonisolated static let indexSpacing: CGFloat = 2
     /// 카드 안 행 내용의 앞 여백(화면 여백 20 + 카드 안 16).
     static let rowLeading: CGFloat = 36
     /// 카드 안 행 내용의 뒤 여백(카드 바깥 36 + 카드 안 4).

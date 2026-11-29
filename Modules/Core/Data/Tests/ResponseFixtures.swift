@@ -67,8 +67,8 @@ enum ResponseFixtures {
     ) -> Components.Schemas.CountryDetailResponse {
         .init(
             iso2: iso2,
-            m49Region: "Asia",
-            m49Subregion: "Eastern Asia",
+            m49Region: "asia",
+            m49Subregion: "eastern_asia",
             stats: stats,
             content: content,
             sources: ["출처"],
@@ -89,7 +89,7 @@ enum ResponseFixtures {
     }
 
     static func countryList() -> Components.Schemas.CountryListResponse {
-        .init(countries: [.init(iso2: "KR", m49Region: "Asia", m49Subregion: "Eastern Asia")])
+        .init(countries: [.init(iso2: "KR", m49Region: "asia", m49Subregion: "eastern_asia")])
     }
 }
 
