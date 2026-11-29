@@ -11,13 +11,13 @@ import WorldInterface
 @MainActor
 @Suite("AppRouter")
 struct AppRouterTests {
-    private let detailPath: [AppRoute] = [.world(.country(iso2: "1"))]
+    private let detailPath: [AppRoute] = [.world(.country(iso2: "KR"))]
 
     @Test("준비 전에 온 링크는 상태를 바꾸지 않는다")
     func handle_beforeReady_keepsState() throws {
         let router = AppRouter(gate: AllowAllDeepLinkGate())
 
-        try router.handle(Self.url("allends://world/countries/1"))
+        try router.handle(Self.url("allends://world/countries/KR"))
 
         #expect(router[path: .world].isEmpty)
     }
@@ -25,7 +25,7 @@ struct AppRouterTests {
     @Test("준비 전에 온 링크는 markReady 에서 적용된다")
     func markReady_withPendingLink_appliesLink() throws {
         let router = AppRouter(gate: AllowAllDeepLinkGate())
-        try router.handle(Self.url("allends://world/countries/1"))
+        try router.handle(Self.url("allends://world/countries/KR"))
 
         router.markReady()
 
@@ -36,7 +36,7 @@ struct AppRouterTests {
     func handle_afterReady_appliesImmediately() throws {
         let router = Self.readyRouter()
 
-        try router.handle(Self.url("allends://world/countries/1"))
+        try router.handle(Self.url("allends://world/countries/KR"))
 
         #expect(router[path: .world] == detailPath)
     }
@@ -44,9 +44,9 @@ struct AppRouterTests {
     @Test("링크를 적용하면 모달이 닫힌다")
     func handle_withPresented_dismissesModal() throws {
         let router = Self.readyRouter()
-        router.presented = PresentedRoute(root: .world(.country(iso2: "9")), style: .sheet)
+        router.presented = PresentedRoute(root: .world(.country(iso2: "JP")), style: .sheet)
 
-        try router.handle(Self.url("allends://world/countries/1"))
+        try router.handle(Self.url("allends://world/countries/KR"))
 
         #expect(router.presented == nil)
     }
@@ -54,9 +54,9 @@ struct AppRouterTests {
     @Test("링크를 적용하면 기존 스택을 교체한다")
     func handle_withExistingStack_replacesStack() throws {
         let router = Self.readyRouter()
-        router[path: .world] = [.world(.country(iso2: "8")), .world(.country(iso2: "9"))]
+        router[path: .world] = [.world(.country(iso2: "FR")), .world(.country(iso2: "JP"))]
 
-        try router.handle(Self.url("allends://world/countries/1"))
+        try router.handle(Self.url("allends://world/countries/KR"))
 
         #expect(router[path: .world] == detailPath)
     }
@@ -67,7 +67,7 @@ struct AppRouterTests {
         let router = AppRouter(gate: gate)
         router.markReady()
 
-        try router.handle(Self.url("allends://world/countries/1"))
+        try router.handle(Self.url("allends://world/countries/KR"))
 
         #expect(router[path: .world].isEmpty)
     }
@@ -77,7 +77,7 @@ struct AppRouterTests {
         let gate = ToggleGate(isOpen: false)
         let router = AppRouter(gate: gate)
         router.markReady()
-        try router.handle(Self.url("allends://world/countries/1"))
+        try router.handle(Self.url("allends://world/countries/KR"))
         gate.isOpen = true
 
         router.resumePending()
@@ -88,7 +88,7 @@ struct AppRouterTests {
     @Test("준비 전에는 resumePending 을 불러도 보류된 링크를 적용하지 않는다")
     func resumePending_beforeReady_keepsState() throws {
         let router = AppRouter(gate: ToggleGate(isOpen: true))
-        try router.handle(Self.url("allends://world/countries/1"))
+        try router.handle(Self.url("allends://world/countries/KR"))
 
         router.resumePending()
 
@@ -98,7 +98,7 @@ struct AppRouterTests {
     @Test("준비 전 resumePending 뒤에도 보류된 링크는 markReady 에서 적용된다")
     func markReady_afterEarlyResumePending_appliesLink() throws {
         let router = AppRouter(gate: ToggleGate(isOpen: true))
-        try router.handle(Self.url("allends://world/countries/1"))
+        try router.handle(Self.url("allends://world/countries/KR"))
         router.resumePending()
 
         router.markReady()
@@ -109,8 +109,8 @@ struct AppRouterTests {
     @Test("보류 중 새 링크가 오면 마지막 것만 적용된다")
     func markReady_withTwoPendingLinks_appliesLastOnly() throws {
         let router = AppRouter(gate: AllowAllDeepLinkGate())
-        try router.handle(Self.url("allends://world/countries/9"))
-        try router.handle(Self.url("allends://world/countries/1"))
+        try router.handle(Self.url("allends://world/countries/JP"))
+        try router.handle(Self.url("allends://world/countries/KR"))
 
         router.markReady()
 
@@ -130,7 +130,7 @@ struct AppRouterTests {
     @Test("방식별 모달 바인딩은 그 방식의 모달만 돌려준다")
     func presentedSubscript_otherStyle_returnsNil() {
         let router = AppRouter(gate: AllowAllDeepLinkGate())
-        router.presented = PresentedRoute(root: .world(.country(iso2: "1")), style: .fullScreenCover)
+        router.presented = PresentedRoute(root: .world(.country(iso2: "KR")), style: .fullScreenCover)
 
         #expect(router[presented: .sheet] == nil)
     }
@@ -138,7 +138,7 @@ struct AppRouterTests {
     @Test("다른 방식의 바인딩이 nil 을 써도 떠 있는 모달은 닫히지 않는다")
     func presentedSubscript_setNilForOtherStyle_keepsPresented() {
         let router = AppRouter(gate: AllowAllDeepLinkGate())
-        router.presented = PresentedRoute(root: .world(.country(iso2: "1")), style: .fullScreenCover)
+        router.presented = PresentedRoute(root: .world(.country(iso2: "KR")), style: .fullScreenCover)
 
         router[presented: .sheet] = nil
 
@@ -148,7 +148,7 @@ struct AppRouterTests {
     @Test("같은 방식의 바인딩이 nil 을 쓰면 모달이 닫힌다")
     func presentedSubscript_setNilForSameStyle_clearsPresented() {
         let router = AppRouter(gate: AllowAllDeepLinkGate())
-        router.presented = PresentedRoute(root: .world(.country(iso2: "1")), style: .sheet)
+        router.presented = PresentedRoute(root: .world(.country(iso2: "KR")), style: .sheet)
 
         router[presented: .sheet] = nil
 
@@ -159,10 +159,10 @@ struct AppRouterTests {
     func presentedSubscript_setValue_setsPresented() throws {
         let router = AppRouter(gate: AllowAllDeepLinkGate())
 
-        router[presented: .sheet] = PresentedRoute(root: .world(.country(iso2: "1")), style: .sheet)
+        router[presented: .sheet] = PresentedRoute(root: .world(.country(iso2: "KR")), style: .sheet)
 
         let presented = try #require(router.presented)
-        #expect(presented.root == .world(.country(iso2: "1")))
+        #expect(presented.root == .world(.country(iso2: "KR")))
     }
 
     @Test("다른 모달의 스택은 지금 모달의 경로를 읽지 않는다")

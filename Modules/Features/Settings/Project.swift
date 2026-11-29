@@ -18,10 +18,16 @@ let project = Project.feature(
         .module(.domain),
         .module(.navigation),
     ],
+    testDependencies: [
+        .module(.domain),
+        .testing(.domain), // 설정 저장소·앱 설정 대역
+    ],
     hasResources: true,
     hasDemoApp: true,
     demoDependencies: [
         .module(.designSystem),
+        .module(.domain),
+        .testing(.domain), // 서버·앱 설정 대신 쓰는 대역
         .module(.navigation),
     ]
 )

@@ -35,4 +35,13 @@ struct IndexKeyTests {
         #expect(IndexKey.keys(for: Locale(identifier: "en_US")) == IndexKey.latinKeys)
         #expect(IndexKey.latinKeys.count == 26)
     }
+
+    @Test("앱 언어 locale 에 따라 색인 목록을 고른다", arguments: [
+        ("ko", true), ("en", false), ("fr", false), ("es", false), ("pt", false), ("zh-Hans", false), ("zh-Hant", false),
+    ])
+    func keys_앱언어locale_색인목록(identifier: String, isKorean: Bool) {
+        let keys = IndexKey.keys(for: Locale(identifier: identifier))
+
+        #expect(keys == (isKorean ? IndexKey.koreanKeys : IndexKey.latinKeys))
+    }
 }

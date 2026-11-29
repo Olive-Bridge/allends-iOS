@@ -26,6 +26,10 @@ public struct FailingSnapshotStore: SnapshotStore {
         throw error
     }
 
+    public func remove(_: String, if _: @Sendable (Data) -> Bool) throws(PersistenceError) -> Bool {
+        throw error
+    }
+
     public func keys(withPrefix _: String) throws(PersistenceError) -> [String] {
         throw error
     }

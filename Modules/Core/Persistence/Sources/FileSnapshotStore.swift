@@ -54,6 +54,16 @@ public actor FileSnapshotStore: SnapshotStore {
         }
     }
 
+    @discardableResult
+    public func remove(_ key: String, if shouldRemove: @Sendable (Data) -> Bool) throws(PersistenceError) -> Bool {
+        // actor 안에서 읽기와 지우기를 잇는다. 사이에 다른 호출이 끼어들지 않는다.
+        guard let data = try data(for: key), shouldRemove(data) else {
+            return false
+        }
+        try remove(key)
+        return true
+    }
+
     public func keys(withPrefix prefix: String) throws(PersistenceError) -> [String] {
         try prepare()
         let names: [String]

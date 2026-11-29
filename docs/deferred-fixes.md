@@ -15,17 +15,8 @@
 - 앱 언어는 이제 `AppLanguageRepository`(Domain, 구현 `LocalAppLanguageRepository`, `AppContainer.appLanguageRepository`)에서 읽는다(2026-11-28).
   토픽 `emergency_<lang>` 의 언어와 언어를 바꿨을 때의 토픽 교체는 이 값을 쓴다.
 
-## 저장본 정리
-
-- **정리와 새 저장이 겹치면 방금 받은 저장본을 지울 수 있다**(2026-11-28 리뷰 R2-5).
-  `SnapshotCleaner` 는 `savedOn` 을 읽고 지우는 두 단계라 그 사이에 같은 키의 저장이 끼어들 수 있다.
-  지금은 정리 중에 `world`·`country_…` 를 쓰는 곳이 없지만(피처가 `refreshStats`·`refreshDetail` 을 아직 부르지 않는다),
-  피처를 연결하면 백그라운드에서 돌아오는 순간 세계 탭의 `refreshStats` 가 쓴 새 `world` 를 정리가 직전에 읽은 옛 날짜로 판단해 지울 수 있다.
-  피처 연결 때 정리와 쓰기를 같은 격리(예: 저장소 쪽 "날짜가 이전일 때만 지우기")로 묶는다. 정리를 먼저 하는 순서(리뷰 결정 D6)는 그대로 둔다.
-
 ## 딥링크
 
-- `WorldRoute(pathComponents:)` 가 나라 코드를 검증하지 않는다. 서버는 대문자 두 글자만 받으므로 대문자로 바꾸고 형식을 확인한다.
 - 다른 탭에서 `allends://world/countries/KR` 을 열 때(탭 전환 + 스택 교체) 화면 동작을 시뮬레이터에서 한 번 확인한다.
 
 ## 모듈 의존
@@ -35,11 +26,6 @@
   - 피처 4개(Today·World·MyPrayer·Settings) 구현이 자기 `*Interface`·Navigation 을 아직 import 하지 않고, `*Tests` 가 구현을 import 하지 않는다(자리표시자 화면).
   - (해결, 2026-11-28) 통신 계층 작업으로 앱이 Data·Domain 을, Data 가 Diagnostics 를 import 한다. 지금은 피처 항목만 남았다.
   남은 항목을 고치거나 지운 뒤 `--only implicit` 를 빼서 두 검사를 모두 켠다.
-
-## 앱 언어
-
-- 제목 서체 테마가 항상 `SerifScript.korean` 이다. 간체·번체 사용자는 `AppFontProvider(serifScript:)` 로 바꾼 테마를 쓰게 연결한다.
-  앱 언어는 `AppLanguageRepository.currentLanguage()` 로 읽는다(2026-11-28). 화면 문구(`Localizable.xcstrings`)를 앱 언어로 바꾸는 일은 아직 없다.
 
 ## 디자인
 
@@ -55,6 +41,9 @@
   DesignSystem 에 케이스를 더하고 바꾼다.
 - **세계 탭 검색 필드 모양이 시안과 다르다.** `AppSearchField` 는 캡슐·`surfaceMuted` 바탕이고 시안은 흰 바탕·테두리·모서리 12 다.
 - **수 표기에 자릿수 쉼표가 빠진다.** `.notation(.compactName)` 이 "5,153만" 대신 "5153만" 을 만든다.
+- **중국어(간체·번체)의 세계 탭 색인이 국가명과 맞지 않는다**(2026-11-29 리뷰 R1-12). 앱 언어로 중국어를 고를 수 있게 되면서,
+  색인 바는 A~Z 인데 국가명은 한자라 이름마다 첫 한자로 섹션이 하나씩 맨 뒤에 생기고 색인 바는 어느 섹션과도 맞지 않는다.
+  번역 단계에서 병음 첫 글자로 묶거나(`CFStringTransform` 등) 중국어에서는 색인 바를 숨긴다.
 - **라틴 문자 색인이 화면을 넘친다.** 세계 탭 색인은 영어 등에서 26칸 × 24pt 다. 목록 제목 행(약 500pt) 아래에서 시작하면
   탭 바 아래로 넘친다. 번역 단계에서 칸 높이를 줄이거나 일부 글자를 점으로 접는다.
 - **강조 바탕 위 작은 글자의 시안 색.** 세계 현황 카드와 연속 기록 카드의 작은 글자는 시안의 `onAccentSecondary`(#E0E6F5, 3.9:1)가

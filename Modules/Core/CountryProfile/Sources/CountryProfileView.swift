@@ -99,7 +99,7 @@ private enum Layout {
 #Preview("라이트") {
     CountryProfileView(detail: .sample, todayDate: .now)
         .safeAreaInset(edge: .bottom) {
-            PrayButtonBar(countryName: CountryDetail.sample.displayName, isPrayed: false) {}
+            PrayButtonBar(countryName: CountryDetail.sample.displayName(locale: .current), isPrayed: false) {}
         }
         .appPreview(padding: false)
 }
@@ -107,7 +107,7 @@ private enum Layout {
 #Preview("다크") {
     CountryProfileView(detail: .sample, todayDate: nil)
         .safeAreaInset(edge: .bottom) {
-            PrayButtonBar(countryName: CountryDetail.sample.displayName, isPrayed: true) {}
+            PrayButtonBar(countryName: CountryDetail.sample.displayName(locale: .current), isPrayed: true) {}
         }
         .appPreview(padding: false)
         .preferredColorScheme(.dark)

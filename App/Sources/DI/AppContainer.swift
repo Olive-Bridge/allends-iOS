@@ -36,6 +36,8 @@ final class AppContainer {
     let todayRepository: any TodayRepository
     let countryRepository: any CountryRepository
     let worldRepository: any WorldRepository
+    /// 기기 현지의 오늘 날짜.
+    let dateProvider: any CurrentDateProviding = SystemCurrentDateProvider()
     /// 업데이트 정책과 공지(`GET /v1/config`).
     let configRepository: any ConfigRepository
     /// 오늘·내일 하루치를 미리 받고 오래된 저장본을 지운다.
@@ -47,11 +49,25 @@ final class AppContainer {
         languageRepository: appLanguageRepository,
         isEnabled: !isRunningTests
     )
+    /// 화면 모드와 앱 언어. 앱 루트가 이 값으로 다시 그리고, 피처는 `AppPreferencesControlling` 으로 받는다.
+    private(set) lazy var preferences = AppPreferences(
+        store: settingsStore,
+        languageRepository: appLanguageRepository,
+        reporter: diagnosticReporter,
+        writeSystemLanguage: { language in
+            UserDefaults.standard.set([language.rawValue], forKey: SystemDefaultsKey.appleLanguages)
+        },
+        onLanguageChange: { [weak self] language in
+            self?.languageDidChange(to: language)
+        }
+    )
 
     /// 테스트 호스트로 실행 중인지. 활성화 때 실제 서버를 부르지 않는다.
     private let isRunningTests: Bool
     /// 앱 수명 동안 하나만 둔다. 설정(타임아웃 등)은 `APIClientFactory.makeSession()` 이 정한다.
     private let session: URLSession
+    /// 기기 키-값 저장소(UserDefaults). 사용자 설정과 기기 기록을 둔다.
+    private let settingsStore: any KeyValueStore = UserDefaultsKeyValueStore()
 
     init(configuration: AppConfiguration) {
         // 이 컨테이너는 didFinishLaunching 보다 먼저 만들어진다. 싱크를 고르기 전에 초기화해야 한다.
@@ -83,9 +99,9 @@ final class AppContainer {
             activityObserver: NetworkBreadcrumbAdapter(recorder: diagnosticSink)
         )
 
-        let settings = UserDefaultsKeyValueStore()
+        let settings = settingsStore
         let store = FileSnapshotStore(directory: Self.snapshotDirectory())
-        let dates = SystemCurrentDateProvider()
+        let dates = dateProvider
         let client = apiClient
         let reporter = diagnosticReporter
         appLanguageRepository = Self.makeAppLanguageRepository(store: settings, reporter: reporter)
@@ -111,6 +127,13 @@ final class AppContainer {
             dateProvider: dates,
             reporter: reporter
         )
+    }
+
+    /// 앱 언어를 바꾼 뒤 그 언어의 설정과 하루치를 받는다(하루치는 진행 중인 준비가 있으면 거기에 합류한다).
+    ///
+    /// 긴급 토픽(`emergency_<lang>`) 바꾸기는 푸시 작업에서 여기에 더한다.
+    private func languageDidChange(to _: AppLanguage) {
+        activationRefresher.refreshNow()
     }
 
     /// 사용자가 고른 언어가 없으면 기기 선호 언어(`Locale.preferredLanguages`)로 정한다.
@@ -166,6 +189,12 @@ final class AppContainer {
 private enum LogCategory {
     static let diagnostics = "Diagnostics"
     static let tracking = "Tracking"
+}
+
+/// 시스템이 읽는 `UserDefaults.standard` 키.
+private enum SystemDefaultsKey {
+    /// 앱의 언어 목록. 다음 실행부터 `Bundle` 이 이 언어의 문구를 고른다.
+    static let appleLanguages = "AppleLanguages"
 }
 
 private enum StoragePath {

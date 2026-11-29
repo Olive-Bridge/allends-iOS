@@ -18,6 +18,7 @@ struct CountryListRow: View {
     let onTogglePin: () -> Void
 
     @Environment(\.theme) private var theme
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: theme.spacing(\.md)) {
@@ -28,7 +29,7 @@ struct CountryListRow: View {
                             .font(.title2)
                             .accessibilityHidden(true)
                     }
-                    Text(CountryDetail.displayName(iso2: iso2))
+                    Text(CountryDetail.displayName(iso2: iso2, locale: locale))
                         .appText(\.bodyMedium, color: \.textPrimary)
                         .fontWeight(.medium)
                         .frame(maxWidth: .infinity, alignment: .leading)

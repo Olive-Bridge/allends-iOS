@@ -37,4 +37,14 @@ struct WorldTests {
     func init_extraSegments_returnsNil() {
         #expect(WorldRoute(pathComponents: ["countries", "KR", "x"]) == nil)
     }
+
+    @Test("소문자 ISO2 는 대문자로 바꾼다")
+    func init_lowercaseISO2_uppercases() {
+        #expect(WorldRoute(pathComponents: ["countries", "kr"]) == .country(iso2: "KR"))
+    }
+
+    @Test("두 글자가 아니거나 영문자가 아니면 nil 이다", arguments: ["KOR", "K", "K1", "12", "가나", "ÉS", "ß", "ﬀ"])
+    func init_invalidISO2_returnsNil(code: String) {
+        #expect(WorldRoute(pathComponents: ["countries", code]) == nil)
+    }
 }

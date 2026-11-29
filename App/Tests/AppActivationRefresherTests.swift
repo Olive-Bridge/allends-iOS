@@ -70,6 +70,41 @@ struct AppActivationRefresherTests {
         #expect(refresher.lastRefresh == nil)
     }
 
+    @Test("지금 실행하면 활성화와 관계없이 바뀐 앱 언어로 실행한다")
+    func refreshNow_refreshesWithCurrentLanguage() async {
+        let languages = StubAppLanguageRepository(language: .korean)
+        let refresher = makeRefresher(languageRepository: languages)
+        refresher.scenePhaseChanged(to: .active)
+        await refresher.lastRefresh?.value
+
+        languages.setLanguage(.spanish)
+        refresher.refreshNow()
+        await refresher.lastRefresh?.value
+
+        #expect(config.languages == [.korean, .spanish])
+    }
+
+    @Test("꺼져 있으면(테스트 호스트) 지금 실행도 하지 않는다")
+    func refreshNow_disabled_doesNotRefresh() {
+        let refresher = makeRefresher(isEnabled: false)
+
+        refresher.refreshNow()
+
+        #expect(refresher.lastRefresh == nil)
+    }
+
+    private func makeRefresher(
+        languageRepository: StubAppLanguageRepository,
+        isEnabled: Bool = true
+    ) -> AppActivationRefresher {
+        AppActivationRefresher(
+            configRepository: config,
+            preparer: preparer,
+            languageRepository: languageRepository,
+            isEnabled: isEnabled
+        )
+    }
+
     private func makeRefresher(language: AppLanguage = .korean, isEnabled: Bool = true) -> AppActivationRefresher {
         AppActivationRefresher(
             configRepository: config,

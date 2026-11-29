@@ -4,6 +4,7 @@
 //
 
 import DesignSystem
+import Domain
 import SwiftUI
 
 /// 화면 모드 3분할 세그먼트. 홈 위에 고른 칸만 표면색이다.

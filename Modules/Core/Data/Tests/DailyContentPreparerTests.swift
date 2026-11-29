@@ -149,6 +149,21 @@ struct DailyContentPreparerTests {
         #expect(await failing.removedKeys.isEmpty)
     }
 
+    @Test("정리가 저장본을 본 직후 새 저장본이 들어오면 새 저장본은 남는다")
+    func prepare_writeDuringClean_keepsFreshSnapshot() async throws {
+        let fresh = try Self.envelope(savedOn: "2026-11-28")
+        let racing = try RacingSnapshotStore(
+            key: "country_JP_en",
+            stale: Self.envelope(savedOn: "2026-11-20"),
+            fresh: fresh
+        )
+        let preparer = try makePreparer(api: StubAPI(today: { _ in Self.rejected() }), store: racing)
+
+        await preparer.prepare(language: .english)
+
+        #expect(await racing.values["country_JP_en"] == fresh)
+    }
+
     @Test("정리는 서버를 부르기 전에 한다")
     func prepare_cleansBeforeNetwork() async throws {
         try await store.set(Self.envelope(savedOn: "2026-11-20"), for: "country_JP_en")
@@ -257,7 +272,58 @@ private actor ReadFailingSnapshotStore: SnapshotStore {
         removedKeys.append(key)
     }
 
+    func remove(_: String, if _: @Sendable (Data) -> Bool) throws(PersistenceError) -> Bool {
+        throw .operationFailed
+    }
+
     func keys(withPrefix prefix: String) -> [String] {
         storedKeys.filter { $0.hasPrefix(prefix) }
+    }
+}
+
+/// 정리가 `key` 를 처음 보고 난 직후, 다른 작업이 새 저장본을 쓴 것처럼 동작하는 `SnapshotStore`.
+///
+/// 정리가 읽기와 지우기를 따로 하면 사이에 들어온 새 저장본을 지운다. 한 번에 하면 새 저장본이 남는다.
+private actor RacingSnapshotStore: SnapshotStore {
+    private(set) var values: [String: Data]
+    private let key: String
+    private var pendingWrite: Data?
+
+    init(key: String, stale: Data, fresh: Data) {
+        self.key = key
+        values = [key: stale]
+        pendingWrite = fresh
+    }
+
+    func data(for key: String) -> Data? {
+        defer { landPendingWrite(for: key) }
+        return values[key]
+    }
+
+    func set(_ data: Data, for key: String) {
+        values[key] = data
+    }
+
+    func remove(_ key: String) {
+        values.removeValue(forKey: key)
+    }
+
+    func remove(_ key: String, if shouldRemove: @Sendable (Data) -> Bool) -> Bool {
+        defer { landPendingWrite(for: key) }
+        guard let data = values[key], shouldRemove(data) else {
+            return false
+        }
+        values.removeValue(forKey: key)
+        return true
+    }
+
+    func keys(withPrefix prefix: String) -> [String] {
+        values.keys.filter { $0.hasPrefix(prefix) }
+    }
+
+    private func landPendingWrite(for key: String) {
+        guard key == self.key, let pendingWrite else { return }
+        values[key] = pendingWrite
+        self.pendingWrite = nil
     }
 }

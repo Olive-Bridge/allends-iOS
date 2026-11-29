@@ -13,25 +13,24 @@ import WorldInterface
 /// 세계 탭 첫 화면. 세계 현황, 검색, 대륙 탭, 고정한 나라, 색인별 국가 목록.
 ///
 /// 밀기(`swipeActions`)와 끌어서 순서 바꾸기(`onMove`)를 쓰려고 화면 전체를 `List` 로 만든다.
+/// 세계 현황과 나라 목록은 나타날 때 저장본 → 서버 순으로 읽는다.
 public struct WorldView: View {
     /// - Parameter pinnedISO2s: 처음 고정해 둘 나라. 기능 단계에서 기기 저장소로 옮긴다.
-    public init(
-        stats: WorldStats,
-        countries: [CountrySummary],
-        pinnedISO2s: [String] = [],
-        router: any Routing
-    ) {
-        self.stats = stats
-        self.countries = countries
+    public init(viewModel: WorldViewModel, pinnedISO2s: [String] = [], router: any Routing) {
+        _viewModel = State(initialValue: viewModel)
         self.router = router
         _pinned = State(initialValue: pinnedISO2s)
     }
 
-    private let stats: WorldStats
-    private let countries: [CountrySummary]
+    @State private var viewModel: WorldViewModel
     private let router: any Routing
 
+    private var countries: [CountrySummary] {
+        viewModel.countryList
+    }
+
     @Environment(\.theme) private var theme
+    @Environment(\.locale) private var locale
     @State private var query = ""
     @State private var filter = ContinentFilter.all
     /// 고정한 순서를 유지한다.
@@ -40,16 +39,23 @@ public struct WorldView: View {
     @State private var isShowingDefinition = false
 
     private var indexKeys: [String] {
-        IndexKey.keys(for: .current)
+        IndexKey.keys(for: locale)
     }
 
     /// 대륙 탭과 검색어를 거친 나라. 나라마다 국가명을 찾으므로 본문에서 한 번만 부른다.
     private var visibleISO2s: [String] {
         let term = WorldListState.searchTerm(query)
+        let locale = locale
         return countries
             .filter { filter.includes($0) }
             .map(\.iso2)
-            .filter { term.isEmpty || CountryDetail.displayName(iso2: $0).localizedCaseInsensitiveContains(term) }
+            .filter { iso2 in
+                WorldListState.matches(
+                    name: CountryDetail.displayName(iso2: iso2, locale: locale),
+                    term: term,
+                    locale: locale
+                )
+            }
     }
 
     private func visiblePinned(in visible: [String]) -> [String] {
@@ -62,7 +68,8 @@ public struct WorldView: View {
         return CountrySection.make(
             iso2s: visible.filter { !pinnedSet.contains($0) },
             keys: indexKeys,
-            name: CountryDetail.displayName(iso2:)
+            locale: locale,
+            name: { CountryDetail.displayName(iso2: $0, locale: locale) }
         )
     }
 
@@ -88,8 +95,15 @@ public struct WorldView: View {
                     )
                 }
                 CountryListView(sections: sections, onOpen: open, onPin: pin)
-                if visible.isEmpty {
+                switch viewModel.countries {
+                case .loading:
+                    countriesLoading
+                case .failed:
+                    countriesFailed
+                case .loaded where visible.isEmpty:
                     emptyResult
+                case .loaded:
+                    EmptyView()
                 }
                 footer
             }
@@ -114,6 +128,7 @@ public struct WorldView: View {
         .appFittedSheet(isPresented: $isShowingDefinition) {
             UnreachedDefinitionView()
         }
+        .task { await viewModel.load() }
     }
 
     // MARK: - 머리
@@ -124,7 +139,7 @@ public struct WorldView: View {
                 Text(String(localized: "세계", bundle: .module))
                     .appText(\.display, color: \.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                WorldSummaryCard(stats: stats) { isShowingDefinition = true }
+                summary
                 AppSearchField(placeholder: String(localized: "나라 이름으로 검색", bundle: .module), text: $query)
                 ContinentTabBar(selection: $filter)
                 HStack {
@@ -147,6 +162,53 @@ public struct WorldView: View {
             .listRowInsets(Self.headerInsets)
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
+        }
+    }
+
+    @ViewBuilder
+    private var summary: some View {
+        switch viewModel.stats {
+        case .loading:
+            AppSkeleton(height: Layout.summaryPlaceholderHeight, cornerRadius: \.lg)
+                .accessibilityLabel(String(localized: "세계 현황을 불러오는 중", bundle: .module))
+        case let .loaded(stats):
+            WorldSummaryCard(stats: stats) { isShowingDefinition = true }
+        case .failed:
+            HStack {
+                Text(String(localized: "세계 현황을 불러오지 못했어요", bundle: .module))
+                    .appText(\.bodyMedium, color: \.textSecondary)
+                Spacer()
+                Button(String(localized: "다시 시도", bundle: .module)) {
+                    Task { await viewModel.load() }
+                }
+                .buttonStyle(.appTextButton)
+            }
+            .padding(theme.spacing(\.lg))
+            .background(
+                theme.colors.surface,
+                in: RoundedRectangle(cornerRadius: theme.radius(\.lg), style: .continuous)
+            )
+        }
+    }
+
+    private var countriesLoading: some View {
+        Section {
+            ProgressView()
+                .tint(theme.colors.accent)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, theme.spacing(\.lg))
+                .listRowInsets(WorldListLayout.rowInsets)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+        }
+    }
+
+    private var countriesFailed: some View {
+        Section {
+            AppStatusView.offline { Task { await viewModel.load() } }
+                .listRowInsets(WorldListLayout.rowInsets)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
         }
     }
 
@@ -217,9 +279,7 @@ public struct WorldView: View {
     }
 }
 
-#Preview {
-    NavigationStack {
-        WorldView(stats: .sample, countries: CountrySummary.samples, pinnedISO2s: ["MM", "SO"], router: Router())
-    }
-    .appPreview(padding: false)
+private enum Layout {
+    /// 세계 현황 카드를 불러오는 동안의 자리 높이. 카드(2×2 수치)와 비슷하게 맞춘다.
+    static let summaryPlaceholderHeight: CGFloat = 200
 }
