@@ -14,7 +14,16 @@ import UserNotifications
 /// `didFinishLaunching` 전에 생성되므로 라우터를 여기서 만들어 뷰에 넘긴다.
 @MainActor
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    let router = AppRouter(gate: AllowAllDeepLinkGate())
+    /// 앱 전체를 막는 화면이 있는 동안 링크를 미룬다. 앱 루트가 판정 결과를 넘긴다.
+    let deepLinkGate: AppGateDeepLinkGate
+    let router: AppRouter
+
+    override init() {
+        let deepLinkGate = AppGateDeepLinkGate()
+        self.deepLinkGate = deepLinkGate
+        router = AppRouter(gate: deepLinkGate)
+        super.init()
+    }
 
     func application(
         _ application: UIApplication,
@@ -28,6 +37,22 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             application.registerForRemoteNotifications()
         }
         return true
+    }
+
+    /// 앱 루트가 판정한 덮는 화면을 반영한다. 덮는 화면이 뜨면 열린 모달을 닫고(시트는 그 위에 뜬다),
+    /// 막지 않게 되면 미룬 링크를 열고 `whenUnblocked` 를 부른다.
+    ///
+    /// - Parameter whenUnblocked: 앱을 막지 않을 때마다 부른다. 앱 루트는 알림 권한 요청과 첫 예약을 건다
+    ///   (권한 창이 강제 업데이트 위에 뜨지 않게). 여러 번 불려도 되는 작업만 넘긴다.
+    func gateDidChange(to gate: AppGate, whenUnblocked: () -> Void = {}) {
+        if gate != .none {
+            router.dismissModal()
+        }
+        deepLinkGate.isBlocking = gate.blocksApp
+        router.resumePending()
+        if !gate.blocksApp {
+            whenUnblocked()
+        }
     }
 
     /// swizzling 을 껐으므로(`FirebaseAppDelegateProxyEnabled = NO`) APNs 토큰을 직접 넘긴다.

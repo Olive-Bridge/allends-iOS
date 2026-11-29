@@ -32,13 +32,4 @@ extension AppContainer {
             LanguageSelectionView(viewModel: LanguageSelectionViewModel(preferences: preferences))
         }
     }
-
-    /// 설치된 앱 버전(`CFBundleShortVersionString`). 읽지 못하면 빈 문자열.
-    private static var appVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: InfoKey.shortVersion) as? String ?? ""
-    }
-}
-
-private enum InfoKey {
-    static let shortVersion = "CFBundleShortVersionString"
 }
