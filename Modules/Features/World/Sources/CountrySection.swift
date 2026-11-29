@@ -24,11 +24,14 @@ struct CountrySection: Identifiable, Hashable {
         locale: Locale,
         name: (String) -> String
     ) -> [CountrySection] {
-        let named = iso2s.map { (iso2: $0, name: name($0)) }
-        let sorted = named.sorted {
-            $0.name.compare($1.name, options: [.caseInsensitive, .numeric], locale: locale) == .orderedAscending
+        let named = iso2s.map { iso2 in
+            let name = name(iso2)
+            return (iso2: iso2, name: name, sortName: IndexKey.sortName(for: name, locale: locale))
         }
-        let grouped = Dictionary(grouping: sorted) { IndexKey.key(for: $0.name) }
+        let sorted = named.sorted {
+            $0.sortName.compare($1.sortName, options: [.caseInsensitive, .numeric], locale: locale) == .orderedAscending
+        }
+        let grouped = Dictionary(grouping: sorted) { IndexKey.key(for: $0.sortName) }
         let ordered = keys + grouped.keys.filter { !keys.contains($0) }.sorted()
         return ordered.compactMap { key in
             grouped[key].map { CountrySection(key: key, iso2s: $0.map(\.iso2)) }

@@ -52,7 +52,7 @@ struct MyPrayerViewModelTests {
     @Test("분모는 저장된 나라 목록의 수다")
     func load_cachedCountries_usesListCount() async {
         let countries = StubCountryRepository(cachedCountries: ["KR", "JP", "MM"].map {
-            CountrySummary(iso2: $0, m49Region: "Asia", m49Subregion: "")
+            CountrySummary(iso2: $0, m49Region: "asia", m49Subregion: "")
         })
         let viewModel = makeViewModel(countries: countries)
 

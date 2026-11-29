@@ -14,7 +14,7 @@
         static let sample = CountryDetail(
             iso2: "KR",
             m49Region: Continent.asia.rawValue,
-            m49Subregion: "Eastern Asia",
+            m49Subregion: "eastern_asia",
             stats: CountryStats(
                 population: 51_530_000,
                 unreachedPopulation: PartOfTotal(

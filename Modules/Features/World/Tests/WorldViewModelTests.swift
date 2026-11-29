@@ -199,7 +199,7 @@ struct WorldViewModelTests {
 
     @Test("나라 목록 서버가 실패해도 저장본을 둔다")
     func load_countriesFailWithCache_keepsCached() async {
-        let cached = [CountrySummary(iso2: "KR", m49Region: "Asia", m49Subregion: "Eastern Asia")]
+        let cached = [CountrySummary(iso2: "KR", m49Region: "asia", m49Subregion: "eastern_asia")]
         let viewModel = makeViewModel(countries: StubCountryRepository(cachedCountries: cached))
 
         await viewModel.load()
@@ -302,7 +302,7 @@ struct WorldViewModelTests {
     }
 
     private static func summary(_ iso2: String) -> CountrySummary {
-        CountrySummary(iso2: iso2, m49Region: "Asia", m49Subregion: "")
+        CountrySummary(iso2: iso2, m49Region: "asia", m49Subregion: "")
     }
 
     private static func stats(christianPercent: Decimal) -> WorldStats {
