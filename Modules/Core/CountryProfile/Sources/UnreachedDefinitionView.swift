@@ -21,7 +21,7 @@ public struct UnreachedDefinitionView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
-            VStack(alignment: .leading, spacing: theme.spacing(\.xs)) {
+            VStack(alignment: .leading, spacing: Layout.titleBodySpacing) {
                 Text(String(localized: "미전도 종족이란?", bundle: .localizedModule))
                     .appText(\.titleSmall, color: \.textPrimary)
                     .fontWeight(.bold)
@@ -55,8 +55,14 @@ public struct UnreachedDefinitionView: View {
             Text(String(localized: "두 조건을 모두 만족하면 미전도 종족이에요", bundle: .localizedModule))
                 .appText(\.bodySmall, color: \.textSecondary)
             HStack(alignment: .top, spacing: theme.spacing(\.sm)) {
-                criterion(String(localized: "기독교인", bundle: .localizedModule), String(localized: "5% 이하", bundle: .localizedModule))
-                criterion(String(localized: "복음주의자", bundle: .localizedModule), String(localized: "2% 이하", bundle: .localizedModule))
+                criterion(
+                    String(localized: "기독교인", bundle: .localizedModule),
+                    String(localized: "5% 이하", bundle: .localizedModule)
+                )
+                criterion(
+                    String(localized: "복음주의자", bundle: .localizedModule),
+                    String(localized: "2% 이하", bundle: .localizedModule)
+                )
             }
         }
         .padding(.vertical, Layout.boxVerticalPadding)
@@ -77,7 +83,7 @@ public struct UnreachedDefinitionView: View {
     }
 
     private func term(_ title: String, _ description: String) -> some View {
-        VStack(alignment: .leading, spacing: theme.spacing(\.xxs)) {
+        VStack(alignment: .leading, spacing: Layout.titleBodySpacing) {
             Text(title)
                 .appText(\.bodyMedium, color: \.textPrimary)
                 .fontWeight(.bold)
@@ -89,7 +95,7 @@ public struct UnreachedDefinitionView: View {
     }
 
     private var readingGuide: some View {
-        VStack(alignment: .leading, spacing: theme.spacing(\.xs)) {
+        VStack(alignment: .leading, spacing: Layout.titleBodySpacing) {
             reading(
                 String(localized: "미전도 인구", bundle: .localizedModule),
                 String(localized: "미전도 종족에 속한 사람 수 ÷ 전체 인구", bundle: .localizedModule)
@@ -129,6 +135,8 @@ public struct UnreachedDefinitionView: View {
 
 private enum Layout {
     static let sectionSpacing: CGFloat = 18
+    /// 소제목과 본문 사이. 본문 줄 사이보다 넓어야 묶음으로 읽힌다.
+    static let titleBodySpacing: CGFloat = 6
     static let boxVerticalPadding: CGFloat = 14
     static let boxRadius: CGFloat = 14
     static let dividerHeight: CGFloat = 1

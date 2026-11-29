@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 // MARK: - 폰트 토큰
 
@@ -16,7 +17,7 @@ public struct FontToken: Hashable {
     public var weight: Font.Weight
     /// Dynamic Type 스케일 기준. 접근성 설정에 따라 `size`가 이 스타일 비율로 확대된다.
     public var textStyle: Font.TextStyle
-    /// 시안상의 행간. `size`와 같으면 추가 행간 없이 렌더링된다.
+    /// 시안상의 행간(한 줄 높이). 글꼴 자체의 한 줄 높이보다 크면 그 차이만큼 줄 사이를 띄운다.
     public var lineHeight: CGFloat
     public var tracking: CGFloat = 0
     public var design: Font.Design = .default
@@ -47,6 +48,32 @@ public struct FontToken: Hashable {
 /// 구현체만 교체하면 된다.
 public protocol FontProviding {
     func font(size: CGFloat, weight: Font.Weight, design: Font.Design) -> Font
+    /// 이 글꼴이 줄 사이를 띄우지 않았을 때의 한 줄 높이. 토큰의 행간에서 이 값을 뺀 만큼만 줄 사이에 더한다.
+    func naturalLineHeight(size: CGFloat, weight: Font.Weight, design: Font.Design) -> CGFloat
+}
+
+public extension FontProviding {
+    /// 시스템 서체의 한 줄 높이. 시스템 서체를 쓰는 구현은 그대로 쓴다.
+    func naturalLineHeight(size: CGFloat, weight: Font.Weight, design _: Font.Design) -> CGFloat {
+        UIFont.systemFont(ofSize: size, weight: weight.uiFontWeight).lineHeight
+    }
+}
+
+extension Font.Weight {
+    /// `UIFont` 로 한 줄 높이를 잴 때 쓴다.
+    var uiFontWeight: UIFont.Weight {
+        switch self {
+        case .ultraLight: .ultraLight
+        case .thin: .thin
+        case .light: .light
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold: .bold
+        case .heavy: .heavy
+        case .black: .black
+        default: .regular
+        }
+    }
 }
 
 /// San Francisco 기본 구현.
@@ -74,6 +101,11 @@ public struct CustomFontProvider: FontProviding {
     public func font(size: CGFloat, weight: Font.Weight, design _: Font.Design) -> Font {
         // 스케일링은 상위 ScaledMetric에서 이미 적용되므로 fixedSize로 생성한다.
         .custom(postScriptName(weight), fixedSize: size)
+    }
+
+    public func naturalLineHeight(size: CGFloat, weight: Font.Weight, design _: Font.Design) -> CGFloat {
+        UIFont(name: postScriptName(weight), size: size)?.lineHeight
+            ?? UIFont.systemFont(ofSize: size, weight: weight.uiFontWeight).lineHeight
     }
 }
 

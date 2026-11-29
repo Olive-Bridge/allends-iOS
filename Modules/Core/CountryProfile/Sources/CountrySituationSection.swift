@@ -23,16 +23,10 @@ struct CountrySituationSection: View {
                 .accessibilityAddTraits(.isHeader)
             Text(CountryBodyText.attributed(markup, language: language, accent: theme.colors.accent))
                 .appText(\.bodyMedium, color: \.textPrimary)
-                .lineSpacing(Layout.paragraphLineSpacing)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-}
-
-private enum Layout {
-    /// 시안의 행간 1.7 에 맞춘다(본문 토큰 1.5 위에 더한다).
-    static let paragraphLineSpacing: CGFloat = 3
 }
 
 #Preview {

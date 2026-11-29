@@ -34,4 +34,11 @@ public struct AppFontProvider: FontProviding {
             .addingAttributes([.cascadeList: [fallback]])
         return Font(UIFont(descriptor: descriptor, size: size))
     }
+
+    public func naturalLineHeight(size: CGFloat, weight: Font.Weight, design: Font.Design) -> CGFloat {
+        guard design == .serif, let serif = UIFont(name: serifScript.postScriptName, size: size) else {
+            return UIFont.systemFont(ofSize: size, weight: weight.uiFontWeight).lineHeight
+        }
+        return serif.lineHeight
+    }
 }

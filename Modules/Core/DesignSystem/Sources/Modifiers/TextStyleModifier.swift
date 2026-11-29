@@ -25,11 +25,16 @@ private struct ScaledFontModifier: ViewModifier {
         _scaledLineHeight = ScaledMetric(wrappedValue: token.lineHeight, relativeTo: token.textStyle)
     }
 
+    private var naturalLineHeight: CGFloat {
+        provider.naturalLineHeight(size: scaledSize, weight: token.weight, design: token.design)
+    }
+
     func body(content: Content) -> some View {
         content
             .font(provider.font(size: scaledSize, weight: token.weight, design: token.design))
             .tracking(token.tracking)
-            .lineSpacing(max(0, scaledLineHeight - scaledSize))
+            // lineSpacing 은 글꼴 자체의 줄 높이 위에 더해진다. 글자 크기가 아니라 그 높이를 빼야 토큰의 행간이 된다.
+            .lineSpacing(max(0, scaledLineHeight - naturalLineHeight))
     }
 }
 
