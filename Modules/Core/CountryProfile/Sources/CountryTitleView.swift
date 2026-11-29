@@ -37,7 +37,9 @@ struct CountryTitleView: View {
     }
 }
 
-#Preview {
-    CountryTitleView(detail: .sample)
-        .appPreview()
-}
+#if DEBUG
+    #Preview {
+        CountryTitleView(detail: .sample)
+            .appPreview()
+    }
+#endif

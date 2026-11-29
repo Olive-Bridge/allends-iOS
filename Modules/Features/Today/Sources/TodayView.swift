@@ -24,26 +24,18 @@ public struct TodayView: View {
     /// 오늘 화면에서 다른 곳으로 이동할 때 쓴다. 지금은 이동하는 곳이 없다.
     private let router: any Routing
 
-    /// 기능 단계에서 기기 기록으로 옮긴다. 지금은 저장하지 않는다.
-    @State private var isPrayed = false
+    /// 기도를 저장하지 못했을 때의 알림.
+    @State private var toast: AppToast?
     @Environment(\.locale) private var locale
-    @Environment(\.scenePhase) private var scenePhase
 
     public var body: some View {
         content
             .toolbar(.hidden, for: .navigationBar)
+            .appToast($toast)
             // 앱 언어가 바뀌면 루트의 locale 이 바뀌므로 그 언어로 다시 읽는다.
             .task(id: locale.identifier) { await viewModel.load() }
-            .onChange(of: scenePhase) { _, phase in
-                guard phase == .active else { return }
-                Task { await viewModel.load() }
-            }
-            // 자정 알림은 어느 스레드에서 올지 정해져 있지 않다. 비동기 시퀀스로 받아 이 작업(메인 액터)에서 읽는다.
-            .task {
-                for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
-                    await viewModel.load()
-                }
-            }
+            // 자정을 넘기거나 다음 날 돌아오면 오늘의 나라·기도 여부가 바뀌므로 다시 읽는다.
+            .onDeviceDayRefresh { await viewModel.load() }
     }
 
     @ViewBuilder
@@ -54,12 +46,25 @@ public struct TodayView: View {
         case let .loaded(detail, date):
             CountryProfileView(detail: detail, todayDate: Self.displayDate(for: date))
                 .safeAreaInset(edge: .bottom) {
-                    PrayButtonBar(countryName: detail.displayName(locale: locale), isPrayed: isPrayed) {
-                        isPrayed = true
+                    PrayButtonBar(countryName: detail.displayName(locale: locale), isPrayed: viewModel.isPrayed) {
+                        pray()
                     }
                 }
         case .failed:
             AppStatusView.offline { Task { await viewModel.load() } }
+        }
+    }
+
+    /// 기도를 남긴다. 완료 표시로 바뀌면 포커스가 옮겨지므로 VoiceOver 로 완료를 알린다.
+    private func pray() {
+        do {
+            try viewModel.pray()
+            // 날짜가 막 바뀐 틈이면 남기지 않으므로, 기도한 상태가 됐을 때만 알린다.
+            guard viewModel.isPrayed else { return }
+            AccessibilityNotification.Announcement(String(localized: "기도했어요", bundle: .module)).post()
+        } catch {
+            // Repository 가 보고했다. 버튼은 그대로 두어 다시 누를 수 있게 한다.
+            toast = .error(String(localized: "기도를 저장하지 못했어요", bundle: .module))
         }
     }
 

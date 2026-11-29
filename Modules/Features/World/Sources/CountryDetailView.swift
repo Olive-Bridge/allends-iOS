@@ -14,20 +14,17 @@ import SwiftUI
 /// 사진 위로 내비게이션 바가 겹친다(바 배경은 투명하고 뒤로 버튼만 보인다).
 /// 나타날 때와 앱 언어가 바뀔 때 저장본 → 서버 순으로 읽는다.
 public struct CountryDetailView: View {
-    /// - Parameter isInitiallyPinned: 세계 목록에서 이미 고정한 나라면 true. 툴바 핀의 처음 모양이다.
-    public init(viewModel: CountryDetailViewModel, isInitiallyPinned: Bool = false, router: any Routing) {
+    public init(viewModel: CountryDetailViewModel, router: any Routing) {
         _viewModel = State(initialValue: viewModel)
         self.router = router
-        _isPinned = State(initialValue: isInitiallyPinned)
     }
 
     @State private var viewModel: CountryDetailViewModel
     /// 상세에서 다른 곳으로 이동할 때 쓴다. 지금은 이동하는 곳이 없다.
     private let router: any Routing
 
-    /// 기능 단계에서 기기 기록·고정 저장소로 옮긴다. 지금은 저장하지 않는다.
-    @State private var isPrayed = false
-    @State private var isPinned: Bool
+    /// 기도를 저장하지 못했을 때의 알림.
+    @State private var toast: AppToast?
     @Environment(\.locale) private var locale
 
     public var body: some View {
@@ -37,15 +34,18 @@ public struct CountryDetailView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        isPinned.toggle()
+                        viewModel.togglePin()
                     } label: {
-                        Image(systemName: PinStyle.symbol(isPinned: isPinned))
+                        Image(systemName: PinStyle.symbol(isPinned: viewModel.isPinned))
                     }
-                    .accessibilityLabel(PinStyle.actionTitle(isPinned: isPinned))
+                    .accessibilityLabel(PinStyle.actionTitle(isPinned: viewModel.isPinned))
                 }
             }
+            .appToast($toast)
             // 앱 언어가 바뀌면 루트의 locale 이 바뀌므로 그 언어로 다시 읽는다.
             .task(id: locale.identifier) { await viewModel.load() }
+            // 다음 날이 되면 오늘 다시 기도할 수 있어야 하므로 기기 상태만 다시 읽는다.
+            .onDeviceDayRefresh { viewModel.refreshDeviceState() }
     }
 
     @ViewBuilder
@@ -56,12 +56,23 @@ public struct CountryDetailView: View {
         case let .loaded(detail):
             CountryProfileView(detail: detail, todayDate: nil)
                 .safeAreaInset(edge: .bottom) {
-                    PrayButtonBar(countryName: detail.displayName(locale: locale), isPrayed: isPrayed) {
-                        isPrayed = true
+                    PrayButtonBar(countryName: detail.displayName(locale: locale), isPrayed: viewModel.isPrayed) {
+                        pray()
                     }
                 }
         case .failed:
             AppStatusView.offline { Task { await viewModel.load() } }
+        }
+    }
+
+    /// 기도를 남긴다. 완료 표시로 바뀌면 포커스가 옮겨지므로 VoiceOver 로 완료를 알린다.
+    private func pray() {
+        do {
+            try viewModel.pray()
+            AccessibilityNotification.Announcement(String(localized: "기도했어요", bundle: .module)).post()
+        } catch {
+            // Repository 가 보고했다. 버튼은 그대로 두어 다시 누를 수 있게 한다.
+            toast = .error(String(localized: "기도를 저장하지 못했어요", bundle: .module))
         }
     }
 }

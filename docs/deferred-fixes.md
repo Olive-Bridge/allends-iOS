@@ -34,9 +34,10 @@
 
 ## 뷰 구현(2026-11-29)에서 남긴 것
 
-- **샘플 데이터 제거.** `Modules/Core/Domain/Sources/*+Sample.swift`·`SampleDate.swift` 와 App·데모가 넘기는 샘플
-  (`AppContainer+*.swift` 의 `.sample`, 설정의 최신 버전 `SettingsSample`, 나의 기도 알림 시간 기본값 `ReminderTimes`)은
-  Release 에도 들어간다. 서버·기기 기록을 연결하는 기능 단계에서 지운다.
+- **샘플 데이터 제거.** 남은 것은 나의 기도 알림 시간 기본값 `ReminderTimes`(`ReminderSection.swift`)뿐이다.
+  기도 알림 작업(D1)에서 Domain 의 기본값으로 옮긴 뒤 이 항목을 지운다.
+  (2026-11-29 PR C: Domain 샘플·`SampleDate` 와 샘플을 쓰는 `#Preview`·데모 사용부는 `#if DEBUG` 로 감싸 Release 에서 뺐다.
+  App 은 더는 샘플을 넘기지 않는다.)
 - **핀·삭제 아이콘이 `AppIcon` 에 없다.** `pin`, `pin.fill`, `info.circle`, `minus.circle` 을 피처에서 SF Symbol 이름으로 직접 쓴다.
   DesignSystem 에 케이스를 더하고 바꾼다.
 - **세계 탭 검색 필드 모양이 시안과 다르다.** `AppSearchField` 는 캡슐·`surfaceMuted` 바탕이고 시안은 흰 바탕·테두리·모서리 12 다.
@@ -48,8 +49,6 @@
   탭 바 아래로 넘친다. 번역 단계에서 칸 높이를 줄이거나 일부 글자를 점으로 접는다.
 - **강조 바탕 위 작은 글자의 시안 색.** 세계 현황 카드와 연속 기록 카드의 작은 글자는 시안의 `onAccentSecondary`(#E0E6F5, 3.9:1)가
   4.5:1 에 못 미쳐 `onAccent`(흰색)로 바꿨다. 위계를 색으로 다시 나누려면 시안에서 대비를 맞춘 색을 받는다.
-- **기도 완료를 VoiceOver 로 알리기.** 기도 버튼이 완료 표시로 바뀌면 포커스가 다른 곳으로 옮겨진다.
-  기도를 저장하는 기능 단계에서 `AccessibilityNotification.Announcement` 로 완료를 알린다.
 - **Joshua Project 표기가 두 군데서 온다.** 국가 상세는 서버 `attribution`(문구 전체가 링크), 세계 탭·설정은 앱의
   `JoshuaProjectAttribution`(지역화된 문구, "Joshua Project" 만 링크)이다. 기능 단계에서 한쪽으로 정한다.
 - **영어로 대신 온 본문의 VoiceOver 언어.** 요청한 언어의 글이 없으면 `content.language` 가 영어로 온다. 지금은 앱 언어 음성으로 읽는다.

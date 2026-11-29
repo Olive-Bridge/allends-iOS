@@ -16,6 +16,7 @@ extension AppContainer {
             viewModel: TodayViewModel(
                 todayRepository: todayRepository,
                 countryRepository: countryRepository,
+                prayerRecords: prayerRecordRepository,
                 dateProvider: dateProvider,
                 preferences: preferences
             ),

@@ -16,6 +16,7 @@ struct WorldViewModelTests {
     private let world = StubWorldRepository()
     private let countries = StubCountryRepository()
     private let clock = TestClock()
+    private let pinnedCountries = InMemoryPinnedCountryRepository()
 
     @Test("저장된 세계 현황이 있으면 먼저 보이고 서버 값으로 바꾼다")
     func load_cachedStatsThenServer_showsServerStats() async {
@@ -228,6 +229,66 @@ struct WorldViewModelTests {
         #expect(viewModel.stats == .loaded(stats))
     }
 
+    // MARK: - 고정
+
+    @Test("저장된 고정 나라를 처음부터 보인다")
+    func init_storedPins_showsPinned() {
+        pinnedCountries.setPinned(["MM", "KR"])
+
+        #expect(makeViewModel().pinned == ["MM", "KR"])
+    }
+
+    @Test("고정하면 저장되고 맨 뒤에 붙는다")
+    func pin_appendsAndSaves() {
+        pinnedCountries.setPinned(["KR"])
+        let viewModel = makeViewModel()
+
+        viewModel.pin("JP")
+
+        #expect(viewModel.pinned == ["KR", "JP"])
+        #expect(pinnedCountries.pinnedISO2s() == ["KR", "JP"])
+    }
+
+    @Test("이미 고정한 나라를 다시 고정해도 한 번만 남는다")
+    func pin_alreadyPinned_keepsOnce() {
+        pinnedCountries.setPinned(["KR"])
+        let viewModel = makeViewModel()
+
+        viewModel.pin("KR")
+
+        #expect(pinnedCountries.pinnedISO2s() == ["KR"])
+    }
+
+    @Test("고정을 풀면 저장소에서도 빠진다")
+    func unpin_removesAndSaves() {
+        pinnedCountries.setPinned(["KR", "JP"])
+        let viewModel = makeViewModel()
+
+        viewModel.unpin("KR")
+
+        #expect(pinnedCountries.pinnedISO2s() == ["JP"])
+    }
+
+    @Test("순서를 바꾸면 그 순서로 저장된다")
+    func movePinned_savesOrder() {
+        pinnedCountries.setPinned(["KR", "JP", "MM"])
+        let viewModel = makeViewModel()
+
+        viewModel.movePinned(visible: ["KR", "JP", "MM"], from: IndexSet(integer: 2), to: 0)
+
+        #expect(pinnedCountries.pinnedISO2s() == ["MM", "KR", "JP"])
+    }
+
+    @Test("다른 화면에서 바꾼 고정을 나타날 때 다시 읽는다")
+    func load_pinsChangedElsewhere_rereads() async {
+        let viewModel = makeViewModel()
+
+        pinnedCountries.setPinned(["FR"])
+        await viewModel.load()
+
+        #expect(viewModel.pinned == ["FR"])
+    }
+
     private func makeViewModel(
         world: StubWorldRepository? = nil,
         countries: StubCountryRepository? = nil
@@ -235,6 +296,7 @@ struct WorldViewModelTests {
         WorldViewModel(
             worldRepository: world ?? self.world,
             countryRepository: countries ?? self.countries,
+            pinnedCountries: pinnedCountries,
             now: { [clock] in clock.now }
         )
     }

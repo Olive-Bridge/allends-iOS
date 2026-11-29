@@ -1,5 +1,8 @@
 {
   "sourceLanguage" : "ko",
-  "strings" : {},
+  "strings" : {
+    "기도를 저장하지 못했어요" : {},
+    "기도했어요" : {}
+  },
   "version" : "1.0"
 }

@@ -13,7 +13,11 @@ extension AppContainer {
     /// World 탭의 루트 화면.
     func makeWorldView(router: any Routing) -> WorldView {
         WorldView(
-            viewModel: WorldViewModel(worldRepository: worldRepository, countryRepository: countryRepository),
+            viewModel: WorldViewModel(
+                worldRepository: worldRepository,
+                countryRepository: countryRepository,
+                pinnedCountries: pinnedCountryRepository
+            ),
             router: router
         )
     }
@@ -27,6 +31,9 @@ extension AppContainer {
                 viewModel: CountryDetailViewModel(
                     iso2: iso2,
                     countryRepository: countryRepository,
+                    prayerRecords: prayerRecordRepository,
+                    pinnedCountries: pinnedCountryRepository,
+                    dateProvider: dateProvider,
                     preferences: preferences
                 ),
                 router: router

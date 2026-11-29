@@ -11,22 +11,36 @@ import SwiftUI
 import WorldInterface
 
 /// 기도한 나라 목록. 최신순 / 횟수순으로 정렬하고, 행을 누르면 국가 상세로 간다.
+///
+/// 국가 상세에서 기도하고 돌아올 수 있으므로 나타날 때·앱이 다시 활성화될 때·날짜가 바뀔 때 기기 기록으로 다시 계산한다.
 public struct PrayedCountriesView: View {
-    public init(summary: PrayerSummary, records: [PrayedCountry], router: any Routing) {
-        self.summary = summary
-        self.records = records
+    public init(viewModel: PrayedCountriesViewModel, router: any Routing) {
+        _viewModel = State(initialValue: viewModel)
         self.router = router
     }
 
-    private let summary: PrayerSummary
-    private let records: [PrayedCountry]
+    @State private var viewModel: PrayedCountriesViewModel
     private let router: any Routing
+
+    public var body: some View {
+        PrayedCountriesContent(summary: viewModel.summary, records: viewModel.countries, router: router)
+            .task { await viewModel.load() }
+            // 자정을 넘기거나 다음 날 돌아오면 최근 7일 칸이 하루 밀리므로 다시 계산한다.
+            .onDeviceDayRefresh { await viewModel.load() }
+    }
+}
+
+/// 요약과 나라별 기록으로 그리는 본문. 미리보기가 ViewModel 없이 쓴다.
+private struct PrayedCountriesContent: View {
+    let summary: PrayerSummary
+    let records: [PrayedCountry]
+    let router: any Routing
 
     @Environment(\.theme) private var theme
     @Environment(\.locale) private var locale
     @State private var sort = PrayedCountrySort.recent
 
-    public var body: some View {
+    var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: theme.spacing(\.md)) {
                 summaryCard
@@ -174,16 +188,18 @@ private enum Layout {
     static let trackRadius: CGFloat = 12
 }
 
-#Preview {
-    NavigationStack {
-        PrayedCountriesView(summary: .sample, records: PrayedCountry.samples, router: Router())
+#if DEBUG
+    #Preview {
+        NavigationStack {
+            PrayedCountriesContent(summary: .sample, records: PrayedCountry.samples, router: Router())
+        }
+        .appPreview(padding: false)
     }
-    .appPreview(padding: false)
-}
 
-#Preview("기록 없음") {
-    NavigationStack {
-        PrayedCountriesView(summary: .sampleFirstDay, records: [], router: Router())
+    #Preview("기록 없음") {
+        NavigationStack {
+            PrayedCountriesContent(summary: .sampleFirstDay, records: [], router: Router())
+        }
+        .appPreview(padding: false)
     }
-    .appPreview(padding: false)
-}
+#endif

@@ -19,6 +19,7 @@ struct TodayViewModelTests {
     private let todayRepository = StubTodayRepository()
     private let countryRepository = StubCountryRepository()
     private let preferences = StubAppPreferences(language: .korean)
+    private let prayerRecords = InMemoryPrayerRecordRepository()
     private let clock = TestClock()
 
     init() throws {
@@ -225,6 +226,7 @@ struct TodayViewModelTests {
         TodayViewModel(
             todayRepository: todayRepository,
             countryRepository: countryRepository,
+            prayerRecords: prayerRecords,
             dateProvider: dates,
             preferences: preferences,
             now: { [clock] in clock.now }
@@ -259,5 +261,93 @@ struct TodayViewModelTests {
 
     private static func country(_ iso2: String, on date: LocalDate) -> TodayCountry {
         TodayCountry(date: date, iso2: iso2, cycleNumber: 1, isOverride: false)
+    }
+}
+
+// MARK: - 기도
+
+extension TodayViewModelTests {
+    @Test("기도하면 오늘 날짜로 저장되고 기도한 상태가 된다")
+    func pray_loaded_recordsTodayAndMarksPrayed() async throws {
+        await givenServer("KR", detail: .sample(iso2: "KR"))
+        let viewModel = makeViewModel()
+        await viewModel.load()
+
+        try viewModel.pray()
+
+        #expect(prayerRecords.records() == [PrayerRecord(iso2: "KR", date: today)])
+        #expect(viewModel.isPrayed)
+    }
+
+    @Test("다시 눌러도 한 번만 저장된다")
+    func pray_twice_recordsOnce() async throws {
+        await givenServer("KR", detail: .sample(iso2: "KR"))
+        let viewModel = makeViewModel()
+        await viewModel.load()
+
+        try viewModel.pray()
+        try viewModel.pray()
+
+        #expect(prayerRecords.records().count == 1)
+    }
+
+    @Test("다음 날 다시 읽으면 다시 기도할 수 있다")
+    func load_nextDay_isNotPrayed() async throws {
+        await givenServer("KR", detail: .sample(iso2: "KR"))
+        await todayRepository.setRefreshed(.success(Self.country("KR", on: tomorrow)), on: tomorrow)
+        let viewModel = makeViewModel()
+        await viewModel.load()
+        try viewModel.pray()
+
+        dates.setToday(tomorrow)
+        await viewModel.load()
+
+        #expect(!viewModel.isPrayed)
+    }
+
+    @Test("다른 화면에서 기도했으면 서버를 다시 부르지 않아도 기도한 상태가 된다")
+    func load_prayedElsewhereWithinInterval_isPrayed() async throws {
+        await givenServer("KR", detail: .sample(iso2: "KR"))
+        let viewModel = makeViewModel()
+        await viewModel.load()
+
+        try prayerRecords.record(iso2: "KR", on: today)
+        await viewModel.load()
+
+        #expect(viewModel.isPrayed)
+    }
+
+    @Test("보이는 날짜가 지난 뒤 누르면 어제의 나라를 오늘 날짜로 남기지 않는다")
+    func pray_shownDateIsPast_recordsNothing() async throws {
+        await givenServer("KR", detail: .sample(iso2: "KR"))
+        let viewModel = makeViewModel()
+        await viewModel.load()
+
+        dates.setToday(tomorrow)
+        try viewModel.pray()
+
+        #expect(prayerRecords.records().isEmpty)
+        #expect(!viewModel.isPrayed)
+    }
+
+    @Test("나라를 보이기 전에는 아무것도 남기지 않는다")
+    func pray_notLoaded_recordsNothing() throws {
+        let viewModel = makeViewModel()
+
+        try viewModel.pray()
+
+        #expect(prayerRecords.records().isEmpty)
+        #expect(prayerRecords.recordCallCount == 0)
+    }
+
+    @Test("저장하지 못하면 에러를 내고 기도하지 않은 상태로 둔다")
+    func pray_saveFails_throwsAndStaysNotPrayed() async {
+        await givenServer("KR", detail: .sample(iso2: "KR"))
+        prayerRecords.setRecordError(.saveFailed)
+        let viewModel = makeViewModel()
+        await viewModel.load()
+
+        #expect(throws: PrayerRecordError.saveFailed) { try viewModel.pray() }
+        #expect(!viewModel.isPrayed)
     }
 }
