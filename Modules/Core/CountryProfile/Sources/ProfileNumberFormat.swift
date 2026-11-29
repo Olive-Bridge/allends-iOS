@@ -3,6 +3,7 @@
 //  CountryProfile
 //
 
+import DesignSystem
 import Foundation
 
 /// 국가 수치의 표시 형식.
@@ -11,7 +12,7 @@ public nonisolated enum ProfileNumberFormat {
     /// 그 이상이면 끝자리 0 을 지운다.
     ///
     /// 예: 0 → "0.0%", 0.8 → "0.8%", 0.96 → "1%", 29.9 → "29.9%", 96 → "96%".
-    public static func percent(_ value: Decimal, locale: Locale = .current) -> String {
+    public static func percent(_ value: Decimal, locale: Locale = AppLocalization.locale) -> String {
         percent(double: NSDecimalNumber(decimal: value).doubleValue, locale: locale)
     }
 
@@ -26,7 +27,7 @@ public nonisolated enum ProfileNumberFormat {
     }
 
     /// 사람 수·종족 수. 만 단위 이상은 "48.7만", "5,153만" 처럼 줄인다.
-    public static func count(_ value: Int, locale: Locale = .current) -> String {
+    public static func count(_ value: Int, locale: Locale = AppLocalization.locale) -> String {
         let style = IntegerFormatStyle<Int>(locale: locale)
         guard value >= compactThreshold else {
             return value.formatted(style)

@@ -75,21 +75,21 @@ struct AppGateView: View {
             nil
         case let .requiredUpdate(policy):
             Content(
-                title: String(localized: "업데이트가 필요해요"),
-                message: String(localized: "계속 쓰려면 최신 버전으로 업데이트해 주세요."),
+                title: String(localized: "업데이트가 필요해요", bundle: .localizedMain),
+                message: String(localized: "계속 쓰려면 최신 버전으로 업데이트해 주세요.", bundle: .localizedMain),
                 isServerText: false,
-                primary: Content.Action(title: String(localized: "App Store 열기"), url: policy.storeURL),
+                primary: Content.Action(title: String(localized: "App Store 열기", bundle: .localizedMain), url: policy.storeURL),
                 dismissTitle: nil
             )
         case let .blockingNotice(notice):
             Content(notice: notice, isDismissible: false)
         case let .recommendedUpdate(policy):
             Content(
-                title: String(localized: "새 버전이 나왔어요"),
-                message: String(localized: "최신 버전으로 업데이트해 보세요."),
+                title: String(localized: "새 버전이 나왔어요", bundle: .localizedMain),
+                message: String(localized: "최신 버전으로 업데이트해 보세요.", bundle: .localizedMain),
                 isServerText: false,
-                primary: Content.Action(title: String(localized: "업데이트"), url: policy.storeURL),
-                dismissTitle: String(localized: "나중에")
+                primary: Content.Action(title: String(localized: "업데이트", bundle: .localizedMain), url: policy.storeURL),
+                dismissTitle: String(localized: "나중에", bundle: .localizedMain)
             )
         case let .notice(notice):
             Content(notice: notice, isDismissible: true)
@@ -120,8 +120,8 @@ private extension Content {
             title: notice.title,
             message: notice.body,
             isServerText: true,
-            primary: notice.url.map { Action(title: String(localized: "자세히"), url: $0) },
-            dismissTitle: isDismissible ? String(localized: "닫기") : nil
+            primary: notice.url.map { Action(title: String(localized: "자세히", bundle: .localizedMain), url: $0) },
+            dismissTitle: isDismissible ? String(localized: "닫기", bundle: .localizedMain) : nil
         )
     }
 }

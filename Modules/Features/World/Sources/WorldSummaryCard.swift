@@ -18,35 +18,35 @@ struct WorldSummaryCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing(\.lg)) {
             HStack {
-                Text(String(localized: "세계 현황", bundle: .module))
+                Text(String(localized: "세계 현황", bundle: .localizedModule))
                     .appText(\.bodyMedium, color: \.onAccent)
                     .fontWeight(.bold)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text(String(localized: "Joshua Project 기준", bundle: .module))
+                Text(String(localized: "Joshua Project 기준", bundle: .localizedModule))
                     .appText(\.footnote, color: \.onAccent)
                 DefinitionInfoButton(tint: \.onAccent, action: onShowDefinition)
             }
             Grid(alignment: .topLeading, horizontalSpacing: theme.spacing(\.md), verticalSpacing: theme.spacing(\.lg)) {
                 GridRow {
                     stat(
-                        String(localized: "미전도 인구", bundle: .module),
+                        String(localized: "미전도 인구", bundle: .localizedModule),
                         stats.unreachedPopulation.percent,
-                        fraction(stats.unreachedPopulation, unit: String(localized: "명", bundle: .module))
+                        fraction(stats.unreachedPopulation, unit: String(localized: "명", bundle: .localizedModule))
                     )
                     stat(
-                        String(localized: "미전도 종족", bundle: .module),
+                        String(localized: "미전도 종족", bundle: .localizedModule),
                         stats.unreachedGroups.percent,
-                        fraction(stats.unreachedGroups, unit: String(localized: "종족", bundle: .module))
+                        fraction(stats.unreachedGroups, unit: String(localized: "종족", bundle: .localizedModule))
                     )
                 }
                 GridRow {
                     stat(
-                        String(localized: "사역 자원이 없는 언어", bundle: .module),
+                        String(localized: "사역 자원이 없는 언어", bundle: .localizedModule),
                         stats.languagesWithoutResources.percent,
-                        fraction(stats.languagesWithoutResources, unit: String(localized: "개", bundle: .module))
+                        fraction(stats.languagesWithoutResources, unit: String(localized: "개", bundle: .localizedModule))
                     )
-                    stat(String(localized: "세계 기독교인 비율", bundle: .module), stats.christianPercent, nil)
+                    stat(String(localized: "세계 기독교인 비율", bundle: .localizedModule), stats.christianPercent, nil)
                 }
             }
         }
@@ -76,7 +76,7 @@ struct WorldSummaryCard: View {
     private func fraction(_ stat: PartOfTotal, unit: String) -> String {
         let part = ProfileNumberFormat.count(stat.part)
         let total = ProfileNumberFormat.count(stat.total)
-        return String(localized: "\(part) / \(total) \(unit)", bundle: .module)
+        return String(localized: "\(part) / \(total) \(unit)", bundle: .localizedModule)
     }
 }
 

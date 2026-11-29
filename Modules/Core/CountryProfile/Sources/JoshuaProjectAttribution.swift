@@ -9,9 +9,9 @@ import Foundation
 public enum JoshuaProjectAttribution {
     /// - Parameter suffix: 표기 뒤에 붙일 문구(예: " · 모든 수치는 추정치입니다").
     public static func text(suffix: String) -> AttributedString {
-        var link = AttributedString(String(localized: "Joshua Project", bundle: .module))
+        var link = AttributedString(String(localized: "Joshua Project", bundle: .localizedModule))
         link.link = ExternalLink.joshuaProject
-        let prefix = AttributedString(String(localized: "Data provided by ", bundle: .module))
+        let prefix = AttributedString(String(localized: "Data provided by ", bundle: .localizedModule))
         return prefix + link + AttributedString(suffix)
     }
 }

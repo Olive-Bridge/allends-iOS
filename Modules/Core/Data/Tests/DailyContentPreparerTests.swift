@@ -29,6 +29,17 @@ struct DailyContentPreparerTests {
         #expect(await Set(store.values.keys) == ["today_2026-11-28", "country_KR_en"])
     }
 
+    @Test("현지 내일이 UTC 기준 범위 밖이면 내일은 묻지 않는다")
+    func prepare_tomorrowBeyondUTCRange_skipsRequest() async throws {
+        let api = StubAPI(today: Self.todayHandler(tomorrow: .country("JP")), country: { _ in Self.detailOK() })
+        // 한국 오전 9시 전: 현지는 11-28, UTC 는 아직 11-27 이라 서버는 11-28 까지만 받는다.
+        let preparer = try makePreparer(api: api, utcToday: #require(LocalDate(year: 2026, month: 11, day: 27)))
+
+        await preparer.prepare(language: .korean)
+
+        #expect(api.recordedCalls.filter { !$0.isGetCountry } == [.getToday(date: "2026-11-28")])
+    }
+
     @Test("내일이 범위 안이면 두 나라의 상세를 모두 받는다")
     func prepare_tomorrowAvailable_fetchesBothDetails() async throws {
         let api = StubAPI(today: Self.todayHandler(tomorrow: .country("JP")), country: { _ in Self.detailOK() })
@@ -184,9 +195,10 @@ struct DailyContentPreparerTests {
     private func makePreparer(
         api: StubAPI,
         store cleanedStore: (any SnapshotStore)? = nil,
+        utcToday: LocalDate? = nil,
         onJoin: (@Sendable () -> Void)? = nil
     ) throws -> DailyContentPreparer {
-        let dateProvider = try StubCurrentDateProvider(today: RepositoryTestSupport.today())
+        let dateProvider = try StubCurrentDateProvider(today: RepositoryTestSupport.today(), utcToday: utcToday)
         return DailyContentPreparer(
             todayRepository: RemoteTodayRepository(
                 client: api,

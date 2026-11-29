@@ -17,7 +17,7 @@ struct PrayerTopicsList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing(\.md)) {
-            Text(String(localized: "기도제목", bundle: .module))
+            Text(String(localized: "기도제목", bundle: .localizedModule))
                 .appText(\.titleMedium, color: \.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {

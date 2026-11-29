@@ -1396,52 +1396,6 @@
         }
       }
     },
-    "앱을 다시 열면 화면 문구가 바뀌어요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The text changes the next time you open the app."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El texto cambiará la próxima vez que abras la app."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le texte changera à la prochaine ouverture de l’app."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앱을 다시 열면 화면 문구가 바뀌어요."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O texto muda na próxima vez que você abrir o app."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重新打开应用后，界面文字会更改。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重新打開 App 後，畫面文字會變更。"
-          }
-        }
-      }
-    },
     "어떤 문제가 있었는지 적어 주세요." : {
       "localizations" : {
         "en" : {

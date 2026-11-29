@@ -19,6 +19,8 @@ public struct RemoteTodayRepository: TodayRepository {
     private let client: any APIProtocol
     private let snapshots: SnapshotIO
     private let reporter: any DiagnosticReporting
+    /// 같은 날짜를 겹쳐 부르면 한 번만 보낸다.
+    private let inFlight = SingleFlight<LocalDate, TodayCountry, TodayError>()
 
     public init(
         client: any APIProtocol,
@@ -36,6 +38,12 @@ public struct RemoteTodayRepository: TodayRepository {
     }
 
     public func refreshCountry(on date: LocalDate) async throws(TodayError) -> TodayCountry {
+        try await inFlight.run(date) { () async throws(TodayError) -> TodayCountry in
+            try await fetchCountry(on: date)
+        }
+    }
+
+    private func fetchCountry(on date: LocalDate) async throws(TodayError) -> TodayCountry {
         let output: Operations.GetToday.Output
         do {
             output = try await client.getToday(query: .init(date: date.string))

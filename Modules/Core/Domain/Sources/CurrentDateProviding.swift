@@ -9,4 +9,6 @@
 /// 테스트는 DomainTesting 의 `StubCurrentDateProvider` 를 쓴다.
 public protocol CurrentDateProviding: Sendable {
     func today() -> LocalDate
+    /// 지금 UTC 의 날짜. 서버는 UTC 오늘 ±1일만 받으므로, 보내기 전에 범위를 가늠할 때 쓴다.
+    func utcToday() -> LocalDate
 }

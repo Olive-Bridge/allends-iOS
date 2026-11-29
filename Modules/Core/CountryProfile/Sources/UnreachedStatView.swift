@@ -32,7 +32,7 @@ struct UnreachedStatView: View {
     private var fraction: String {
         let part = ProfileNumberFormat.count(stat.part)
         let total = ProfileNumberFormat.count(stat.total)
-        return String(localized: "\(part) / \(total) \(unit)", bundle: .module)
+        return String(localized: "\(part) / \(total) \(unit)", bundle: .localizedModule)
     }
 }
 

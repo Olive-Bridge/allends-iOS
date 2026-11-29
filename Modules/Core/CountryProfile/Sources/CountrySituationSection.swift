@@ -18,7 +18,7 @@ struct CountrySituationSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing(\.lg)) {
-            Text(String(localized: "나라 상황", bundle: .module))
+            Text(String(localized: "나라 상황", bundle: .localizedModule))
                 .appText(\.titleMedium, color: \.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(CountryBodyText.attributed(markup, language: language, accent: theme.colors.accent))

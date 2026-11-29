@@ -85,7 +85,13 @@ private enum TabLabel {
 
 private enum Language {
     static let localeIdentifier = "ko_KR"
-    static let korean = ["-AppleLanguages", "(ko)", "-AppleLocale", localeIdentifier]
+    /// 앱 안에서 고른 언어(`persistence.selectedLanguage`, JSON 문자열 "ko")도 한국어로 고정한다.
+    /// 화면 문구는 이 값을 따르므로, 이전 실행에서 다른 언어를 골라 두었어도 한국어로 뜬다.
+    static let selectedLanguageKey = "-persistence.selectedLanguage"
+    static let selectedKorean = "<226b6f22>"
+    static let korean = [
+        "-AppleLanguages", "(ko)", "-AppleLocale", localeIdentifier, selectedLanguageKey, selectedKorean,
+    ]
 }
 
 private enum InfoKey {

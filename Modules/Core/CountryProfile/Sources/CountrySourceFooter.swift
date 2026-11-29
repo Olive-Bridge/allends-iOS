@@ -44,7 +44,7 @@ struct CountrySourceFooter: View {
     private var attributionText: AttributedString {
         var link = AttributedString(attribution.text)
         link.link = attribution.url
-        return link + AttributedString(String(localized: " · 모든 수치는 추정치입니다", bundle: .module))
+        return link + AttributedString(String(localized: " · 모든 수치는 추정치입니다", bundle: .localizedModule))
     }
 }
 

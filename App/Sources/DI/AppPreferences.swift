@@ -4,6 +4,7 @@
 //
 
 import Data
+import DesignSystem
 import Diagnostics
 import Domain
 import Observation
@@ -12,8 +13,9 @@ import Persistence
 /// 화면 모드와 앱 언어. 앱 루트가 이 값으로 다시 그리고, 설정 화면이 바꾼다.
 ///
 /// 화면 모드는 기기 키-값 저장소(`appearanceMode`)에, 언어는 `AppLanguageRepository` 에 둔다.
-/// 언어를 바꾸면 시스템의 앱 언어 목록(`AppleLanguages`)에도 써서 다음 실행부터 화면 문구가 그 언어를 따르게 한다
-/// (`Bundle` 의 지역화는 실행 중에 바뀌지 않는다). 그 뒤 `onLanguageChange` 로 서버 데이터를 다시 받게 한다.
+/// 언어를 바꾸면 화면 문구를 찾을 언어(`AppLocalization`)를 바로 바꾸고, 앱 루트가 그 언어로 다시 그린다.
+/// 시스템의 앱 언어 목록(`AppleLanguages`)에도 써서 날짜 고르기 같은 시스템 문구도 다음 실행부터 그 언어를 따르게 한다.
+/// 그 뒤 `onLanguageChange` 로 서버 데이터를 다시 받게 한다.
 @MainActor
 @Observable
 final class AppPreferences: AppPreferencesControlling {
@@ -41,7 +43,9 @@ final class AppPreferences: AppPreferencesControlling {
         self.reporter = reporter
         self.writeSystemLanguage = writeSystemLanguage
         self.onLanguageChange = onLanguageChange
-        language = languageRepository.currentLanguage()
+        let language = languageRepository.currentLanguage()
+        self.language = language
+        AppLocalization.setLanguageCode(language.rawValue)
         do {
             appearance = try store.value(for: SettingKeys.appearanceMode)
         } catch {
@@ -65,6 +69,7 @@ final class AppPreferences: AppPreferencesControlling {
     func setLanguage(_ language: AppLanguage) {
         guard language != self.language else { return }
         self.language = language
+        AppLocalization.setLanguageCode(language.rawValue)
         languageRepository.setLanguage(language)
         writeSystemLanguage(language)
         onLanguageChange(language)

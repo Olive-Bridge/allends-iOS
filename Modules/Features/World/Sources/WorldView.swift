@@ -137,11 +137,11 @@ public struct WorldView: View {
     private func header(visibleCount: Int) -> some View {
         Section {
             VStack(alignment: .leading, spacing: theme.spacing(\.lg)) {
-                Text(String(localized: "세계", bundle: .module))
+                Text(String(localized: "세계", bundle: .localizedModule))
                     .appText(\.display, color: \.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 summary
-                AppSearchField(placeholder: String(localized: "나라 이름으로 검색", bundle: .module), text: $query)
+                AppSearchField(placeholder: String(localized: "나라 이름으로 검색", bundle: .localizedModule), text: $query)
                 ContinentTabBar(selection: $filter)
                 HStack {
                     Text(filter.title)
@@ -171,15 +171,15 @@ public struct WorldView: View {
         switch viewModel.stats {
         case .loading:
             AppSkeleton(height: Layout.summaryPlaceholderHeight, cornerRadius: \.lg)
-                .accessibilityLabel(String(localized: "세계 현황을 불러오는 중", bundle: .module))
+                .accessibilityLabel(String(localized: "세계 현황을 불러오는 중", bundle: .localizedModule))
         case let .loaded(stats):
             WorldSummaryCard(stats: stats) { isShowingDefinition = true }
         case .failed:
             HStack {
-                Text(String(localized: "세계 현황을 불러오지 못했어요", bundle: .module))
+                Text(String(localized: "세계 현황을 불러오지 못했어요", bundle: .localizedModule))
                     .appText(\.bodyMedium, color: \.textSecondary)
                 Spacer()
-                Button(String(localized: "다시 시도", bundle: .module)) {
+                Button(String(localized: "다시 시도", bundle: .localizedModule)) {
                     Task { await viewModel.load() }
                 }
                 .buttonStyle(.appTextButton)
@@ -215,7 +215,7 @@ public struct WorldView: View {
 
     private var emptyResult: some View {
         Section {
-            Text(String(localized: "검색 결과가 없어요", bundle: .module))
+            Text(String(localized: "검색 결과가 없어요", bundle: .localizedModule))
                 .appText(\.bodyMedium, color: \.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, theme.spacing(\.lg))
@@ -239,15 +239,15 @@ public struct WorldView: View {
     }
 
     private var attribution: AttributedString {
-        JoshuaProjectAttribution.text(suffix: String(localized: " · 대륙 구분: 유엔 M49", bundle: .module))
+        JoshuaProjectAttribution.text(suffix: String(localized: " · 대륙 구분: 유엔 M49", bundle: .localizedModule))
     }
 
     /// 목록 제목 오른쪽 수. 검색 중이면 찾은 나라 수, 아니면 대륙 탭의 전체 나라 수다.
     private func countSummary(visibleCount: Int) -> String {
         guard WorldListState.isSearching(query) else {
-            return String(localized: "\(filter.countryCount(in: countries))개국", bundle: .module)
+            return String(localized: "\(filter.countryCount(in: countries))개국", bundle: .localizedModule)
         }
-        return String(localized: "검색 결과 \(visibleCount)개국", bundle: .module)
+        return String(localized: "검색 결과 \(visibleCount)개국", bundle: .localizedModule)
     }
 
     // MARK: - 동작

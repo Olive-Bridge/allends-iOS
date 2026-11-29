@@ -50,8 +50,8 @@ public struct PrayButtonBar: View {
     /// 받침에 따라 을/를을 고른다.
     private var prayTitle: String {
         KoreanParticle.hasFinalConsonant(countryName)
-            ? String(localized: "\(countryName)을 위해 기도했어요", bundle: .module)
-            : String(localized: "\(countryName)를 위해 기도했어요", bundle: .module)
+            ? String(localized: "\(countryName)을 위해 기도했어요", bundle: .localizedModule)
+            : String(localized: "\(countryName)를 위해 기도했어요", bundle: .localizedModule)
     }
 }
 
@@ -64,7 +64,7 @@ private struct PrayedBadge: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: theme.radius(\.md), style: .continuous)
         Label {
-            Text(String(localized: "기도했어요", bundle: .module))
+            Text(String(localized: "기도했어요", bundle: .localizedModule))
         } icon: {
             Image(.checkmark)
                 .fontWeight(.bold)
@@ -81,7 +81,7 @@ private struct PrayedBadge: View {
 }
 
 private enum Layout {
-    static let buttonHeight: CGFloat = 54
+    static let buttonHeight: CGFloat = 50
     static let prayedBorderWidth: CGFloat = 1.5
     static let bottomPadding: CGFloat = 14
     static let borderHeight: CGFloat = 1

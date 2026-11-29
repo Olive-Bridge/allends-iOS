@@ -29,12 +29,12 @@ struct ReminderSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing(\.sm)) {
-            Text(String(localized: "기도 알림", bundle: .module))
+            Text(String(localized: "기도 알림", bundle: .localizedModule))
                 .appText(\.bodySmall, color: \.textSecondary)
                 .fontWeight(.bold)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                Toggle(String(localized: "기도 알림 받기", bundle: .module), isOn: isOn)
+                Toggle(String(localized: "기도 알림 받기", bundle: .localizedModule), isOn: isOn)
                     .toggleStyle(.appSwitch)
                     .appText(\.bodyMedium, color: \.textPrimary)
                     .padding(.horizontal, theme.spacing(\.lg))
@@ -64,7 +64,7 @@ struct ReminderSection: View {
             Text(
                 String(
                     localized: "알림을 받고도 기도하지 못했다면 다음 알림 시간에 다시 알려드려요. 기도하면 그날 남은 알림은 울리지 않아요.",
-                    bundle: .module
+                    bundle: .localizedModule
                 )
             )
             .appText(\.caption, color: \.textSecondary)
@@ -74,14 +74,14 @@ struct ReminderSection: View {
 
     private var permissionNotice: some View {
         HStack {
-            Text(String(localized: "알림 권한이 꺼져 있어요", bundle: .module))
+            Text(String(localized: "알림 권한이 꺼져 있어요", bundle: .localizedModule))
                 .appText(\.bodyMedium, color: \.textSecondary)
             Spacer()
             Button {
                 guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { return }
                 openURL(url)
             } label: {
-                Text(String(localized: "설정 열기", bundle: .module))
+                Text(String(localized: "설정 열기", bundle: .localizedModule))
                     .appText(\.bodyMedium, color: \.accent)
                     .fontWeight(.medium)
                     .frame(minHeight: theme.metrics.minimumHitTarget)
@@ -95,7 +95,7 @@ struct ReminderSection: View {
     private func timeRow(time: ReminderTime, index: Int) -> some View {
         HStack {
             DatePicker(
-                String(localized: "알림 시간", bundle: .module),
+                String(localized: "알림 시간", bundle: .localizedModule),
                 selection: dateBinding(for: time, at: index),
                 displayedComponents: .hourAndMinute
             )
@@ -111,7 +111,7 @@ struct ReminderSection: View {
                     .frame(width: theme.metrics.minimumHitTarget, height: theme.metrics.minimumHitTarget)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "알림 삭제", bundle: .module))
+            .accessibilityLabel(String(localized: "알림 삭제", bundle: .localizedModule))
         }
         .padding(.leading, theme.spacing(\.lg))
         .padding(.trailing, theme.spacing(\.xs))
@@ -124,8 +124,8 @@ struct ReminderSection: View {
         } label: {
             Text(
                 viewModel.settings.canAddTime
-                    ? String(localized: "+ 알림 시간 추가", bundle: .module)
-                    : String(localized: "알림 시간 추가 (최대 3개)", bundle: .module)
+                    ? String(localized: "+ 알림 시간 추가", bundle: .localizedModule)
+                    : String(localized: "알림 시간 추가 (최대 3개)", bundle: .localizedModule)
             )
             .appText(\.bodyMedium, color: viewModel.settings.canAddTime ? \.accent : \.textDisabled)
             .fontWeight(.medium)

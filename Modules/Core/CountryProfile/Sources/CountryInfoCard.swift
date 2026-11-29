@@ -38,12 +38,12 @@ struct CountryInfoCard: View {
                 .frame(width: Layout.mapWidth)
             VStack(alignment: .leading, spacing: theme.spacing(\.md)) {
                 fact(
-                    value: String(localized: "\(ProfileNumberFormat.count(stats.population)) 명", bundle: .module),
-                    label: String(localized: "인구", bundle: .module)
+                    value: String(localized: "\(ProfileNumberFormat.count(stats.population)) 명", bundle: .localizedModule),
+                    label: String(localized: "인구", bundle: .localizedModule)
                 )
                 fact(
                     value: stats.primaryReligion.displayName,
-                    label: String(localized: "주요 종교", bundle: .module)
+                    label: String(localized: "주요 종교", bundle: .localizedModule)
                 )
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -62,7 +62,7 @@ struct CountryInfoCard: View {
 
     private var religionSection: some View {
         VStack(alignment: .leading, spacing: Layout.innerSpacing) {
-            sectionTitle(String(localized: "종교 비율", bundle: .module))
+            sectionTitle(String(localized: "종교 비율", bundle: .localizedModule))
             ReligionBarView(segments: breakdown.segments)
             ReligionLegendView(segments: breakdown.segments)
         }
@@ -71,20 +71,20 @@ struct CountryInfoCard: View {
     private var unreachedSection: some View {
         VStack(alignment: .leading, spacing: Layout.innerSpacing) {
             HStack {
-                sectionTitle(String(localized: "미전도 현황", bundle: .module))
+                sectionTitle(String(localized: "미전도 현황", bundle: .localizedModule))
                 Spacer()
                 DefinitionInfoButton(tint: \.textTertiary, action: onShowDefinition)
             }
             HStack(alignment: .top, spacing: theme.spacing(\.md)) {
                 UnreachedStatView(
-                    title: String(localized: "미전도 인구", bundle: .module),
+                    title: String(localized: "미전도 인구", bundle: .localizedModule),
                     stat: stats.unreachedPopulation,
-                    unit: String(localized: "명", bundle: .module)
+                    unit: String(localized: "명", bundle: .localizedModule)
                 )
                 UnreachedStatView(
-                    title: String(localized: "미전도 종족", bundle: .module),
+                    title: String(localized: "미전도 종족", bundle: .localizedModule),
                     stat: stats.unreachedGroups,
-                    unit: String(localized: "종족", bundle: .module)
+                    unit: String(localized: "종족", bundle: .localizedModule)
                 )
             }
         }

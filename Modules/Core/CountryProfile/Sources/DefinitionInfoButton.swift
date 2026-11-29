@@ -28,7 +28,7 @@ public struct DefinitionInfoButton: View {
         }
         .buttonStyle(.plain)
         .padding(-Layout.outset)
-        .accessibilityLabel(String(localized: "미전도 기준 보기", bundle: .module))
+        .accessibilityLabel(String(localized: "미전도 기준 보기", bundle: .localizedModule))
     }
 }
 

@@ -80,8 +80,8 @@ public struct CountryProfileView: View {
     }
 
     private func todayBadge(date: Date) -> some View {
-        let day = date.formatted(.dateTime.month().day())
-        return Text(String(localized: "오늘의 나라 · \(day)", bundle: .module))
+        let day = date.formatted(.dateTime.month().day().locale(AppLocalization.locale))
+        return Text(String(localized: "오늘의 나라 · \(day)", bundle: .localizedModule))
             .appText(\.caption, color: \.textPrimary)
             .padding(.horizontal, theme.spacing(\.md))
             .padding(.vertical, Layout.badgeVerticalPadding)
@@ -91,7 +91,7 @@ public struct CountryProfileView: View {
 
 private enum Layout {
     static let titleTop: CGFloat = 18
-    static let sectionTop: CGFloat = 28
+    static let sectionTop: CGFloat = 24
     static let badgeVerticalPadding: CGFloat = 6
     static let badgeOpacity: Double = 0.9
 }

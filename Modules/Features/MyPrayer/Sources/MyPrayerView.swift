@@ -41,19 +41,19 @@ private struct MyPrayerContent: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: theme.spacing(\.md)) {
-                Text(String(localized: "나의 기도", bundle: .module))
+                Text(String(localized: "나의 기도", bundle: .localizedModule))
                     .appText(\.display, color: \.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, theme.spacing(\.sm))
                 StreakCard(summary: summary)
                 HStack(spacing: theme.spacing(\.md)) {
                     PrayerStatCard(
-                        title: String(localized: "기도한 날", bundle: .module),
-                        value: String(localized: "총 \(summary.totalDays)일", bundle: .module)
+                        title: String(localized: "기도한 날", bundle: .localizedModule),
+                        value: String(localized: "총 \(summary.totalDays)일", bundle: .localizedModule)
                     )
                     PrayerStatCard(
-                        title: String(localized: "총 기도 횟수", bundle: .module),
-                        value: String(localized: "총 \(summary.totalCount)번", bundle: .module)
+                        title: String(localized: "총 기도 횟수", bundle: .localizedModule),
+                        value: String(localized: "총 \(summary.totalCount)번", bundle: .localizedModule)
                     )
                 }
                 PrayedCountriesCard(summary: summary) {
@@ -61,7 +61,7 @@ private struct MyPrayerContent: View {
                 }
                 ReminderSection(viewModel: reminder)
                     .padding(.top, theme.spacing(\.sm))
-                Text(String(localized: "기도 기록은 이 기기에만 저장됩니다.", bundle: .module))
+                Text(String(localized: "기도 기록은 이 기기에만 저장됩니다.", bundle: .localizedModule))
                     .appText(\.footnote, color: \.textSecondary)
                     .padding(.vertical, theme.spacing(\.sm))
             }

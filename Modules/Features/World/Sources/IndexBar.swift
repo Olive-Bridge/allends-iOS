@@ -36,7 +36,7 @@ struct IndexBar: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "색인", bundle: .module))
+        .accessibilityLabel(String(localized: "색인", bundle: .localizedModule))
         .accessibilityValue(selectedKey ?? "")
         .accessibilityAdjustableAction { direction in
             let forward: Bool

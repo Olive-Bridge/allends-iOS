@@ -35,11 +35,11 @@ public struct SettingsView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
-                Text(String(localized: "설정", bundle: .module))
+                Text(String(localized: "설정", bundle: .localizedModule))
                     .appText(\.display, color: \.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, theme.spacing(\.sm))
-                SettingsSection(title: String(localized: "화면 모드", bundle: .module)) {
+                SettingsSection(title: String(localized: "화면 모드", bundle: .localizedModule)) {
                     AppearanceModePicker(selection: appearance)
                 }
                 LanguageSection(language: viewModel.language) {
@@ -49,7 +49,7 @@ public struct SettingsView: View {
                     router.push(SettingsRoute.report)
                 }
                 InfoSection(versionStatus: viewModel.versionStatus)
-                Text(String(localized: "Olive Bridge", bundle: .module))
+                Text(String(localized: "Olive Bridge", bundle: .localizedModule))
                     .appText(\.caption, color: \.textSecondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, theme.spacing(\.xl))
@@ -62,7 +62,7 @@ public struct SettingsView: View {
         .appToast($toast)
         .task {
             if viewModel.takeReportSent() {
-                toast = .success(String(localized: "신고를 보냈어요. 고맙습니다.", bundle: .module))
+                toast = .success(String(localized: "신고를 보냈어요. 고맙습니다.", bundle: .localizedModule))
             }
             await viewModel.load()
         }
@@ -76,10 +76,10 @@ private struct LanguageSection: View {
     let open: () -> Void
 
     var body: some View {
-        SettingsSection(title: String(localized: "언어", bundle: .module), note: note) {
+        SettingsSection(title: String(localized: "언어", bundle: .localizedModule), note: note) {
             SettingsCard {
                 Button(action: open) {
-                    SettingsRow(title: String(localized: "앱 언어", bundle: .module)) {
+                    SettingsRow(title: String(localized: "앱 언어", bundle: .localizedModule)) {
                         Text(language.endonym)
                             .appText(\.bodyMedium, color: \.textSecondary)
                         SettingsChevron()
@@ -99,12 +99,12 @@ private struct SupportSection: View {
     let openReport: () -> Void
 
     var body: some View {
-        SettingsSection(title: String(localized: "지원", bundle: .module)) {
+        SettingsSection(title: String(localized: "지원", bundle: .localizedModule)) {
             SettingsCard {
                 Button(action: openReport) {
                     SettingsRow(
-                        title: String(localized: "오류 신고", bundle: .module),
-                        subtitle: String(localized: "앱 문제나 잘못된 정보를 알려주세요", bundle: .module)
+                        title: String(localized: "오류 신고", bundle: .localizedModule),
+                        subtitle: String(localized: "앱 문제나 잘못된 정보를 알려주세요", bundle: .localizedModule)
                     ) {
                         SettingsChevron()
                     }
@@ -119,18 +119,18 @@ private struct InfoSection: View {
     let versionStatus: VersionStatus
 
     var body: some View {
-        SettingsSection(title: String(localized: "정보", bundle: .module)) {
+        SettingsSection(title: String(localized: "정보", bundle: .localizedModule)) {
             SettingsCard {
                 VersionRow(status: versionStatus)
                 SettingsDivider()
                 DataSourceRow()
                 SettingsDivider()
-                SettingsRow(title: String(localized: "사진 크레딧", bundle: .module)) {
-                    SettingsDetailText(text: String(localized: "Unsplash 작가", bundle: .module))
+                SettingsRow(title: String(localized: "사진 크레딧", bundle: .localizedModule)) {
+                    SettingsDetailText(text: String(localized: "Unsplash 작가", bundle: .localizedModule))
                 }
                 SettingsDivider()
-                SettingsRow(title: String(localized: "지도", bundle: .module)) {
-                    SettingsDetailText(text: String(localized: "Made with Natural Earth", bundle: .module))
+                SettingsRow(title: String(localized: "지도", bundle: .localizedModule)) {
+                    SettingsDetailText(text: String(localized: "Made with Natural Earth", bundle: .localizedModule))
                 }
             }
         }
@@ -146,7 +146,7 @@ private struct VersionRow: View {
     @Environment(\.openURL) private var openURL
 
     private var title: String {
-        String(localized: "앱 버전", bundle: .module)
+        String(localized: "앱 버전", bundle: .localizedModule)
     }
 
     var body: some View {
@@ -156,8 +156,8 @@ private struct VersionRow: View {
             Button {
                 openURL(storeURL)
             } label: {
-                SettingsRow(title: title, subtitle: String(localized: "현재 \(current) · 최신 \(latest)", bundle: .module)) {
-                    Text(String(localized: "업데이트", bundle: .module))
+                SettingsRow(title: title, subtitle: String(localized: "현재 \(current) · 최신 \(latest)", bundle: .localizedModule)) {
+                    Text(String(localized: "업데이트", bundle: .localizedModule))
                         .appText(\.bodySmall, color: \.onAccent)
                         .fontWeight(.bold)
                         .padding(.horizontal, Layout.badgeHorizontal)
@@ -167,11 +167,11 @@ private struct VersionRow: View {
             }
             .buttonStyle(.plain)
         case let .upToDate(current):
-            SettingsRow(title: title, subtitle: String(localized: "현재 \(current)", bundle: .module)) {
-                SettingsDetailText(text: String(localized: "최신 버전", bundle: .module))
+            SettingsRow(title: title, subtitle: String(localized: "현재 \(current)", bundle: .localizedModule)) {
+                SettingsDetailText(text: String(localized: "최신 버전", bundle: .localizedModule))
             }
         case let .unknown(current):
-            SettingsRow(title: title, subtitle: String(localized: "현재 \(current)", bundle: .module)) {
+            SettingsRow(title: title, subtitle: String(localized: "현재 \(current)", bundle: .localizedModule)) {
                 EmptyView()
             }
         }
@@ -189,8 +189,8 @@ private struct DataSourceRow: View {
     }
 
     private var content: some View {
-        SettingsRow(title: String(localized: "데이터 출처", bundle: .module)) {
-            SettingsDetailText(text: String(localized: "Joshua Project", bundle: .module))
+        SettingsRow(title: String(localized: "데이터 출처", bundle: .localizedModule)) {
+            SettingsDetailText(text: String(localized: "Joshua Project", bundle: .localizedModule))
         }
     }
 }
@@ -287,10 +287,10 @@ private struct SettingsDivider: View {
 }
 
 private enum Layout {
-    static let sectionSpacing: CGFloat = 24
+    static let sectionSpacing: CGFloat = 20
     static let cardRadius: CGFloat = 14
     static let rowVertical: CGFloat = 10
-    static let rowMinHeight: CGFloat = 52
+    static let rowMinHeight: CGFloat = 48
     static let dividerHeight: CGFloat = 1
     static let badgeHorizontal: CGFloat = 14
     static let badgeVertical: CGFloat = 7

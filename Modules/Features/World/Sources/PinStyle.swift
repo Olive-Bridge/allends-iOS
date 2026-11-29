@@ -13,6 +13,6 @@ enum PinStyle {
 
     /// 지금 상태에서 할 수 있는 동작의 이름.
     static func actionTitle(isPinned: Bool) -> String {
-        isPinned ? String(localized: "고정 해제", bundle: .module) : String(localized: "고정", bundle: .module)
+        isPinned ? String(localized: "고정 해제", bundle: .localizedModule) : String(localized: "고정", bundle: .localizedModule)
     }
 }

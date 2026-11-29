@@ -69,10 +69,10 @@ public struct CountryDetailView: View {
     private func pray() {
         do {
             try viewModel.pray()
-            AccessibilityNotification.Announcement(String(localized: "기도했어요", bundle: .module)).post()
+            AccessibilityNotification.Announcement(String(localized: "기도했어요", bundle: .localizedModule)).post()
         } catch {
             // Repository 가 보고했다. 버튼은 그대로 두어 다시 누를 수 있게 한다.
-            toast = .error(String(localized: "기도를 저장하지 못했어요", bundle: .module))
+            toast = .error(String(localized: "기도를 저장하지 못했어요", bundle: .localizedModule))
         }
     }
 }

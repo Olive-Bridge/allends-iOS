@@ -14,8 +14,8 @@ enum PrayedCountrySort: CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .recent: String(localized: "최신순", bundle: .module)
-        case .count: String(localized: "횟수순", bundle: .module)
+        case .recent: String(localized: "최신순", bundle: .localizedModule)
+        case .count: String(localized: "횟수순", bundle: .localizedModule)
         }
     }
 

@@ -16,4 +16,10 @@ struct SystemCurrentDateProvider: CurrentDateProviding {
         calendar.timeZone = .current
         return LocalDate(date: Date(), calendar: calendar)
     }
+
+    func utcToday() -> LocalDate {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return LocalDate(date: Date(), calendar: calendar)
+    }
 }
