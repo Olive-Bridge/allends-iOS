@@ -44,9 +44,9 @@ public struct CountryProfileView: View {
                         }
                         // 게시된 글이 없으면 content 가 nil 이다.
                         if let content = detail.content {
-                            CountrySituationSection(markup: content.body)
+                            CountrySituationSection(markup: content.body, language: content.language)
                                 .padding(.top, Layout.sectionTop)
-                            PrayerTopicsList(topics: content.prayers)
+                            PrayerTopicsList(topics: content.prayers, language: content.language)
                                 .padding(.top, Layout.sectionTop)
                         }
                         CountrySourceFooter(

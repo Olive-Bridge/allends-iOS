@@ -40,7 +40,7 @@ struct PinnedCountriesSection: View {
                         .tint(theme.colors.textSecondary)
                 }
                 .contextMenu(isEditing ? nil : ContextMenu {
-                    Button(PinStyle.actionTitle(isPinned: true), systemImage: PinStyle.symbol(isPinned: false)) {
+                    Button(PinStyle.actionTitle(isPinned: true), systemImage: PinStyle.icon(isPinned: false).systemName) {
                         onUnpin(iso2)
                     }
                 })

@@ -3,6 +3,7 @@
 //  CountryProfile
 //
 
+import Domain
 import SwiftUI
 
 /// 서버 본문·기도제목의 서식 해석.
@@ -71,9 +72,13 @@ nonisolated enum CountryBodyText {
     }
 
     /// 굵게는 `stronglyEmphasized`, 강조는 `accent` 색으로 칠한 글자.
-    static func attributed(_ markup: String, accent: Color) -> AttributedString {
+    ///
+    /// - Parameter language: 글이 실제로 쓰인 언어. 요청한 언어의 글이 없어 영어가 대신 오면 앱 언어와 다르다.
+    ///   글자에 언어를 붙여 VoiceOver 가 앱 언어가 아니라 글의 언어로 읽게 한다.
+    static func attributed(_ markup: String, language: AppLanguage, accent: Color) -> AttributedString {
         segments(markup).reduce(into: AttributedString()) { result, segment in
             var part = AttributedString(segment.text)
+            part.languageIdentifier = language.rawValue
             if segment.isBold {
                 part.inlinePresentationIntent = .stronglyEmphasized
             }

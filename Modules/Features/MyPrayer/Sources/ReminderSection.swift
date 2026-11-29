@@ -105,7 +105,7 @@ struct ReminderSection: View {
             Button {
                 Task { await viewModel.removeTime(at: index) }
             } label: {
-                Image(systemName: Symbol.remove)
+                Image(.remove)
                     .font(.title3)
                     .foregroundStyle(theme.colors.danger)
                     .frame(width: theme.metrics.minimumHitTarget, height: theme.metrics.minimumHitTarget)
@@ -157,11 +157,6 @@ struct ReminderSection: View {
 private struct RowID: Hashable {
     let index: Int
     let revision: Int
-}
-
-private enum Symbol {
-    /// AppIcon 에 아직 없다.
-    static let remove = "minus.circle"
 }
 
 private enum Layout {

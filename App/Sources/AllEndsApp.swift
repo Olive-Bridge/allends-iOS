@@ -20,6 +20,7 @@ struct AllEndsApp: App {
                 RootView(container: container, router: appDelegate.router)
                 AppGateView(gate: container.gateViewModel.gate) { container.gateViewModel.dismiss() }
             }
+            .appDismissesKeyboardOnTap()
             .theme(.standard(for: container.preferences.language))
             .environment(\.locale, Locale(identifier: container.preferences.language.rawValue))
             .preferredColorScheme(container.preferences.appearance.colorScheme)

@@ -36,7 +36,7 @@ public struct CountryDetailView: View {
                     Button {
                         viewModel.togglePin()
                     } label: {
-                        Image(systemName: PinStyle.symbol(isPinned: viewModel.isPinned))
+                        Image(PinStyle.icon(isPinned: viewModel.isPinned))
                     }
                     .accessibilityLabel(PinStyle.actionTitle(isPinned: viewModel.isPinned))
                 }

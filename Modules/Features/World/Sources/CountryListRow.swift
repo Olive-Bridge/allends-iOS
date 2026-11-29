@@ -39,7 +39,7 @@ struct CountryListRow: View {
             .buttonStyle(.plain)
 
             Button(action: onTogglePin) {
-                Image(systemName: PinStyle.symbol(isPinned: isPinned))
+                Image(PinStyle.icon(isPinned: isPinned))
                     .font(.body)
                     .foregroundStyle(isPinned ? theme.colors.accent : theme.colors.textTertiary)
                     .frame(width: Layout.pinSize, height: Layout.pinSize)

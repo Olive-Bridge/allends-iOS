@@ -38,6 +38,12 @@ public enum AppIcon: String, CaseIterable {
     case copy = "doc.on.doc"
     /// 입력 내용 지우기.
     case clear = "xmark.circle.fill"
+    /// 목록에서 한 줄 빼기(예: 알림 시간 삭제).
+    case remove = "minus.circle"
+    /// 고정하지 않은 상태, 또는 고정 해제 동작.
+    case pin
+    /// 고정한 상태, 또는 고정 동작.
+    case pinFilled = "pin.fill"
     /// 체크박스 안의 표시.
     case checkmark
 
@@ -46,6 +52,8 @@ public enum AppIcon: String, CaseIterable {
     case warning = "exclamationmark.triangle.fill"
     case error = "xmark.octagon.fill"
     case info = "info.circle.fill"
+    /// 설명을 여는 선 아이콘.
+    case infoOutline = "info.circle"
     case empty = "tray"
     case offline = "wifi.slash"
 
