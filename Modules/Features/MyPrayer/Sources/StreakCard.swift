@@ -150,33 +150,35 @@ private enum Layout {
     static let beforeStartOpacity: Double = 0.12
 }
 
-#Preview {
-    StreakCard(summary: .sample)
-        .appPreview()
-}
+#if DEBUG
+    #Preview {
+        StreakCard(summary: .sample)
+            .appPreview()
+    }
 
-#Preview("접근성 글자 크기") {
-    StreakCard(summary: .sample)
-        .appPreview()
-        .dynamicTypeSize(.accessibility3)
-}
+    #Preview("접근성 글자 크기") {
+        StreakCard(summary: .sample)
+            .appPreview()
+            .dynamicTypeSize(.accessibility3)
+    }
 
-#Preview("처음 설치한 날") {
-    StreakCard(summary: .sampleFirstDay)
-        .appPreview()
-}
+    #Preview("처음 설치한 날") {
+        StreakCard(summary: .sampleFirstDay)
+            .appPreview()
+    }
 
-#Preview("빠진 날 · 오늘 아직") {
-    StreakCard(
-        summary: PrayerSummary(
-            streakDays: 0,
-            recentDays: [.beforeStart, .prayed, .notPrayed, .prayed, .prayed, .notPrayed, .notPrayed],
-            today: .now,
-            totalDays: 4,
-            totalCount: 5,
-            prayedCountryCount: 3,
-            allCountryCount: 197
+    #Preview("빠진 날 · 오늘 아직") {
+        StreakCard(
+            summary: PrayerSummary(
+                streakDays: 0,
+                recentDays: [.beforeStart, .prayed, .notPrayed, .prayed, .prayed, .notPrayed, .notPrayed],
+                today: .now,
+                totalDays: 4,
+                totalCount: 5,
+                prayedCountryCount: 3,
+                allCountryCount: 197
+            )
         )
-    )
-    .appPreview()
-}
+        .appPreview()
+    }
+#endif

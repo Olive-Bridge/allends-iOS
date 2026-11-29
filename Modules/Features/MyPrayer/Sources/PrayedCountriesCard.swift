@@ -78,7 +78,9 @@ private enum Layout {
     static let buttonOutset: CGFloat = 12
 }
 
-#Preview {
-    PrayedCountriesCard(summary: .sample) {}
-        .appPreview()
-}
+#if DEBUG
+    #Preview {
+        PrayedCountriesCard(summary: .sample) {}
+            .appPreview()
+    }
+#endif

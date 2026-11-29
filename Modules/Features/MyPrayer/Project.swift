@@ -22,12 +22,14 @@ let project = Project.feature(
     // 정렬 테스트가 Domain 의 PrayedCountry 샘플을 쓴다.
     testDependencies: [
         .module(.domain),
+        .testing(.domain), // 기도 기록·나라 목록·날짜 대역
     ],
     hasResources: true,
     hasDemoApp: true,
     demoDependencies: [
         .module(.designSystem),
         .module(.domain),
+        .testing(.domain), // 기기 기록 대신 메모리 대역
         .module(.navigation),
     ]
 )

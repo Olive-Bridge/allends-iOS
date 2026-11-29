@@ -14,6 +14,9 @@ import Observation
 ///
 /// 같은 날짜·언어를 서버에서 받은 지 `Refresh.minimumInterval` 이 지나지 않았으면 다시 부르지 않는다.
 /// 탭을 오가거나 알림 센터를 내렸다 올릴 때마다 서버를 부르지 않기 위해서다. 날짜·언어가 바뀌면 바로 부른다.
+///
+/// 기도 여부는 보이는 나라와 보이는 날짜(`.loaded` 의 `date`)로 정한다. 다른 화면(국가 상세)에서 기도했을 수 있으므로
+/// 서버를 부르지 않는 경우에도 `load()` 마다 기기 기록을 다시 읽는다.
 @MainActor
 @Observable
 public final class TodayViewModel {
@@ -24,9 +27,12 @@ public final class TodayViewModel {
     }
 
     public private(set) var state = State.loading
+    /// 보이는 나라를 보이는 날짜(`.loaded` 의 `date`)에 기도했는지.
+    public private(set) var isPrayed = false
 
     @ObservationIgnored private let todayRepository: any TodayRepository
     @ObservationIgnored private let countryRepository: any CountryRepository
+    @ObservationIgnored private let prayerRecords: any PrayerRecordRepository
     @ObservationIgnored private let dateProvider: any CurrentDateProviding
     @ObservationIgnored private let preferences: any AppPreferencesControlling
     /// 마지막으로 시작한 읽기. 겹쳐 불리면(나타날 때·활성화·자정) 나중 것의 결과만 쓴다.
@@ -41,12 +47,14 @@ public final class TodayViewModel {
     public init(
         todayRepository: any TodayRepository,
         countryRepository: any CountryRepository,
+        prayerRecords: any PrayerRecordRepository,
         dateProvider: any CurrentDateProviding,
         preferences: any AppPreferencesControlling,
         now: @escaping () -> Date = Date.init
     ) {
         self.todayRepository = todayRepository
         self.countryRepository = countryRepository
+        self.prayerRecords = prayerRecords
         self.dateProvider = dateProvider
         self.preferences = preferences
         self.now = now
@@ -56,6 +64,7 @@ public final class TodayViewModel {
     public func load() async {
         let date = dateProvider.today()
         let language = preferences.language
+        updatePrayed()
         guard !isFresh(date: date, language: language) else { return }
         generation += 1
         let current = generation
@@ -81,7 +90,28 @@ public final class TodayViewModel {
         }
     }
 
+    /// 보이는 나라를 보이는 날짜로 기도했다고 남긴다. 이미 기도했으면 다시 남기지 않는다.
+    ///
+    /// 보이는 날짜가 오늘이 아니면(자정이 지나고 새 날짜를 아직 읽지 못한 틈) 남기지 않는다.
+    /// 어제의 나라가 오늘 날짜로 남지 않게 해 캡슐 날짜와 기록을 늘 같게 한다. 곧 날짜 변경 알림으로 다시 읽는다.
+    ///
+    /// - Throws: 기기에 남기지 못했다. 화면은 알림을 띄우고 버튼을 그대로 둔다(Repository 가 보고했다).
+    public func pray() throws(PrayerRecordError) {
+        guard case let .loaded(detail, date) = state, date == dateProvider.today() else { return }
+        try prayerRecords.record(iso2: detail.iso2, on: date)
+        updatePrayed()
+    }
+
     // MARK: - 읽기
+
+    /// 보이는 나라를 보이는 날짜에 기도했는지 다시 읽는다.
+    private func updatePrayed() {
+        guard case let .loaded(detail, date) = state else {
+            isPrayed = false
+            return
+        }
+        isPrayed = prayerRecords.hasPrayed(iso2: detail.iso2, on: date)
+    }
 
     /// 보이는 나라가 이 날짜·언어로 서버에서 받은 지 얼마 안 됐는지.
     private func isFresh(date: LocalDate, language: AppLanguage) -> Bool {
@@ -108,6 +138,7 @@ public final class TodayViewModel {
     private func show(_ detail: CountryDetail, on date: LocalDate, language: AppLanguage) {
         state = .loaded(detail, date: date)
         loadedLanguage = language
+        updatePrayed()
     }
 
     private func cachedDetail(on date: LocalDate, language: AppLanguage) async -> CountryDetail? {

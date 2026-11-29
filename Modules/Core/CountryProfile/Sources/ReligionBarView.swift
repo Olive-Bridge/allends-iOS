@@ -47,7 +47,9 @@ private enum Layout {
     static let minimumWidth: CGFloat = 3
 }
 
-#Preview {
-    ReligionBarView(segments: ReligionBreakdown(shares: CountryDetail.sample.stats?.religions ?? []).segments)
-        .appPreview()
-}
+#if DEBUG
+    #Preview {
+        ReligionBarView(segments: ReligionBreakdown(shares: CountryDetail.sample.stats?.religions ?? []).segments)
+            .appPreview()
+    }
+#endif

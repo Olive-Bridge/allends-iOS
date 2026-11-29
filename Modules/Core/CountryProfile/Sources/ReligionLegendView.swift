@@ -43,7 +43,9 @@ private enum Layout {
     static let swatchRadius: CGFloat = 3
 }
 
-#Preview {
-    ReligionLegendView(segments: ReligionBreakdown(shares: CountryDetail.sample.stats?.religions ?? []).segments)
-        .appPreview()
-}
+#if DEBUG
+    #Preview {
+        ReligionLegendView(segments: ReligionBreakdown(shares: CountryDetail.sample.stats?.religions ?? []).segments)
+            .appPreview()
+    }
+#endif

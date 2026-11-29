@@ -3,11 +3,13 @@
 //  MyPrayerDemo
 //
 //  MyPrayer 만 띄우는 데모 앱. 앱의 RootView 가 하는 일(스택 생성, Route → 화면 매핑)을
-//  MyPrayer 범위에서만 흉내 낸다.
+//  MyPrayer 범위에서만 흉내 낸다. 기기 기록 대신 DomainTesting 의 메모리 대역에 기록을 넣어 둔다.
 //
 
 import DesignSystem
 import Domain
+import DomainTesting
+import Foundation
 import MyPrayer
 import MyPrayerInterface
 import Navigation
@@ -16,22 +18,52 @@ import SwiftUI
 @main
 struct MyPrayerDemoApp: App {
     @State private var router = Router()
+    private let dependencies = DemoDependencies()
 
     var body: some Scene {
         WindowGroup {
             NavigationStack(path: $router.path) {
-                MyPrayerView(summary: .sample, router: router)
+                MyPrayerView(viewModel: dependencies.makeMyPrayerViewModel(), router: router)
                     .navigationDestination(for: MyPrayerRoute.self) { route in
                         switch route {
                         case .main:
-                            MyPrayerView(summary: .sample, router: router)
+                            MyPrayerView(viewModel: dependencies.makeMyPrayerViewModel(), router: router)
                         case .prayedCountries:
                             // 국가 상세는 World 피처 화면이라 데모에서는 열리지 않는다.
-                            PrayedCountriesView(summary: .sample, records: PrayedCountry.samples, router: router)
+                            PrayedCountriesView(viewModel: dependencies.makePrayedCountriesViewModel(), router: router)
                         }
                     }
             }
             .theme(.standard)
         }
     }
+}
+
+@MainActor
+private struct DemoDependencies {
+    private let dates: StubCurrentDateProvider
+    private let records: InMemoryPrayerRecordRepository
+    private let countries = StubCountryRepository()
+
+    init() {
+        let today = LocalDate(date: .now, calendar: .current)
+        dates = StubCurrentDateProvider(today: today)
+        // 오늘부터 거꾸로 며칠 동안 기도한 기록. 연속 기록과 나라별 횟수가 보이도록 나라를 섞는다.
+        records = InMemoryPrayerRecordRepository(records: Demo.prayed.enumerated().map { offset, iso2 in
+            PrayerRecord(iso2: iso2, date: today.adding(days: -offset))
+        })
+    }
+
+    func makeMyPrayerViewModel() -> MyPrayerViewModel {
+        MyPrayerViewModel(prayerRecords: records, countryRepository: countries, dateProvider: dates)
+    }
+
+    func makePrayedCountriesViewModel() -> PrayedCountriesViewModel {
+        PrayedCountriesViewModel(prayerRecords: records, countryRepository: countries, dateProvider: dates)
+    }
+}
+
+private enum Demo {
+    /// 오늘, 어제, 그저께… 순서로 기도한 나라.
+    static let prayed = ["KR", "MM", "KR", "NP", "MN", "KR", "FR"]
 }

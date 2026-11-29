@@ -12,6 +12,8 @@ import Observation
 /// 둘은 따로 받는다. 한쪽이 실패해도 다른 쪽은 보인다. 저장본이 있으면 서버가 실패해도 그대로 둔다.
 /// 서버에서 받은 지 `Refresh.minimumInterval` 이 지나지 않은 쪽은 다시 부르지 않는다
 /// (상세에서 뒤로 올 때마다 `.task` 가 다시 돈다). 겹쳐 불리면 나중에 시작한 읽기의 결과만 쓴다.
+///
+/// 고정한 나라는 기기 저장소에서 읽는다. 국가 상세에서 바꿨을 수 있으므로 `load()` 마다 다시 읽는다.
 @MainActor
 @Observable
 public final class WorldViewModel {
@@ -29,9 +31,12 @@ public final class WorldViewModel {
 
     public private(set) var stats = StatsState.loading
     public private(set) var countries = CountriesState.loading
+    /// 고정한 나라. 앞이 위다.
+    public private(set) var pinned: [String]
 
     @ObservationIgnored private let worldRepository: any WorldRepository
     @ObservationIgnored private let countryRepository: any CountryRepository
+    @ObservationIgnored private let pinnedCountries: any PinnedCountryRepository
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var statsGeneration = 0
     @ObservationIgnored private var countriesGeneration = 0
@@ -43,11 +48,14 @@ public final class WorldViewModel {
     public init(
         worldRepository: any WorldRepository,
         countryRepository: any CountryRepository,
+        pinnedCountries: any PinnedCountryRepository,
         now: @escaping () -> Date = Date.init
     ) {
         self.worldRepository = worldRepository
         self.countryRepository = countryRepository
+        self.pinnedCountries = pinnedCountries
         self.now = now
+        pinned = pinnedCountries.pinnedISO2s()
     }
 
     /// 보이는 나라 목록. 아직 없으면 비어 있다.
@@ -60,10 +68,35 @@ public final class WorldViewModel {
 
     /// 저장본 → 서버 순으로 세계 현황과 나라 목록을 읽는다.
     public func load() async {
+        pinned = pinnedCountries.pinnedISO2s()
         async let stats: Void = loadStats()
         async let countries: Void = loadCountries()
         _ = await (stats, countries)
     }
+
+    // MARK: - 고정
+
+    /// 고정 목록 맨 뒤에 더한다. 이미 고정했으면 그대로 둔다.
+    public func pin(_ iso2: String) {
+        guard !pinned.contains(iso2) else { return }
+        savePinned(pinned + [iso2])
+    }
+
+    public func unpin(_ iso2: String) {
+        savePinned(pinned.filter { $0 != iso2 })
+    }
+
+    /// 보이는 고정 목록 안에서 옮긴다. 보이지 않는 고정 나라는 순서를 유지한 채 뒤로 간다(`PinnedOrder`).
+    public func movePinned(visible: [String], from source: IndexSet, to destination: Int) {
+        savePinned(PinnedOrder.reorder(pinned: pinned, visible: visible, from: source, to: destination))
+    }
+
+    private func savePinned(_ iso2s: [String]) {
+        pinnedCountries.setPinned(iso2s)
+        pinned = pinnedCountries.pinnedISO2s()
+    }
+
+    // MARK: - 읽기
 
     private func loadStats() async {
         guard !isFresh(statsRefreshedAt) else { return }

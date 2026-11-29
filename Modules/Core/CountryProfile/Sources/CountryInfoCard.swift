@@ -112,9 +112,11 @@ private enum Layout {
     static let dividerHeight: CGFloat = 1
 }
 
-#Preview {
-    if let stats = CountryDetail.sample.stats {
-        CountryInfoCard(stats: stats, mapBaseURL: nil, mapHighlightURL: nil) {}
-            .appPreview()
+#if DEBUG
+    #Preview {
+        if let stats = CountryDetail.sample.stats {
+            CountryInfoCard(stats: stats, mapBaseURL: nil, mapHighlightURL: nil) {}
+                .appPreview()
+        }
     }
-}
+#endif

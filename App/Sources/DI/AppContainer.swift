@@ -15,7 +15,7 @@ import Tracking
 
 /// 앱의 조립 지점(composition root).
 ///
-/// 구현 타입(`APIClientFactory`, Data 의 `Remote…Repository`·`LocalAppLanguageRepository`·`DailyContentPreparer`,
+/// 구현 타입(`APIClientFactory`, Data 의 `Remote…Repository`·`Local…Repository`·`DailyContentPreparer`,
 /// Persistence 의 `UserDefaultsKeyValueStore`·`FileSnapshotStore`,
 /// `DiagnosticReporter`, `CrashlyticsDiagnosticSink`, `LoggerDiagnosticSink`, `NetworkBreadcrumbAdapter`,
 /// `FirebaseEventTracker`, `LoggerEventTracker`, `DefaultFeatureFlagProvider`)을
@@ -36,6 +36,16 @@ final class AppContainer {
     let todayRepository: any TodayRepository
     let countryRepository: any CountryRepository
     let worldRepository: any WorldRepository
+    /// 기기에만 남기는 기도 기록. 오늘 탭·국가 상세·나의 기도가 함께 쓴다.
+    private(set) lazy var prayerRecordRepository: any PrayerRecordRepository = Self.makePrayerRecordRepository(
+        store: settingsStore,
+        reporter: diagnosticReporter
+    )
+    /// 세계 탭에서 고정한 나라. 세계 탭과 국가 상세가 함께 쓴다.
+    private(set) lazy var pinnedCountryRepository: any PinnedCountryRepository = LocalPinnedCountryRepository(
+        store: settingsStore,
+        reporter: diagnosticReporter
+    )
     /// 기기 현지의 오늘 날짜.
     let dateProvider: any CurrentDateProviding = SystemCurrentDateProvider()
     /// 업데이트 정책과 공지(`GET /v1/config`).
@@ -134,6 +144,18 @@ final class AppContainer {
     /// 긴급 토픽(`emergency_<lang>`) 바꾸기는 푸시 작업에서 여기에 더한다.
     private func languageDidChange(to _: AppLanguage) {
         activationRefresher.refreshNow()
+    }
+
+    /// 기기 기도 기록. 기도를 남긴 뒤 할 일을 데코레이터에 건다.
+    private static func makePrayerRecordRepository(
+        store: any KeyValueStore,
+        reporter: any DiagnosticReporting
+    ) -> any PrayerRecordRepository {
+        ObservedPrayerRecordRepository(
+            base: LocalPrayerRecordRepository(store: store, reporter: reporter),
+            // 기도 알림 작업(D1)에서 그날 남은 알림을 지우도록 다시 예약한다.
+            didRecord: { _ in }
+        )
     }
 
     /// 사용자가 고른 언어가 없으면 기기 선호 언어(`Locale.preferredLanguages`)로 정한다.

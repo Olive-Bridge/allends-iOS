@@ -96,32 +96,34 @@ private enum Layout {
     static let badgeOpacity: Double = 0.9
 }
 
-#Preview("라이트") {
-    CountryProfileView(detail: .sample, todayDate: .now)
-        .safeAreaInset(edge: .bottom) {
-            PrayButtonBar(countryName: CountryDetail.sample.displayName(locale: .current), isPrayed: false) {}
-        }
-        .appPreview(padding: false)
-}
+#if DEBUG
+    #Preview("라이트") {
+        CountryProfileView(detail: .sample, todayDate: .now)
+            .safeAreaInset(edge: .bottom) {
+                PrayButtonBar(countryName: CountryDetail.sample.displayName(locale: .current), isPrayed: false) {}
+            }
+            .appPreview(padding: false)
+    }
 
-#Preview("다크") {
-    CountryProfileView(detail: .sample, todayDate: nil)
-        .safeAreaInset(edge: .bottom) {
-            PrayButtonBar(countryName: CountryDetail.sample.displayName(locale: .current), isPrayed: true) {}
-        }
-        .appPreview(padding: false)
-        .preferredColorScheme(.dark)
-}
+    #Preview("다크") {
+        CountryProfileView(detail: .sample, todayDate: nil)
+            .safeAreaInset(edge: .bottom) {
+                PrayButtonBar(countryName: CountryDetail.sample.displayName(locale: .current), isPrayed: true) {}
+            }
+            .appPreview(padding: false)
+            .preferredColorScheme(.dark)
+    }
 
-#Preview("수치 없음") {
-    CountryProfileView(detail: CountryDetail.sample.replacing(stats: nil), todayDate: nil)
-        .appPreview(padding: false)
-}
+    #Preview("수치 없음") {
+        CountryProfileView(detail: CountryDetail.sample.replacing(stats: nil), todayDate: nil)
+            .appPreview(padding: false)
+    }
 
-#Preview("본문 없음") {
-    CountryProfileView(detail: CountryDetail.sample.replacing(content: nil), todayDate: nil)
-        .appPreview(padding: false)
-}
+    #Preview("본문 없음") {
+        CountryProfileView(detail: CountryDetail.sample.replacing(content: nil), todayDate: nil)
+            .appPreview(padding: false)
+    }
+#endif
 
 private extension CountryDetail {
     /// 미리보기용. `stats` 나 `content` 만 바꾼 사본.

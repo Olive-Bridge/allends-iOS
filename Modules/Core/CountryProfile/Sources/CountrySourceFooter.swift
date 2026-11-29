@@ -48,12 +48,14 @@ struct CountrySourceFooter: View {
     }
 }
 
-#Preview {
-    CountrySourceFooter(
-        sources: CountryDetail.sample.sources,
-        writtenOn: CountryDetail.sample.content?.writtenOn,
-        attribution: CountryDetail.sample.attribution,
-        showsAttribution: true
-    )
-    .appPreview()
-}
+#if DEBUG
+    #Preview {
+        CountrySourceFooter(
+            sources: CountryDetail.sample.sources,
+            writtenOn: CountryDetail.sample.content?.writtenOn,
+            attribution: CountryDetail.sample.attribution,
+            showsAttribution: true
+        )
+        .appPreview()
+    }
+#endif

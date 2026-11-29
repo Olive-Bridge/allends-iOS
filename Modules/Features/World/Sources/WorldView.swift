@@ -15,11 +15,9 @@ import WorldInterface
 /// 밀기(`swipeActions`)와 끌어서 순서 바꾸기(`onMove`)를 쓰려고 화면 전체를 `List` 로 만든다.
 /// 세계 현황과 나라 목록은 나타날 때 저장본 → 서버 순으로 읽는다.
 public struct WorldView: View {
-    /// - Parameter pinnedISO2s: 처음 고정해 둘 나라. 기능 단계에서 기기 저장소로 옮긴다.
-    public init(viewModel: WorldViewModel, pinnedISO2s: [String] = [], router: any Routing) {
+    public init(viewModel: WorldViewModel, router: any Routing) {
         _viewModel = State(initialValue: viewModel)
         self.router = router
-        _pinned = State(initialValue: pinnedISO2s)
     }
 
     @State private var viewModel: WorldViewModel
@@ -33,10 +31,13 @@ public struct WorldView: View {
     @Environment(\.locale) private var locale
     @State private var query = ""
     @State private var filter = ContinentFilter.all
-    /// 고정한 순서를 유지한다.
-    @State private var pinned: [String]
     @State private var isEditingPinned = false
     @State private var isShowingDefinition = false
+
+    /// 고정한 나라. 앞이 위다.
+    private var pinned: [String] {
+        viewModel.pinned
+    }
 
     private var indexKeys: [String] {
         IndexKey.keys(for: locale)
@@ -256,12 +257,11 @@ public struct WorldView: View {
     }
 
     private func pin(_ iso2: String) {
-        guard !pinned.contains(iso2) else { return }
-        withAnimation { pinned.append(iso2) }
+        withAnimation { viewModel.pin(iso2) }
     }
 
     private func unpin(_ iso2: String) {
-        withAnimation { pinned.removeAll { $0 == iso2 } }
+        withAnimation { viewModel.unpin(iso2) }
     }
 
     /// 머리 영역은 화면 폭을 다 쓴다.
@@ -275,7 +275,7 @@ public struct WorldView: View {
     /// 보이는 고정 목록의 위치를 전체 고정 목록의 위치로 바꿔 옮긴다.
     /// - Parameter visible: 본문에서 구한 보이는 고정 목록. 국가명을 다시 찾지 않도록 넘겨받는다.
     private func movePinned(visible: [String], from source: IndexSet, to destination: Int) {
-        pinned = PinnedOrder.reorder(pinned: pinned, visible: visible, from: source, to: destination)
+        viewModel.movePinned(visible: visible, from: source, to: destination)
     }
 }
 

@@ -10,18 +10,33 @@ import Navigation
 import SwiftUI
 
 /// 나의 기도 탭 첫 화면. 연속 기록, 기도한 날·횟수, 기도한 나라, 기도 알림.
+///
+/// 다른 탭에서 기도했을 수 있으므로 나타날 때·앱이 다시 활성화될 때·날짜가 바뀔 때 기기 기록으로 요약을 다시 계산한다.
 public struct MyPrayerView: View {
-    public init(summary: PrayerSummary, router: any Routing) {
-        self.summary = summary
+    public init(viewModel: MyPrayerViewModel, router: any Routing) {
+        _viewModel = State(initialValue: viewModel)
         self.router = router
     }
 
-    private let summary: PrayerSummary
+    @State private var viewModel: MyPrayerViewModel
     private let router: any Routing
+
+    public var body: some View {
+        MyPrayerContent(summary: viewModel.summary, router: router)
+            .task { await viewModel.load() }
+            // 자정을 넘기거나 다음 날 돌아오면 최근 7일 칸이 하루 밀리므로 다시 계산한다.
+            .onDeviceDayRefresh { await viewModel.load() }
+    }
+}
+
+/// 요약 값으로 그리는 본문. 미리보기가 ViewModel 없이 쓴다.
+private struct MyPrayerContent: View {
+    let summary: PrayerSummary
+    let router: any Routing
 
     @Environment(\.theme) private var theme
 
-    public var body: some View {
+    var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: theme.spacing(\.md)) {
                 Text(String(localized: "나의 기도", bundle: .module))
@@ -56,9 +71,11 @@ public struct MyPrayerView: View {
     }
 }
 
-#Preview {
-    NavigationStack {
-        MyPrayerView(summary: .sample, router: Router())
+#if DEBUG
+    #Preview {
+        NavigationStack {
+            MyPrayerContent(summary: .sample, router: Router())
+        }
+        .appPreview(padding: false)
     }
-    .appPreview(padding: false)
-}
+#endif

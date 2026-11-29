@@ -85,7 +85,9 @@ private enum Layout {
     static let cornerRadius: CGFloat = 18
 }
 
-#Preview {
-    WorldSummaryCard(stats: .sample) {}
-        .appPreview()
-}
+#if DEBUG
+    #Preview {
+        WorldSummaryCard(stats: .sample) {}
+            .appPreview()
+    }
+#endif
