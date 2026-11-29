@@ -14,12 +14,20 @@ struct CountrySection: Identifiable, Hashable {
         key
     }
 
-    /// 이름순으로 정렬해 색인 키별로 묶는다. 키 순서는 `keys` 를 따르고, 그 밖의 키는 정렬해 맨 뒤에 둔다.
+    /// `locale` 의 사전순으로 정렬해 색인 키별로 묶는다. 키 순서는 `keys` 를 따르고, 그 밖의 키는 정렬해 맨 뒤에 둔다.
     ///
     /// 이름은 나라마다 한 번만 구한다(정렬 비교마다 `Locale` 을 다시 찾지 않도록).
-    static func make(iso2s: [String], keys: [String], name: (String) -> String) -> [CountrySection] {
+    /// - Parameter locale: 앱 언어. 기기 언어와 다를 수 있어 `localizedStandardCompare` 대신 직접 넘긴다.
+    static func make(
+        iso2s: [String],
+        keys: [String],
+        locale: Locale,
+        name: (String) -> String
+    ) -> [CountrySection] {
         let named = iso2s.map { (iso2: $0, name: name($0)) }
-        let sorted = named.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        let sorted = named.sorted {
+            $0.name.compare($1.name, options: [.caseInsensitive, .numeric], locale: locale) == .orderedAscending
+        }
         let grouped = Dictionary(grouping: sorted) { IndexKey.key(for: $0.name) }
         let ordered = keys + grouped.keys.filter { !keys.contains($0) }.sorted()
         return ordered.compactMap { key in

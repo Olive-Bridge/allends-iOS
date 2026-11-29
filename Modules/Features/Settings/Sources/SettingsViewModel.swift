@@ -1,0 +1,47 @@
+//
+//  SettingsViewModel.swift
+//  Settings
+//
+
+import Domain
+import Observation
+
+/// 설정 탭의 상태. 화면 모드·앱 언어는 앱 전체 설정을 그대로 보이고, 버전 줄은 저장된 설정으로 정한다.
+@MainActor
+@Observable
+public final class SettingsViewModel {
+    private(set) var versionStatus: VersionStatus
+
+    @ObservationIgnored private let appVersion: String
+    @ObservationIgnored private let configRepository: any ConfigRepository
+    @ObservationIgnored private let preferences: any AppPreferencesControlling
+
+    /// - Parameter appVersion: 설치된 앱 버전(`CFBundleShortVersionString`).
+    public init(
+        appVersion: String,
+        configRepository: any ConfigRepository,
+        preferences: any AppPreferencesControlling
+    ) {
+        self.appVersion = appVersion
+        self.configRepository = configRepository
+        self.preferences = preferences
+        versionStatus = .unknown(current: appVersion)
+    }
+
+    var appearance: AppearanceMode {
+        preferences.appearance
+    }
+
+    var language: AppLanguage {
+        preferences.language
+    }
+
+    func setAppearance(_ appearance: AppearanceMode) {
+        preferences.setAppearance(appearance)
+    }
+
+    /// 저장된 설정으로 버전 줄을 정한다. 서버에서 받는 일은 앱 활성화(`AppActivationRefresher`)가 한다.
+    func load() async {
+        versionStatus = await .make(installed: appVersion, config: configRepository.cachedConfig())
+    }
+}

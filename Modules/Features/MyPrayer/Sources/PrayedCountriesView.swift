@@ -23,6 +23,7 @@ public struct PrayedCountriesView: View {
     private let router: any Routing
 
     @Environment(\.theme) private var theme
+    @Environment(\.locale) private var locale
     @State private var sort = PrayedCountrySort.recent
 
     public var body: some View {
@@ -105,7 +106,7 @@ public struct PrayedCountriesView: View {
                         .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: theme.spacing(\.xxs)) {
-                    Text(CountryDetail.displayName(iso2: record.iso2))
+                    Text(CountryDetail.displayName(iso2: record.iso2, locale: locale))
                         .appText(\.bodyMedium, color: \.textPrimary)
                         .fontWeight(.medium)
                     Text(

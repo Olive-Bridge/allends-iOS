@@ -12,6 +12,7 @@ struct CountryTitleView: View {
     let detail: CountryDetail
 
     @Environment(\.theme) private var theme
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing(\.xxs)) {
@@ -21,7 +22,7 @@ struct CountryTitleView: View {
                         .font(.largeTitle)
                         .accessibilityHidden(true)
                 }
-                Text(detail.displayName)
+                Text(detail.displayName(locale: locale))
                     .appText(\.titleLarge, color: \.textPrimary)
                     .accessibilityAddTraits(.isHeader)
             }

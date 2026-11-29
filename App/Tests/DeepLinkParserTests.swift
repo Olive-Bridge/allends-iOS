@@ -10,18 +10,18 @@ import Testing
 @Suite("DeepLinkParser")
 struct DeepLinkParserTests {
     private let parser = DeepLinkParser()
-    private let detailLink = DeepLink(tab: .world, path: [.world(.country(iso2: "1"))])
+    private let detailLink = DeepLink(tab: .world, path: [.world(.country(iso2: "KR"))])
 
     @Test("커스텀 스킴 상세 URL 은 World 탭의 상세 스택이 된다")
     func parse_customSchemeDetail_returnsCountryDetail() throws {
-        let url = try #require(URL(string: "allends://world/countries/1"))
+        let url = try #require(URL(string: "allends://world/countries/KR"))
 
         #expect(parser.parse(url) == detailLink)
     }
 
     @Test("웹 URL 도 스킴과 무관하게 같은 결과가 된다")
     func parse_webURLDetail_returnsCountryDetail() throws {
-        let url = try #require(URL(string: "https://example.com/world/countries/1"))
+        let url = try #require(URL(string: "https://example.com/world/countries/KR"))
 
         #expect(parser.parse(url) == detailLink)
     }
@@ -49,37 +49,37 @@ struct DeepLinkParserTests {
 
     @Test("쿼리와 프래그먼트는 무시한다")
     func parse_queryAndFragment_ignored() throws {
-        let url = try #require(URL(string: "allends://world/countries/1?source=push#top"))
+        let url = try #require(URL(string: "allends://world/countries/KR?source=push#top"))
 
         #expect(parser.parse(url) == detailLink)
     }
 
     @Test("host 가 빈 커스텀 스킴은 경로만으로 해석한다")
     func parse_customSchemeWithoutHost_usesPath() throws {
-        let url = try #require(URL(string: "allends:///world/countries/1"))
+        let url = try #require(URL(string: "allends:///world/countries/KR"))
 
         #expect(parser.parse(url) == detailLink)
     }
 
     @Test("대문자 웹 스킴도 웹 URL 로 판정한다")
     func parse_uppercaseWebScheme_returnsCountryDetail() throws {
-        let url = try #require(URL(string: "HTTPS://example.com/world/countries/1"))
+        let url = try #require(URL(string: "HTTPS://example.com/world/countries/KR"))
 
         #expect(parser.parse(url) == detailLink)
     }
 
     @Test("탭 세그먼트는 대소문자를 무시한다")
     func parse_uppercaseTabSegment_returnsCountryDetail() throws {
-        let url = try #require(URL(string: "allends://World/countries/1"))
+        let url = try #require(URL(string: "allends://World/countries/KR"))
 
         #expect(parser.parse(url) == detailLink)
     }
 
-    @Test("탭 뒤의 세그먼트는 대소문자를 그대로 넘긴다")
-    func parse_mixedCaseID_keepsCase() throws {
-        let url = try #require(URL(string: "allends://world/countries/AbC"))
+    @Test("탭 뒤의 세그먼트는 피처가 해석한다(소문자 나라 코드는 대문자가 된다)")
+    func parse_lowercaseCountryCode_isNormalizedByFeature() throws {
+        let url = try #require(URL(string: "allends://world/countries/kr"))
 
-        #expect(parser.parse(url) == DeepLink(tab: .world, path: [.world(.country(iso2: "AbC"))]))
+        #expect(parser.parse(url) == DeepLink(tab: .world, path: [.world(.country(iso2: "KR"))]))
     }
 
     @Test("하위 화면이 없는 탭은 탭 세그먼트만 받는다", arguments: [

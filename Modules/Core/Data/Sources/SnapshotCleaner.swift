@@ -35,15 +35,7 @@ struct SnapshotCleaner: Sendable {
         }
         let jpKeys = await keys(withPrefix: SnapshotKey.countryDetailPrefix) + keys(withPrefix: SnapshotKey.world)
         for key in jpKeys where key == SnapshotKey.world || key.hasPrefix(SnapshotKey.countryDetailPrefix) {
-            switch await savedOn(key) {
-            case let .date(savedOn) where savedOn < yesterday:
-                await remove(key)
-            case .unreadable:
-                await remove(key)
-            case .date, .missing, .readFailed:
-                // 읽기 실패는 일시적일 수 있어 지우지 않고 다음 정리 때 다시 본다(보고는 savedOn 이 했다).
-                continue
-            }
+            await removeIfStale(key, before: yesterday)
         }
     }
 
@@ -56,23 +48,23 @@ struct SnapshotCleaner: Sendable {
         }
     }
 
-    /// 저장 날짜. 읽기 실패는 보고하고 `.readFailed`, 형식을 해석하지 못하면 `.unreadable`(지울 대상이라 보고하지 않는다).
-    private func savedOn(_ key: String) async -> SavedOn {
-        let data: Data?
+    /// 저장 날짜가 `cutoff` 보다 앞이거나 형식을 해석할 수 없으면 지운다.
+    ///
+    /// 읽기와 지우기를 저장소가 한 번에 해서, 그 사이에 새로 저장된 값을 지우지 않는다.
+    /// 읽기 실패는 일시적일 수 있어 지우지 않고 보고한 뒤 다음 정리 때 다시 본다.
+    private func removeIfStale(_ key: String, before cutoff: LocalDate) async {
         do {
-            data = try await store.data(for: key)
+            try await store.remove(key) { data in
+                // 봉투의 savedOn 만 읽는다. payload 형식이 바뀌어도 날짜로 정리할 수 있다.
+                // 해석하지 못하는 저장본(옛 형식 등)은 지울 대상이라 보고하지 않는다.
+                guard let envelope = try? JSONDecoder().decode(SavedOnEnvelope.self, from: data) else {
+                    return true
+                }
+                return envelope.savedOn < cutoff
+            }
         } catch {
             reporter.reportPersistenceFailure(error)
-            return .readFailed
         }
-        guard let data else {
-            return .missing
-        }
-        // 봉투의 savedOn 만 읽는다. payload 형식이 바뀌어도 날짜로 정리할 수 있다.
-        guard let envelope = try? JSONDecoder().decode(SavedOnEnvelope.self, from: data) else {
-            return .unreadable
-        }
-        return .date(envelope.savedOn)
     }
 
     private func remove(_ key: String) async {
@@ -82,17 +74,6 @@ struct SnapshotCleaner: Sendable {
             reporter.reportPersistenceFailure(error)
         }
     }
-}
-
-/// 저장본의 저장 날짜를 읽은 결과.
-private enum SavedOn {
-    case date(LocalDate)
-    /// 키 목록을 읽은 뒤 지워졌다.
-    case missing
-    /// 형식을 해석할 수 없다(옛 저장 형식 등).
-    case unreadable
-    /// 저장소가 읽기에 실패했다.
-    case readFailed
 }
 
 /// `Snapshot` 봉투에서 저장 날짜만 읽는다.

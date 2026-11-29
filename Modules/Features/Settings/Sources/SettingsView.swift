@@ -12,27 +12,21 @@ import SwiftUI
 
 /// 설정 탭 첫 화면. 화면 모드, 언어, 지원, 정보.
 ///
-/// 화면 모드와 언어는 선택 표시만 바꾸고, 오류 신고와 업데이트는 아직 동작하지 않는다.
+/// 화면 모드는 바로 앱 전체에 적용된다. 오류 신고는 아직 동작하지 않는다.
 public struct SettingsView: View {
-    /// - Parameters:
-    ///   - appVersion: 설치된 앱 버전.
-    ///   - latestVersion: App Store 의 최신 버전. 현재와 다를 때만 "업데이트"를 보인다.
-    public init(appVersion: String, latestVersion: String, router: any Routing) {
-        self.appVersion = appVersion
-        self.latestVersion = latestVersion
+    public init(viewModel: SettingsViewModel, router: any Routing) {
+        _viewModel = State(initialValue: viewModel)
         self.router = router
     }
 
-    private let appVersion: String
-    private let latestVersion: String
+    @State private var viewModel: SettingsViewModel
     private let router: any Routing
 
     @Environment(\.theme) private var theme
-    @State private var appearance = AppearanceMode.system
+    @Environment(\.openURL) private var openURL
 
-    /// 기능 단계에서 버전 비교로 바꾼다. 지금은 문자열이 다르면 새 버전이 있다고 본다.
-    private var hasUpdate: Bool {
-        !latestVersion.isEmpty && latestVersion != appVersion
+    private var appearance: Binding<AppearanceMode> {
+        Binding(get: { viewModel.appearance }, set: { viewModel.setAppearance($0) })
     }
 
     public var body: some View {
@@ -43,7 +37,7 @@ public struct SettingsView: View {
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, theme.spacing(\.sm))
                 section(String(localized: "화면 모드", bundle: .module)) {
-                    AppearanceModePicker(selection: $appearance)
+                    AppearanceModePicker(selection: appearance)
                 }
                 section(String(localized: "언어", bundle: .module), note: languageNote) {
                     card {
@@ -51,7 +45,7 @@ public struct SettingsView: View {
                             router.push(SettingsRoute.language)
                         } label: {
                             row(String(localized: "앱 언어", bundle: .module)) {
-                                Text(AppLanguage.current.endonym)
+                                Text(viewModel.language.endonym)
                                     .appText(\.bodyMedium, color: \.textSecondary)
                                 chevron
                             }
@@ -59,12 +53,9 @@ public struct SettingsView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                section(
-                    String(localized: "지원", bundle: .module),
-                    note: String(localized: "메일 앱이 열리고, 앱 버전·기기·언어 정보가 함께 담겨요.", bundle: .module)
-                ) {
+                section(String(localized: "지원", bundle: .module)) {
                     card {
-                        // 메일 작성은 기능 단계에서 붙인다.
+                        // 신고 화면은 오류 신고 작업에서 붙인다.
                         Button {} label: {
                             row(
                                 String(localized: "오류 신고", bundle: .module),
@@ -101,24 +92,37 @@ public struct SettingsView: View {
         }
         .background(theme.colors.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .task { await viewModel.load() }
     }
 
     // MARK: - 행
 
+    @ViewBuilder
     private var versionRow: some View {
-        row(
-            String(localized: "앱 버전", bundle: .module),
-            subtitle: String(localized: "현재 \(appVersion) · 최신 \(latestVersion)", bundle: .module)
-        ) {
-            if hasUpdate {
-                // App Store 열기는 기능 단계에서 붙인다.
-                Button(String(localized: "업데이트", bundle: .module)) {}
-                    .appText(\.bodySmall, color: \.onAccent)
-                    .fontWeight(.bold)
-                    .padding(.horizontal, Layout.badgeHorizontal)
-                    .padding(.vertical, Layout.badgeVertical)
-                    .background(theme.colors.accentFill, in: Capsule())
-                    .buttonStyle(.plain)
+        let title = String(localized: "앱 버전", bundle: .module)
+        switch viewModel.versionStatus {
+        case let .updateAvailable(current, latest, storeURL):
+            // 줄 전체가 App Store 를 연다. 업데이트 표시는 버튼 모양의 표지다.
+            Button {
+                openURL(storeURL)
+            } label: {
+                row(title, subtitle: String(localized: "현재 \(current) · 최신 \(latest)", bundle: .module)) {
+                    Text(String(localized: "업데이트", bundle: .module))
+                        .appText(\.bodySmall, color: \.onAccent)
+                        .fontWeight(.bold)
+                        .padding(.horizontal, Layout.badgeHorizontal)
+                        .padding(.vertical, Layout.badgeVertical)
+                        .background(theme.colors.accentFill, in: Capsule())
+                }
+            }
+            .buttonStyle(.plain)
+        case let .upToDate(current):
+            row(title, subtitle: String(localized: "현재 \(current)", bundle: .module)) {
+                detailText(String(localized: "최신 버전", bundle: .module))
+            }
+        case let .unknown(current):
+            row(title, subtitle: String(localized: "현재 \(current)", bundle: .module)) {
+                EmptyView()
             }
         }
     }
@@ -216,11 +220,4 @@ private enum Layout {
     static let dividerHeight: CGFloat = 1
     static let badgeHorizontal: CGFloat = 14
     static let badgeVertical: CGFloat = 7
-}
-
-#Preview {
-    NavigationStack {
-        SettingsView(appVersion: "1.0.0", latestVersion: "1.1.0", router: Router())
-    }
-    .appPreview(padding: false)
 }

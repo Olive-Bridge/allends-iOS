@@ -19,6 +19,12 @@ public protocol SnapshotStore: Sendable {
     func set(_ data: Data, for key: String) async throws(PersistenceError)
     /// 저장된 값을 지운다. 값이 없어도 성공한다.
     func remove(_ key: String) async throws(PersistenceError)
+    /// 저장된 값이 `shouldRemove` 를 만족할 때만 지운다. 값이 없으면 아무것도 하지 않는다.
+    ///
+    /// 읽기·판정·지우기를 저장소 격리 안에서 한 번에 한다. 읽고 나서 지우는 사이에 들어온 새 저장을 지우지 않기 위해서다.
+    /// - Returns: 지웠으면 `true`.
+    @discardableResult
+    func remove(_ key: String, if shouldRemove: @Sendable (Data) -> Bool) async throws(PersistenceError) -> Bool
     /// `prefix` 로 시작하는 저장된 키. 순서는 정하지 않는다.
     func keys(withPrefix prefix: String) async throws(PersistenceError) -> [String]
 }

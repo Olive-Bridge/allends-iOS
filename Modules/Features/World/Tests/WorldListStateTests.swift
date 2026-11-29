@@ -3,6 +3,7 @@
 //  WorldTests
 //
 
+import Foundation
 import Testing
 @testable import World
 
@@ -36,5 +37,15 @@ struct WorldListStateTests {
     @Test("검색어는 앞뒤 공백을 지운다")
     func searchTerm_앞뒤공백_제거() {
         #expect(WorldListState.searchTerm(" 몽골 ") == "몽골")
+    }
+
+    @Test("검색은 악센트와 대소문자를 가리지 않는다", arguments: ["egypte", "ÉGYPTE", "gyp"])
+    func matches_악센트대소문자무시_true(term: String) {
+        #expect(WorldListState.matches(name: "Égypte", term: term, locale: Locale(identifier: "fr")))
+    }
+
+    @Test("검색어를 담지 않으면 맞지 않는다")
+    func matches_다른이름_false() {
+        #expect(!WorldListState.matches(name: "Égypte", term: "maroc", locale: Locale(identifier: "fr")))
     }
 }

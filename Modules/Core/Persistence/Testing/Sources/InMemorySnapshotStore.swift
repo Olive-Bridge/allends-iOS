@@ -27,6 +27,15 @@ public actor InMemorySnapshotStore: SnapshotStore {
         values.removeValue(forKey: key)
     }
 
+    @discardableResult
+    public func remove(_ key: String, if shouldRemove: @Sendable (Data) -> Bool) -> Bool {
+        guard let data = values[key], shouldRemove(data) else {
+            return false
+        }
+        values.removeValue(forKey: key)
+        return true
+    }
+
     public func keys(withPrefix prefix: String) -> [String] {
         values.keys.filter { $0.hasPrefix(prefix) }
     }

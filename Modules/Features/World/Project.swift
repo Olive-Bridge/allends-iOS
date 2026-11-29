@@ -17,11 +17,16 @@ let project = Project.feature(
         .module(.domain),
         .module(.navigation),
     ],
+    testDependencies: [
+        .module(.domain),
+        .testing(.domain), // Repository·설정 대역
+    ],
     hasResources: true,
     hasDemoApp: true,
     demoDependencies: [
         .module(.designSystem),
         .module(.domain),
+        .testing(.domain), // 서버 대신 샘플을 돌려주는 대역
         .module(.navigation),
     ]
 )
