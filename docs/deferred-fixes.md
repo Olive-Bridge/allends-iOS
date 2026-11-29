@@ -2,10 +2,6 @@
 
 셋업 검토(2026-11-28)에서 찾았지만, 관련 기능을 만들 때 함께 고치기로 한 항목이다. 고치면 이 문서에서 지운다.
 
-## 딥링크
-
-- 다른 탭에서 `allends://world/countries/KR` 을 열 때(탭 전환 + 스택 교체) 화면 동작을 시뮬레이터에서 한 번 확인한다.
-
 ## 모듈 의존
 
 - **CI 가 중복 의존(redundant)을 아직 검사하지 않는다.** `ci.yml` 의 release-build 는 `tuist inspect dependencies --only implicit` 만 돌린다.

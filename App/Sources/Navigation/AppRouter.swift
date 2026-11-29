@@ -93,6 +93,11 @@ final class AppRouter {
         return router
     }
 
+    /// 떠 있는 모달을 닫는다. 앱 전체를 덮는 화면이 뜰 때 모달이 그 위에 남지 않게 한다.
+    func dismissModal() {
+        presented = nil
+    }
+
     // MARK: 딥링크
 
     /// 모든 링크의 입구. 해석할 수 없는 URL 은 무시한다.

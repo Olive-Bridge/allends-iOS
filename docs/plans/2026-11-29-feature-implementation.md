@@ -402,7 +402,7 @@
 ### PR E — iOS: 강제 업데이트·권장 업데이트·공지
 
 #### E1. 게이트 판정
-- 파일: `App/Sources/Gate/AppGateViewModel.swift`·`AppGate.swift`(새 파일), `App/Tests/AppGateViewModelTests.swift`
+- 파일: `App/Sources/Gate/AppGateViewModel.swift`·`AppGate.swift`(새 파일), `App/Tests/AppGateViewModelTests.swift`, `App/Sources/DI/AppContainer.swift`(게이트 생성), `App/Sources/DI/AppContainer+Settings.swift`(`appVersion` 을 컨테이너로 옮김)
 - 변경:
   - `enum AppGate { none, requiredUpdate(UpdatePolicy), blockingNotice(Notice), recommendedUpdate(UpdatePolicy), notice(Notice) }`
   - 우선순위는 결정 사항 표와 같다.
@@ -418,7 +418,7 @@
   - 앱 버전을 해석하지 못하면 업데이트 요구 없음
 
 #### E2. 게이트 화면과 루트 연결
-- 파일: `App/Sources/Gate/AppGateView.swift`(새 파일), `App/Sources/AllEndsApp.swift`, `App/Sources/DI/AppActivationRefresher.swift`, `App/Tests/AppActivationRefresherTests.swift`, `App/Sources/Navigation/DeepLinkGate.swift`·`AppDelegate.swift`, `App/Resources/Localizable.xcstrings`
+- 파일: `App/Sources/Gate/AppGateView.swift`(새 파일), `App/Sources/AllEndsApp.swift`, `App/Sources/DI/AppActivationRefresher.swift`, `App/Tests/AppActivationRefresherTests.swift`, `App/Sources/Navigation/DeepLinkGate.swift`·`AppDelegate.swift`, `App/Resources/Localizable.xcstrings`, `App/Sources/DI/AppContainer.swift`(refresher 에 게이트 연결), `docs/deferred-fixes.md`(딥링크 항목 확인 후 지움), `App/Sources/Gate/AppGateDeepLinkGate.swift`·`App/Sources/Navigation/AppRouter.swift`(`dismissModal()`, 1라운드 리뷰), `App/Sources/Reminders/ReminderCoordinator.swift`(주석, 2라운드 리뷰)
 - 변경:
   - `WindowGroup` 안에서 `RootView` 위에 `AppGateView` 를 `ZStack` 으로 덮는다(바탕 불투명, `accessibilityAddTraits(.isModal)`).
   - 화면 구성:

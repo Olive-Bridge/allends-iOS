@@ -79,7 +79,15 @@ final class AppContainer {
         configRepository: configRepository,
         preparer: dailyContentPreparer,
         languageRepository: appLanguageRepository,
-        isEnabled: !isRunningTests
+        isEnabled: !isRunningTests,
+        deliverConfig: { [weak self] in self?.gateViewModel.update(config: $0) }
+    )
+    /// 강제·권장 업데이트와 공지로 앱 전체를 덮을지 정한다. 활성화 때 받은 설정을 `activationRefresher` 가 넘긴다.
+    private(set) lazy var gateViewModel = AppGateViewModel(
+        configRepository: configRepository,
+        store: settingsStore,
+        reporter: diagnosticReporter,
+        appVersion: AppVersion(string: Self.appVersion)
     )
     /// 앱 언어의 긴급 지정 토픽을 구독한다. Firebase 를 초기화하지 않았으면 `connectMessaging` 이 연결하지 않고,
     /// APNs 토큰도 넘기지 않으므로(AppDelegate) 구독 시점이 오지 않는다.
@@ -219,6 +227,11 @@ final class AppContainer {
         }
     }
 
+    /// 설치된 앱 버전(`CFBundleShortVersionString`). 읽지 못하면 빈 문자열.
+    static var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: InfoKey.shortVersion) as? String ?? ""
+    }
+
     /// 사용자가 고른 언어가 없으면 기기 선호 언어(`Locale.preferredLanguages`)로 정한다.
     private static func makeAppLanguageRepository(
         store: any KeyValueStore,
@@ -279,6 +292,10 @@ private enum LogCategory {
 private enum SystemDefaultsKey {
     /// 앱의 언어 목록. 다음 실행부터 `Bundle` 이 이 언어의 문구를 고른다.
     static let appleLanguages = "AppleLanguages"
+}
+
+private enum InfoKey {
+    static let shortVersion = "CFBundleShortVersionString"
 }
 
 private enum StoragePath {
