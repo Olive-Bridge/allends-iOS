@@ -15,7 +15,8 @@ extension AppContainer {
             viewModel: MyPrayerViewModel(
                 prayerRecords: prayerRecordRepository,
                 countryRepository: countryRepository,
-                dateProvider: dateProvider
+                dateProvider: dateProvider,
+                reminders: reminderCoordinator
             ),
             router: router
         )

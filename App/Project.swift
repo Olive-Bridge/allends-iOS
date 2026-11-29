@@ -83,6 +83,9 @@ let project = Project.app(
         "UILaunchScreen": ["UIColorName": "LaunchBackground"],
         // Analytics 가 광고 네트워크(SKAdNetwork)에 앱을 등록하지 않게 한다. 광고 기여 측정을 쓰지 않는다.
         "GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED": false,
+        // FirebaseMessaging 의 AppDelegate swizzling 을 끈다. 메인 액터 async 알림 delegate(`AppDelegate`)와 겹치지 않게
+        // APNs 토큰은 AppDelegate 가 직접 넘긴다.
+        "FirebaseAppDelegateProxyEnabled": false,
     ],
     // 원격 푸시(APNs). 배포용으로 내보낼 때 Xcode 가 production 으로 바꿔 서명한다.
     // 실제로 받으려면 개발자 계정에서 번들 ID 에 Push Notifications 를 켜고, APNs 키를 Firebase 에 올린다.

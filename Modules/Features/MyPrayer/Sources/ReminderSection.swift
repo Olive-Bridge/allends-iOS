@@ -4,20 +4,27 @@
 //
 
 import DesignSystem
+import Domain
 import SwiftUI
+import UIKit
 
 /// 기도 알림 섹션. 켜기 토글, 시간 행(최대 3개)과 삭제, 시간 추가.
 ///
-/// 지금은 화면 안 상태만 바꾼다. 알림 예약은 기능 단계에서 붙인다.
+/// 바꾸면 `ReminderViewModel` 이 저장하고 예약을 다시 맞추게 한다. 권한이 거부돼 있으면 시간 대신
+/// iOS 설정으로 가는 안내 줄을 보여 준다.
 struct ReminderSection: View {
-    @State private var isOn = true
-    @State private var times: [ReminderTime] = ReminderTimes.initial
+    let viewModel: ReminderViewModel
 
     @Environment(\.theme) private var theme
     @Environment(\.calendar) private var calendar
+    @Environment(\.openURL) private var openURL
 
-    private var isFull: Bool {
-        times.count >= ReminderTimes.maximumCount
+    private var isOn: Binding<Bool> {
+        Binding {
+            viewModel.settings.isEnabled
+        } set: { isOn in
+            Task { await viewModel.setEnabled(isOn) }
+        }
     }
 
     var body: some View {
@@ -27,15 +34,21 @@ struct ReminderSection: View {
                 .fontWeight(.bold)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                Toggle(String(localized: "기도 알림 받기", bundle: .module), isOn: $isOn.animation())
+                Toggle(String(localized: "기도 알림 받기", bundle: .module), isOn: isOn)
                     .toggleStyle(.appSwitch)
                     .appText(\.bodyMedium, color: \.textPrimary)
                     .padding(.horizontal, theme.spacing(\.lg))
                     .padding(.vertical, theme.spacing(\.md))
-                if isOn {
-                    ForEach($times) { $time in
+                if viewModel.showsPermissionNotice {
+                    divider
+                    permissionNotice
+                } else if viewModel.settings.isEnabled {
+                    // 같은 시각은 두 번 있을 수 없지만 시각을 바꾸면 값이 달라지므로 자리(순서)로 행을 가린다.
+                    ForEach(Array(viewModel.settings.times.enumerated()), id: \.offset) { index, time in
                         divider
-                        timeRow(time: $time)
+                        timeRow(time: time, index: index)
+                            // 같은 시각을 골라 거절되면 그 행만 새로 만들어 저장된 시각으로 되돌린다.
+                            .id(RowID(index: index, revision: viewModel.revision(at: index)))
                     }
                     divider
                     addButton
@@ -45,6 +58,9 @@ struct ReminderSection: View {
                 theme.colors.surface,
                 in: RoundedRectangle(cornerRadius: Layout.cornerRadius, style: .continuous)
             )
+            // 바꾸기는 저장소를 거쳐 비동기로 끝나므로 값이 바뀔 때 애니메이션을 건다.
+            .animation(.default, value: viewModel.settings)
+            .animation(.default, value: viewModel.authorization)
             Text(
                 String(
                     localized: "알림을 받고도 기도하지 못했다면 다음 알림 시간에 다시 알려드려요. 기도하면 그날 남은 알림은 울리지 않아요.",
@@ -56,19 +72,38 @@ struct ReminderSection: View {
         }
     }
 
-    private func timeRow(time: Binding<ReminderTime>) -> some View {
+    private var permissionNotice: some View {
+        HStack {
+            Text(String(localized: "알림 권한이 꺼져 있어요", bundle: .module))
+                .appText(\.bodyMedium, color: \.textSecondary)
+            Spacer()
+            Button {
+                guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { return }
+                openURL(url)
+            } label: {
+                Text(String(localized: "설정 열기", bundle: .module))
+                    .appText(\.bodyMedium, color: \.accent)
+                    .fontWeight(.medium)
+                    .frame(minHeight: theme.metrics.minimumHitTarget)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, theme.spacing(\.lg))
+        .padding(.vertical, theme.spacing(\.xs))
+    }
+
+    private func timeRow(time: ReminderTime, index: Int) -> some View {
         HStack {
             DatePicker(
                 String(localized: "알림 시간", bundle: .module),
-                selection: dateBinding(for: time),
+                selection: dateBinding(for: time, at: index),
                 displayedComponents: .hourAndMinute
             )
             .datePickerStyle(.compact)
             .labelsHidden()
             Spacer()
             Button {
-                let id = time.wrappedValue.id
-                withAnimation { times.removeAll { $0.id == id } }
+                Task { await viewModel.removeTime(at: index) }
             } label: {
                 Image(systemName: Symbol.remove)
                     .font(.title3)
@@ -85,21 +120,21 @@ struct ReminderSection: View {
 
     private var addButton: some View {
         Button {
-            withAnimation { addTime() }
+            Task { await viewModel.addTime() }
         } label: {
             Text(
-                isFull
-                    ? String(localized: "알림 시간 추가 (최대 3개)", bundle: .module)
-                    : String(localized: "+ 알림 시간 추가", bundle: .module)
+                viewModel.settings.canAddTime
+                    ? String(localized: "+ 알림 시간 추가", bundle: .module)
+                    : String(localized: "알림 시간 추가 (최대 3개)", bundle: .module)
             )
-            .appText(\.bodyMedium, color: isFull ? \.textDisabled : \.accent)
+            .appText(\.bodyMedium, color: viewModel.settings.canAddTime ? \.accent : \.textDisabled)
             .fontWeight(.medium)
             .frame(maxWidth: .infinity, minHeight: Layout.addHeight, alignment: .leading)
             .padding(.horizontal, theme.spacing(\.lg))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(isFull)
+        .disabled(!viewModel.settings.canAddTime)
     }
 
     private var divider: some View {
@@ -107,36 +142,21 @@ struct ReminderSection: View {
     }
 
     /// `DatePicker` 는 `Date` 를 다루므로 시·분과 오늘 날짜를 오간다.
-    private func dateBinding(for time: Binding<ReminderTime>) -> Binding<Date> {
+    private func dateBinding(for time: ReminderTime, at index: Int) -> Binding<Date> {
         Binding {
-            calendar.date(from: time.wrappedValue.components) ?? .now
+            calendar.date(from: DateComponents(hour: time.hour, minute: time.minute)) ?? .now
         } set: { date in
-            time.wrappedValue.components = calendar.dateComponents([.hour, .minute], from: date)
+            let components = calendar.dateComponents([.hour, .minute], from: date)
+            guard let picked = ReminderTime(hour: components.hour ?? 0, minute: components.minute ?? 0) else { return }
+            Task { await viewModel.setTime(picked, at: index) }
         }
-    }
-
-    private func addTime() {
-        guard !isFull else { return }
-        let used = Set(times.map(\.components))
-        let next = ReminderTimes.extras.first { !used.contains($0) } ?? ReminderTimes.extras[0]
-        times.append(ReminderTime(hour: next.hour ?? 0, minute: next.minute ?? 0))
     }
 }
 
-/// 알림 시간 기본값. 시안 `MyPrayer` 대지의 값이다.
-private enum ReminderTimes {
-    static let maximumCount = 3
-    static let initial = [
-        ReminderTime(hour: 7, minute: 0),
-        ReminderTime(hour: 12, minute: 30),
-        ReminderTime(hour: 21, minute: 0),
-    ]
-    /// 추가할 때 차례로 고르는 시간.
-    static let extras = [time(6, 0), time(15, 0), time(22, 0)]
-
-    private static func time(_ hour: Int, _ minute: Int) -> DateComponents {
-        DateComponents(hour: hour, minute: minute)
-    }
+/// 시각 행의 식별자. 자리와 거절 횟수로 정한다.
+private struct RowID: Hashable {
+    let index: Int
+    let revision: Int
 }
 
 private enum Symbol {
@@ -150,7 +170,9 @@ private enum Layout {
     static let dividerHeight: CGFloat = 1
 }
 
-#Preview {
-    ReminderSection()
-        .appPreview()
-}
+#if DEBUG
+    #Preview {
+        ReminderSection(viewModel: ReminderViewModel(controller: PreviewReminderController()))
+            .appPreview()
+    }
+#endif

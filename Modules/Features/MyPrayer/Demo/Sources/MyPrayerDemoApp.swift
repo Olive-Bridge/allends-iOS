@@ -4,6 +4,7 @@
 //
 //  MyPrayer 만 띄우는 데모 앱. 앱의 RootView 가 하는 일(스택 생성, Route → 화면 매핑)을
 //  MyPrayer 범위에서만 흉내 낸다. 기기 기록 대신 DomainTesting 의 메모리 대역에 기록을 넣어 둔다.
+//  기도 알림도 메모리 대역(`StubReminderController`)이라 실제로 예약하지 않는다.
 //
 
 import DesignSystem
@@ -44,6 +45,7 @@ private struct DemoDependencies {
     private let dates: StubCurrentDateProvider
     private let records: InMemoryPrayerRecordRepository
     private let countries = StubCountryRepository()
+    private let reminders = StubReminderController()
 
     init() {
         let today = LocalDate(date: .now, calendar: .current)
@@ -55,7 +57,12 @@ private struct DemoDependencies {
     }
 
     func makeMyPrayerViewModel() -> MyPrayerViewModel {
-        MyPrayerViewModel(prayerRecords: records, countryRepository: countries, dateProvider: dates)
+        MyPrayerViewModel(
+            prayerRecords: records,
+            countryRepository: countries,
+            dateProvider: dates,
+            reminders: reminders
+        )
     }
 
     func makePrayedCountriesViewModel() -> PrayedCountriesViewModel {

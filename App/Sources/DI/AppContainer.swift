@@ -7,6 +7,7 @@ import Data
 import Diagnostics
 import Domain
 import FeatureFlags
+import FirebaseMessaging
 import Foundation
 import Networking
 import os
@@ -37,9 +38,30 @@ final class AppContainer {
     let countryRepository: any CountryRepository
     let worldRepository: any WorldRepository
     /// 기기에만 남기는 기도 기록. 오늘 탭·국가 상세·나의 기도가 함께 쓴다.
-    private(set) lazy var prayerRecordRepository: any PrayerRecordRepository = Self.makePrayerRecordRepository(
+    /// 기도를 남기면 그날 남은 기도 알림을 지우도록 다시 예약한다.
+    private(set) lazy var prayerRecordRepository: any PrayerRecordRepository = Self.reschedulingOnRecord(
+        base: LocalPrayerRecordRepository(store: settingsStore, reporter: diagnosticReporter),
+        reminders: { [weak self] in self?.reminderCoordinator }
+    )
+    /// 기도 알림 설정(켜기·시각).
+    private(set) lazy var reminderSettingsRepository: any ReminderSettingsRepository = LocalReminderSettingsRepository(
         store: settingsStore,
         reporter: diagnosticReporter
+    )
+    /// 기도 알림 예약을 설정·기도 기록과 맞춘다. 앱 루트가 나타날 때·활성화·자정에 부른다.
+    private(set) lazy var reminderCoordinator = ReminderCoordinator(
+        settingsRepository: reminderSettingsRepository,
+        scheduler: UserNotificationReminderScheduler(),
+        prayerRecords: prayerRecordRepository,
+        dateProvider: dateProvider,
+        reporter: diagnosticReporter,
+        // `SystemCurrentDateProvider` 와 같은 기준(그레고리력 + 지금 기기 시간대)으로 시각을 해석한다.
+        calendar: {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = .current
+            return calendar
+        },
+        isEnabled: !isRunningTests
     )
     /// 세계 탭에서 고정한 나라. 세계 탭과 국가 상세가 함께 쓴다.
     private(set) lazy var pinnedCountryRepository: any PinnedCountryRepository = LocalPinnedCountryRepository(
@@ -59,6 +81,17 @@ final class AppContainer {
         languageRepository: appLanguageRepository,
         isEnabled: !isRunningTests
     )
+    /// 앱 언어의 긴급 지정 토픽을 구독한다. Firebase 를 초기화하지 않았으면 `connectMessaging` 이 연결하지 않고,
+    /// APNs 토큰도 넘기지 않으므로(AppDelegate) 구독 시점이 오지 않는다.
+    private(set) lazy var emergencyTopicSubscriber = EmergencyTopicSubscriber(
+        store: settingsStore,
+        languageRepository: appLanguageRepository,
+        reporter: diagnosticReporter,
+        isReady: { Messaging.messaging().apnsToken != nil },
+        subscribe: { try await Messaging.messaging().subscribe(toTopic: $0) },
+        unsubscribe: { try await Messaging.messaging().unsubscribe(fromTopic: $0) },
+        logger: Self.makeTokenLogger()
+    )
     /// 화면 모드와 앱 언어. 앱 루트가 이 값으로 다시 그리고, 피처는 `AppPreferencesControlling` 으로 받는다.
     private(set) lazy var preferences = AppPreferences(
         store: settingsStore,
@@ -72,8 +105,13 @@ final class AppContainer {
         }
     )
 
+    /// Firebase 를 어디까지 켰는지. 진단·이벤트 싱크와 Messaging 연결을 이 값으로 고른다.
+    private let firebaseDecision: FirebaseBootstrap.Decision
     /// 테스트 호스트로 실행 중인지. 활성화 때 실제 서버를 부르지 않는다.
-    private let isRunningTests: Bool
+    private var isRunningTests: Bool {
+        firebaseDecision == .skipTests
+    }
+
     /// 앱 수명 동안 하나만 둔다. 설정(타임아웃 등)은 `APIClientFactory.makeSession()` 이 정한다.
     private let session: URLSession
     /// 기기 키-값 저장소(UserDefaults). 사용자 설정과 기기 기록을 둔다.
@@ -81,8 +119,7 @@ final class AppContainer {
 
     init(configuration: AppConfiguration) {
         // 이 컨테이너는 didFinishLaunching 보다 먼저 만들어진다. 싱크를 고르기 전에 초기화해야 한다.
-        let firebaseDecision = FirebaseBootstrap.configureIfAvailable()
-        isRunningTests = firebaseDecision == .skipTests
+        firebaseDecision = FirebaseBootstrap.configureIfAvailable()
 
         guard let bundleIdentifier = Bundle.main.bundleIdentifier else {
             preconditionFailure("번들 ID 가 없습니다. 로그 subsystem 을 정할 수 없습니다.")
@@ -100,7 +137,6 @@ final class AppContainer {
         // 원격 설정은 Firebase Remote Config 가 아니라 자체 서버의 `GET /v1/config` 를 쓴다(업데이트 정책·공지, `configRepository`).
         // 그 응답에는 기능 플래그가 없으므로 플래그는 코드에 선언한 기본값만 쓴다.
         featureFlags = DefaultFeatureFlagProvider()
-
         session = APIClientFactory.makeSession()
         apiClient = APIClientFactory.make(
             baseURL: configuration.apiBaseURL,
@@ -137,25 +173,50 @@ final class AppContainer {
             dateProvider: dates,
             reporter: reporter
         )
+        connectMessaging()
     }
 
-    /// 앱 언어를 바꾼 뒤 그 언어의 설정과 하루치를 받는다(하루치는 진행 중인 준비가 있으면 거기에 합류한다).
-    ///
-    /// 긴급 토픽(`emergency_<lang>`) 바꾸기는 푸시 작업에서 여기에 더한다.
+    /// 토큰 콜백과 APNs 토큰 등록 알림을 놓치지 않게 시작할 때 연결한다. APNs 토큰은 AppDelegate 가 넘긴다(swizzling 을 껐다).
+    /// Firebase 를 초기화하지 않았으면 `Messaging.messaging()` 을 부를 수 없어 연결하지 않는다.
+    private func connectMessaging() {
+        switch firebaseDecision {
+        case .configure, .configureMessagingOnly:
+            Messaging.messaging().delegate = emergencyTopicSubscriber
+            emergencyTopicSubscriber.observeAPNsTokenRegistration()
+        case .skipTests, .skipMissingConfigFile:
+            return
+        }
+    }
+
+    /// 앱 언어를 바꾼 뒤 그 언어의 설정과 하루치를 받고(하루치는 진행 중인 준비가 있으면 거기에 합류한다),
+    /// 긴급 토픽을 새 언어로 바꾼다.
     private func languageDidChange(to _: AppLanguage) {
         activationRefresher.refreshNow()
+        let subscriber = emergencyTopicSubscriber
+        Task { await subscriber.sync() }
     }
 
-    /// 기기 기도 기록. 기도를 남긴 뒤 할 일을 데코레이터에 건다.
-    private static func makePrayerRecordRepository(
-        store: any KeyValueStore,
-        reporter: any DiagnosticReporting
-    ) -> any PrayerRecordRepository {
-        ObservedPrayerRecordRepository(
-            base: LocalPrayerRecordRepository(store: store, reporter: reporter),
-            // 기도 알림 작업(D1)에서 그날 남은 알림을 지우도록 다시 예약한다.
-            didRecord: { _ in }
-        )
+    /// Debug 빌드에서만 FCM 토큰을 남긴다. 그 토큰으로 이 기기에만 시험 메시지를 보낸다
+    /// (토픽으로 보내면 실제 사용자에게 간다).
+    private static func makeTokenLogger() -> Logger? {
+        #if DEBUG
+            guard let bundleIdentifier = Bundle.main.bundleIdentifier else { return nil }
+            return Logger(subsystem: bundleIdentifier, category: LogCategory.push)
+        #else
+            return nil
+        #endif
+    }
+
+    /// 기도를 새로 남기면 기도 알림을 다시 예약하는 기도 기록. 연결이 빠지지 않았는지 테스트가 이 함수로 확인한다.
+    ///
+    /// 기록은 동기라 다시 예약은 기다리지 않고 메인 액터에서 시작한다.
+    static func reschedulingOnRecord(
+        base: any PrayerRecordRepository,
+        reminders: @escaping @MainActor () -> ReminderCoordinator?
+    ) -> ObservedPrayerRecordRepository {
+        ObservedPrayerRecordRepository(base: base) { _ in
+            Task { @MainActor in await reminders()?.reschedule() }
+        }
     }
 
     /// 사용자가 고른 언어가 없으면 기기 선호 언어(`Locale.preferredLanguages`)로 정한다.
@@ -211,6 +272,7 @@ final class AppContainer {
 private enum LogCategory {
     static let diagnostics = "Diagnostics"
     static let tracking = "Tracking"
+    static let push = "Push"
 }
 
 /// 시스템이 읽는 `UserDefaults.standard` 키.

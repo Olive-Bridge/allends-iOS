@@ -79,7 +79,28 @@ struct MyPrayerViewModelTests {
         #expect(viewModel.summary.allCountryCount == CountryCatalog.totalCount)
     }
 
-    private func makeViewModel(countries: StubCountryRepository = StubCountryRepository()) -> MyPrayerViewModel {
-        MyPrayerViewModel(prayerRecords: records, countryRepository: countries, dateProvider: dates, calendar: calendar)
+    @Test("나타날 때 알림 권한도 다시 읽어 iOS 설정에서 끈 것을 반영한다")
+    func load_reminderDenied_showsPermissionNotice() async {
+        let reminders = StubReminderController(authorization: .authorized)
+        let viewModel = makeViewModel(reminders: reminders)
+        await viewModel.load()
+        reminders.currentAuthorization = .denied
+
+        await viewModel.load()
+
+        #expect(viewModel.reminder.showsPermissionNotice)
+    }
+
+    private func makeViewModel(
+        countries: StubCountryRepository = StubCountryRepository(),
+        reminders: StubReminderController = StubReminderController()
+    ) -> MyPrayerViewModel {
+        MyPrayerViewModel(
+            prayerRecords: records,
+            countryRepository: countries,
+            dateProvider: dates,
+            reminders: reminders,
+            calendar: calendar
+        )
     }
 }

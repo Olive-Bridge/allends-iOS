@@ -3,6 +3,8 @@
 //  AllEnds
 //
 
+import FirebaseCore
+import FirebaseMessaging
 import UIKit
 import UserNotifications
 
@@ -15,12 +17,42 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     let router = AppRouter(gate: AllowAllDeepLinkGate())
 
     func application(
-        _: UIApplication,
+        _ application: UIApplication,
         didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         // 반환 전에 설정해야 콜드 스타트에서 탭한 알림도 didReceive 로 온다.
         UNUserNotificationCenter.current().delegate = self
+        // 긴급 푸시용 APNs 토큰. Firebase 를 초기화하지 않았으면(테스트·설정 파일 없음) 넘길 곳이 없어 받지 않는다.
+        // Firebase 는 AppContainer 가 이보다 먼저 초기화한다.
+        if Self.isMessagingAvailable {
+            application.registerForRemoteNotifications()
+        }
         return true
+    }
+
+    /// swizzling 을 껐으므로(`FirebaseAppDelegateProxyEnabled = NO`) APNs 토큰을 직접 넘긴다.
+    /// 그 뒤 긴급 토픽을 구독할 수 있으므로 `EmergencyTopicSubscriber` 에 알린다.
+    func application(_: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        guard Self.isMessagingAvailable else { return }
+        Messaging.messaging().apnsToken = deviceToken
+        NotificationCenter.default.post(name: EmergencyTopicSubscriber.apnsTokenDidRegister, object: nil)
+    }
+
+    /// 실패하면 긴급 푸시만 오지 않는다. 다음 실행에서 다시 등록한다.
+    /// 실기기에서는 entitlement·APNs 키 설정이 빠진 경우라 `EmergencyTopicSubscriber` 가 보고하게 알린다.
+    /// 시뮬레이터는 환경에 따라 원격 푸시를 지원하지 않아 실패가 흔하므로 보고하지 않는다.
+    func application(_: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) {
+        #if !targetEnvironment(simulator)
+            NotificationCenter.default.post(
+                name: EmergencyTopicSubscriber.apnsRegistrationDidFail,
+                object: nil,
+                userInfo: [EmergencyTopicSubscriber.apnsErrorCodeKey: (error as NSError).code]
+            )
+        #endif
+    }
+
+    private static var isMessagingAvailable: Bool {
+        FirebaseApp.app() != nil
     }
 }
 
@@ -31,7 +63,7 @@ extension AppDelegate: @MainActor UNUserNotificationCenterDelegate {
         _: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
-        guard let url = PushPayload.link(from: response.notification.request.content.userInfo) else { return }
+        guard let url = PushPayload.destination(from: response.notification.request.content.userInfo) else { return }
         router.handle(url)
     }
 
