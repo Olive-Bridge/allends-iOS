@@ -12,6 +12,7 @@ import Foundation
 import Networking
 import os
 import Persistence
+import Settings
 import Tracking
 
 /// 앱의 조립 지점(composition root).
@@ -68,6 +69,17 @@ final class AppContainer {
         store: settingsStore,
         reporter: diagnosticReporter
     )
+    /// 오류 신고(`POST /v1/reports`). 앱·기기 정보와 앱 언어를 붙이고, 마지막 전송 시각을 기기에 남긴다.
+    private(set) lazy var reportRepository: any ReportRepository = RemoteReportRepository(
+        client: apiClient,
+        settings: settingsStore,
+        device: Self.makeReportDevice(),
+        languages: appLanguageRepository,
+        now: { Date() },
+        reporter: diagnosticReporter
+    )
+    /// 신고 화면이 보냈다고 남기면 설정 화면이 토스트를 띄운다. 두 화면이 같은 값을 받는다.
+    let reportSentNotice = ReportSentNotice()
     /// 기기 현지의 오늘 날짜.
     let dateProvider: any CurrentDateProviding = SystemCurrentDateProvider()
     /// 업데이트 정책과 공지(`GET /v1/config`).

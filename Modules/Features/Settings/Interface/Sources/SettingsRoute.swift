@@ -13,4 +13,6 @@ public enum SettingsRoute: Route {
     case main
     /// 앱 언어 선택.
     case language
+    /// 오류 신고 작성.
+    case report
 }

@@ -12,7 +12,7 @@ import SwiftUI
 
 /// 설정 탭 첫 화면. 화면 모드, 언어, 지원, 정보.
 ///
-/// 화면 모드는 바로 앱 전체에 적용된다. 오류 신고는 아직 동작하지 않는다.
+/// 화면 모드는 바로 앱 전체에 적용된다. 오류 신고는 작성 화면을 열고, 보내고 돌아오면 토스트를 띄운다.
 public struct SettingsView: View {
     public init(viewModel: SettingsViewModel, router: any Routing) {
         _viewModel = State(initialValue: viewModel)
@@ -24,6 +24,7 @@ public struct SettingsView: View {
 
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
+    @State private var toast: AppToast?
 
     private var appearance: Binding<AppearanceMode> {
         Binding(get: { viewModel.appearance }, set: { viewModel.setAppearance($0) })
@@ -55,8 +56,9 @@ public struct SettingsView: View {
                 }
                 section(String(localized: "지원", bundle: .module)) {
                     card {
-                        // 신고 화면은 오류 신고 작업에서 붙인다.
-                        Button {} label: {
+                        Button {
+                            router.push(SettingsRoute.report)
+                        } label: {
                             row(
                                 String(localized: "오류 신고", bundle: .module),
                                 subtitle: String(localized: "앱 문제나 잘못된 정보를 알려주세요", bundle: .module)
@@ -92,7 +94,13 @@ public struct SettingsView: View {
         }
         .background(theme.colors.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .task { await viewModel.load() }
+        .appToast($toast)
+        .task {
+            if viewModel.takeReportSent() {
+                toast = .success(String(localized: "신고를 보냈어요. 고맙습니다.", bundle: .module))
+            }
+            await viewModel.load()
+        }
     }
 
     // MARK: - 행

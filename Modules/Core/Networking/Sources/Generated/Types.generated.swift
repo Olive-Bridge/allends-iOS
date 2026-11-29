@@ -38,6 +38,13 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/config`.
     /// - Remark: Generated from `#/paths//v1/config/get(getConfig)`.
     func getConfig(_ input: Operations.GetConfig.Input) async throws -> Operations.GetConfig.Output
+    /// Create Report
+    ///
+    /// Store a report. Limited per address and overall per day; over the limit is 429.
+    ///
+    /// - Remark: HTTP `POST /v1/reports`.
+    /// - Remark: Generated from `#/paths//v1/reports/post(createReport)`.
+    func createReport(_ input: Operations.CreateReport.Input) async throws -> Operations.CreateReport.Output
     /// Health
     ///
     /// - Remark: HTTP `GET /v1/health`.
@@ -102,6 +109,21 @@ extension APIProtocol {
         try await getConfig(Operations.GetConfig.Input(
             query: query,
             headers: headers
+        ))
+    }
+    /// Create Report
+    ///
+    /// Store a report. Limited per address and overall per day; over the limit is 429.
+    ///
+    /// - Remark: HTTP `POST /v1/reports`.
+    /// - Remark: Generated from `#/paths//v1/reports/post(createReport)`.
+    public func createReport(
+        headers: Operations.CreateReport.Input.Headers = .init(),
+        body: Operations.CreateReport.Input.Body
+    ) async throws -> Operations.CreateReport.Output {
+        try await createReport(Operations.CreateReport.Input(
+            headers: headers,
+            body: body
         ))
     }
     /// Health

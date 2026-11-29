@@ -20,6 +20,10 @@ struct SettingsDemoApp: App {
     @State private var router = Router()
     @State private var preferences = StubAppPreferences(language: .korean)
     private let config = StubConfigRepository(cached: DemoValue.config)
+    /// 신고는 늘 성공한다. 국가 목록은 비어 있어 나라 고르기에 안내 문구가 보인다.
+    private let reports = StubReportRepository(now: { Date() })
+    private let countries = StubCountryRepository()
+    private let reportSentNotice = ReportSentNotice()
 
     var body: some Scene {
         WindowGroup {
@@ -31,6 +35,16 @@ struct SettingsDemoApp: App {
                             settingsView
                         case .language:
                             LanguageSelectionView(viewModel: LanguageSelectionViewModel(preferences: preferences))
+                        case .report:
+                            ReportView(
+                                viewModel: ReportViewModel(
+                                    reportRepository: reports,
+                                    countryRepository: countries,
+                                    sentNotice: reportSentNotice,
+                                    now: { Date() }
+                                ),
+                                router: router
+                            )
                         }
                     }
             }
@@ -44,6 +58,7 @@ struct SettingsDemoApp: App {
             viewModel: SettingsViewModel(
                 appVersion: DemoValue.appVersion,
                 configRepository: config,
+                reportSentNotice: reportSentNotice,
                 preferences: preferences
             ),
             router: router

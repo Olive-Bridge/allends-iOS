@@ -22,6 +22,8 @@ enum ServerErrorCode: String, Sendable {
     case countryNotFound = "COUNTRY_NOT_FOUND"
     /// 세계 현황 원천과 캐시가 모두 없음(503).
     case upstreamUnavailable = "UPSTREAM_UNAVAILABLE"
+    /// 오류 신고를 너무 많이 보냄(429). Worker 의 IP 제한도 같은 코드를 쓴다.
+    case rateLimited = "RATE_LIMITED"
     /// 서버 내부 오류(500).
     case internalError = "INTERNAL_ERROR"
 

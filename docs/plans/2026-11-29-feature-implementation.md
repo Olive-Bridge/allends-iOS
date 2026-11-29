@@ -443,7 +443,7 @@
   - `Data/Tests/RemoteReportRepositoryTests.swift`
 - 변경:
   - `Scripts/openapi-sync.sh` → `Scripts/openapi-generate.sh`
-  - `submit(_ draft:) async throws(ReportError)` 의 에러는 `invalid`, `rateLimited(retryAfter:)`, `network`, `server`. 매핑은 `ServerErrorCode` 를 쓴다.
+  - `submit(_ draft:) async throws(ReportError)` 의 에러는 `invalid`, `rateLimited`, `network`, `server`. 매핑은 `ServerErrorCode` 를 쓴다. 서버는 429 에 `Retry-After` 를 보내지만 생성 클라이언트의 default 응답은 헤더를 내주지 않아 값을 싣지 않는다(재시도 간격은 앱 쿨다운 60초가 맡는다).
   - 기기 정보는 App 이 주입한다: `utsname.machine`, `UIDevice.systemVersion`, `CFBundleShortVersionString`
   - 마지막 전송 시각은 `KeyValueStore`(`lastReportSentAt`)에 둔다.
 - 검증: `StubAPI` 로 성공·422·429·네트워크 실패 매핑 테스트
