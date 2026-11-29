@@ -15,7 +15,22 @@ struct ReminderViewModelTests {
         try #require(ReminderTime(hour: hour, minute: minute))
     }
 
-    private let disabled = ReminderSettings(isEnabled: false, times: ReminderSettings.defaultTimes)
+    private let disabled = ReminderSettings(isEnabled: false, times: ReminderSettings.sampleTimes)
+
+    /// 꽉 찬 표본 설정(7:00, 12:30, 21:00)에 지금 시각을 정해 둔 뷰 모델.
+    private func makeViewModel(
+        _ controller: StubReminderController = StubReminderController(),
+        revertDelay: @escaping @MainActor () async throws -> Void = {},
+        now: ReminderTime? = nil
+    ) throws -> ReminderViewModel {
+        let now = try now ?? time(14, 37)
+        return ReminderViewModel(controller: controller, revertDelay: revertDelay, currentTime: { now })
+    }
+
+    /// 이른 순서로 `index` 번째 행의 식별자.
+    private func rowID(_ viewModel: ReminderViewModel, _ index: Int) throws -> Int {
+        try #require(viewModel.rows.indices.contains(index) ? viewModel.rows[index].id : nil)
+    }
 
     @Test("켤 때 권한을 묻지 않았으면 묻고 저장한다")
     func setEnabled_notDetermined_requestsAndSaves() async {
@@ -71,61 +86,82 @@ struct ReminderViewModelTests {
         #expect(!viewModel.showsPermissionNotice)
     }
 
-    @Test("시각을 더하면 저장하고 다시 예약하게 한다")
-    func addTime_savesSettings() async throws {
-        let controller = try StubReminderController(settings: ReminderSettings(isEnabled: true, times: [time(7, 0)]))
-        let viewModel = ReminderViewModel(controller: controller)
-
-        let expected = try [time(7, 0), time(6, 0)]
+    @Test("시각을 더하면 지금 시각을 이른 순서 자리에 저장한다")
+    func addTime_now_savesSorted() async throws {
+        let controller = try StubReminderController(settings: ReminderSettings(isEnabled: true, times: [time(21, 0)]))
+        let viewModel = try makeViewModel(controller, now: time(14, 37))
 
         await viewModel.addTime()
 
-        #expect(controller.updates.last?.times == expected)
+        #expect(try controller.updates.last?.times == [time(14, 37), time(21, 0)])
+    }
+
+    @Test("지금 시각이 이미 있으면 1시간 뒤를 더한다")
+    func addTime_nowTaken_addsHourLater() async throws {
+        let controller = try StubReminderController(settings: ReminderSettings(isEnabled: true, times: [time(14, 0)]))
+        let viewModel = try makeViewModel(controller, now: time(14, 0))
+
+        await viewModel.addTime()
+
+        #expect(try viewModel.rows.map(\.time) == [time(14, 0), time(15, 0)])
     }
 
     @Test("3개가 꽉 차 있으면 더하지 않고 저장하지 않는다")
-    func addTime_full_noUpdate() async {
+    func addTime_full_noUpdate() async throws {
         let controller = StubReminderController()
-        let viewModel = ReminderViewModel(controller: controller)
+        let viewModel = try makeViewModel(controller)
 
         await viewModel.addTime()
 
-        #expect(viewModel.settings.times.count == ReminderSettings.maximumTimeCount)
+        #expect(viewModel.rows.count == ReminderSettings.maximumTimeCount)
         #expect(controller.updates.isEmpty)
     }
 
     @Test("시각을 지우면 저장한다")
     func removeTime_savesSettings() async throws {
         let controller = StubReminderController()
-        let viewModel = ReminderViewModel(controller: controller)
+        let viewModel = try makeViewModel(controller)
 
-        let expected = try [time(12, 30), time(21, 0)]
+        try await viewModel.removeTime(ofRow: rowID(viewModel, 0))
 
-        await viewModel.removeTime(at: 0)
+        #expect(try controller.updates.last?.times == [time(12, 30), time(21, 0)])
+    }
 
-        #expect(controller.updates.last?.times == expected)
+    @Test("시각을 바꾸면 이른 순서로 다시 놓고 행은 식별자를 지킨다")
+    func setTime_later_movesRowKeepingID() async throws {
+        let controller = StubReminderController()
+        let viewModel = try makeViewModel(controller)
+        let moved = try rowID(viewModel, 0)
+
+        try await viewModel.setTime(time(22, 0), forRow: moved)
+
+        #expect(try viewModel.rows.map(\.time) == [time(12, 30), time(21, 0), time(22, 0)])
+        #expect(viewModel.rows.last?.id == moved)
+        #expect(try controller.updates.last?.times == [time(12, 30), time(21, 0), time(22, 0)])
     }
 
     @Test("다른 행과 같은 시각으로는 바꾸지 않는다")
     func setTime_duplicate_ignored() async throws {
         let controller = StubReminderController()
-        let viewModel = ReminderViewModel(controller: controller)
+        let viewModel = try makeViewModel(controller)
 
-        try await viewModel.setTime(time(7, 0), at: 1)
+        try await viewModel.setTime(time(7, 0), forRow: rowID(viewModel, 1))
 
-        #expect(viewModel.settings == .default)
+        #expect(viewModel.settings == .sampleFull)
         #expect(controller.updates.isEmpty)
     }
 
     @Test("같은 시각으로 바꾸려 하면 기다린 뒤 그 행만 되돌린다")
     func setTime_duplicate_revertsThatRowAfterDelay() async throws {
-        let viewModel = ReminderViewModel(controller: StubReminderController(), revertDelay: {})
+        let viewModel = try makeViewModel()
+        let rejected = try rowID(viewModel, 1)
+        let other = try rowID(viewModel, 0)
 
-        try await viewModel.setTime(time(7, 0), at: 1)
+        try await viewModel.setTime(time(7, 0), forRow: rejected)
         await viewModel.lastRevert?.value
 
-        #expect(viewModel.revision(at: 1) == 1)
-        #expect(viewModel.revision(at: 0) == 0)
+        #expect(viewModel.revision(of: rejected) == 1)
+        #expect(viewModel.revision(of: other) == 0)
     }
 
     /// 시계 없이 테스트가 풀어 줄 때까지(또는 취소될 때까지) 기다리는 되돌리기 지연.
@@ -148,76 +184,66 @@ struct ReminderViewModelTests {
     @Test("기다리는 동안 같은 행에 새 값이 오면 되돌리지 않고 새 값을 저장한다", .timeLimit(.minutes(1)))
     func setTime_duplicateThenNewValue_cancelsRevert() async throws {
         let controller = StubReminderController()
-        let viewModel = ReminderViewModel(controller: controller, revertDelay: makeGate().delay)
+        let viewModel = try makeViewModel(controller, revertDelay: makeGate().delay)
+        let row = try rowID(viewModel, 0)
         let picked = try time(21, 30)
 
-        try await viewModel.setTime(time(21, 0), at: 0)
-        await viewModel.setTime(picked, at: 0)
+        try await viewModel.setTime(time(21, 0), forRow: row)
+        await viewModel.setTime(picked, forRow: row)
         await viewModel.lastRevert?.value
 
-        #expect(viewModel.revision(at: 0) == 0)
-        #expect(controller.updates.last?.times.first == picked)
+        #expect(viewModel.revision(of: row) == 0)
+        #expect(controller.updates.last?.times.contains(picked) == true)
     }
 
     @Test("중복을 지나 원래 시각으로 돌아오면 되돌리지 않고 저장하지 않는다", .timeLimit(.minutes(1)))
     func setTime_duplicateThenOriginal_cancelsRevert() async throws {
         let controller = StubReminderController()
-        let viewModel = ReminderViewModel(controller: controller, revertDelay: makeGate().delay)
+        let viewModel = try makeViewModel(controller, revertDelay: makeGate().delay)
+        let row = try rowID(viewModel, 0)
 
-        try await viewModel.setTime(time(12, 30), at: 0)
-        try await viewModel.setTime(time(7, 0), at: 0)
+        try await viewModel.setTime(time(12, 30), forRow: row)
+        try await viewModel.setTime(time(7, 0), forRow: row)
         await viewModel.lastRevert?.value
 
-        #expect(viewModel.revision(at: 0) == 0)
+        #expect(viewModel.revision(of: row) == 0)
         #expect(controller.updates.isEmpty)
     }
 
-    @Test("다른 행을 바꿔도 기다리던 행의 되돌리기는 남는다", .timeLimit(.minutes(1)))
+    @Test("다른 행을 바꿔 순서가 달라져도 기다리던 행의 되돌리기는 그 행에 남는다", .timeLimit(.minutes(1)))
     func setTime_otherRow_keepsPendingRevert() async throws {
         let gate = makeGate()
-        let viewModel = ReminderViewModel(controller: StubReminderController(), revertDelay: gate.delay)
+        let viewModel = try makeViewModel(revertDelay: gate.delay)
+        let waiting = try rowID(viewModel, 1)
 
-        try await viewModel.setTime(time(7, 0), at: 1)
-        try await viewModel.setTime(time(8, 0), at: 0)
+        try await viewModel.setTime(time(7, 0), forRow: waiting)
+        try await viewModel.setTime(time(23, 0), forRow: rowID(viewModel, 0))
         gate.release()
         await viewModel.lastRevert?.value
 
-        #expect(viewModel.revision(at: 1) == 1)
+        #expect(viewModel.revision(of: waiting) == 1)
     }
 
-    @Test("되돌린 행이 있을 때 앞 행을 지우면 밀려 온 행이 그 횟수를 물려받지 않는다")
-    func removeTime_afterRevert_resetsRevisions() async throws {
-        let viewModel = ReminderViewModel(controller: StubReminderController(), revertDelay: {})
-        try await viewModel.setTime(time(7, 0), at: 1)
-        await viewModel.lastRevert?.value
-        try #require(viewModel.revision(at: 1) == 1)
-
-        await viewModel.removeTime(at: 0)
-
-        #expect(viewModel.revision(at: 1) == 0)
-    }
-
-    @Test("행을 지우면 기다리던 되돌리기를 취소한다", .timeLimit(.minutes(1)))
+    @Test("행을 지우면 그 행의 기다리던 되돌리기를 취소한다", .timeLimit(.minutes(1)))
     func removeTime_cancelsPendingRevert() async throws {
-        let viewModel = ReminderViewModel(controller: StubReminderController(), revertDelay: makeGate().delay)
-        try await viewModel.setTime(time(7, 0), at: 2)
+        let viewModel = try makeViewModel(revertDelay: makeGate().delay)
+        let removed = try rowID(viewModel, 2)
+        try await viewModel.setTime(time(7, 0), forRow: removed)
 
-        await viewModel.removeTime(at: 0)
+        await viewModel.removeTime(ofRow: removed)
         await viewModel.lastRevert?.value
 
-        #expect(viewModel.revision(at: 2) == 0)
-        #expect(viewModel.revision(at: 1) == 0)
+        #expect(viewModel.revision(of: removed) == 0)
+        #expect(viewModel.rows.count == 2)
     }
 
-    @Test("시각을 바꾸면 그 자리에 저장한다")
-    func setTime_new_savesAtIndex() async throws {
-        let controller = StubReminderController()
-        let viewModel = ReminderViewModel(controller: controller)
+    @Test("다시 읽어도 시각이 같으면 행 식별자를 지킨다")
+    func load_sameTimes_keepsRowIDs() async throws {
+        let viewModel = try makeViewModel()
+        let before = viewModel.rows.map(\.id)
 
-        let picked = try time(8, 15)
+        await viewModel.load()
 
-        await viewModel.setTime(picked, at: 0)
-
-        #expect(controller.updates.last?.times.first == picked)
+        #expect(viewModel.rows.map(\.id) == before)
     }
 }

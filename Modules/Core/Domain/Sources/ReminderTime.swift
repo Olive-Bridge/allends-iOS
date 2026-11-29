@@ -39,6 +39,15 @@ public struct ReminderTime: Hashable, Comparable, Codable, Sendable {
         self = time
     }
 
+    /// 하루의 시간 수.
+    public static let hoursPerDay = Range.hours.count
+
+    /// `hours` 시간 뒤의 같은 분. 자정을 넘으면 다음 날로 넘기지 않고 0시부터 센다.
+    public func adding(hours: Int) -> ReminderTime {
+        let hour = ((hour + hours) % Self.hoursPerDay + Self.hoursPerDay) % Self.hoursPerDay
+        return .fixed(hour: hour, minute: minute)
+    }
+
     public static func < (lhs: ReminderTime, rhs: ReminderTime) -> Bool {
         (lhs.hour, lhs.minute) < (rhs.hour, rhs.minute)
     }

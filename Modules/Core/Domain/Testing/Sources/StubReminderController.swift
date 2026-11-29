@@ -18,7 +18,7 @@ public final class StubReminderController: ReminderControlling {
     public private(set) var updates: [ReminderSettings] = []
 
     public init(
-        settings: ReminderSettings = .default,
+        settings: ReminderSettings = .sampleFull,
         authorization: ReminderAuthorization = .authorized,
         grantsOnRequest: Bool = true
     ) {

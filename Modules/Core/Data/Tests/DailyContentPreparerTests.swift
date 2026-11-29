@@ -33,7 +33,7 @@ struct DailyContentPreparerTests {
     func prepare_tomorrowBeyondUTCRange_skipsRequest() async throws {
         let api = StubAPI(today: Self.todayHandler(tomorrow: .country("JP")), country: { _ in Self.detailOK() })
         // 한국 오전 9시 전: 현지는 11-28, UTC 는 아직 11-27 이라 서버는 11-28 까지만 받는다.
-        let preparer = try makePreparer(api: api, utcToday: #require(LocalDate(year: 2026, month: 11, day: 27)))
+        let preparer = try makePreparer(api: api, utcToday: RepositoryTestSupport.today().adding(days: -1))
 
         await preparer.prepare(language: .korean)
 

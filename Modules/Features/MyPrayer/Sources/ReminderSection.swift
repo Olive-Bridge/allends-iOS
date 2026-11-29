@@ -40,27 +40,35 @@ struct ReminderSection: View {
                     .padding(.horizontal, theme.spacing(\.lg))
                     .padding(.vertical, theme.spacing(\.md))
                 if viewModel.showsPermissionNotice {
-                    divider
-                    permissionNotice
-                } else if viewModel.settings.isEnabled {
-                    // 같은 시각은 두 번 있을 수 없지만 시각을 바꾸면 값이 달라지므로 자리(순서)로 행을 가린다.
-                    ForEach(Array(viewModel.settings.times.enumerated()), id: \.offset) { index, time in
+                    VStack(spacing: 0) {
                         divider
-                        timeRow(time: time, index: index)
-                            // 같은 시각을 골라 거절되면 그 행만 새로 만들어 저장된 시각으로 되돌린다.
-                            .id(RowID(index: index, revision: viewModel.revision(at: index)))
+                        permissionNotice
                     }
-                    divider
-                    addButton
+                    .transition(.rowAppearance)
+                } else if viewModel.settings.isEnabled {
+                    VStack(spacing: 0) {
+                        // 행은 이른 순서로 놓이고 고정 식별자로 가린다. 시각을 바꿔 순서가 달라지면 그 행이 자리를 옮긴다.
+                        ForEach(viewModel.rows) { row in
+                            VStack(spacing: 0) {
+                                divider
+                                timeRow(row)
+                                    // 같은 시각을 골라 거절되면 그 행만 새로 만들어 저장된 시각으로 되돌린다.
+                                    .id(viewModel.revision(of: row.id))
+                            }
+                            .transition(.rowAppearance)
+                        }
+                        divider
+                        addButton
+                    }
+                    .transition(.rowAppearance)
                 }
             }
             .background(
                 theme.colors.surface,
                 in: RoundedRectangle(cornerRadius: Layout.cornerRadius, style: .continuous)
             )
-            // 바꾸기는 저장소를 거쳐 비동기로 끝나므로 값이 바뀔 때 애니메이션을 건다.
-            .animation(.default, value: viewModel.settings)
-            .animation(.default, value: viewModel.authorization)
+            // 행이 나타나고 사라지는 동안 카드 밖으로 그려지지 않게 자른다.
+            .clipShape(RoundedRectangle(cornerRadius: Layout.cornerRadius, style: .continuous))
             Text(
                 String(
                     localized: "알림을 받고도 기도하지 못했다면 다음 알림 시간에 다시 알려드려요. 기도하면 그날 남은 알림은 울리지 않아요.",
@@ -92,18 +100,18 @@ struct ReminderSection: View {
         .padding(.vertical, theme.spacing(\.xs))
     }
 
-    private func timeRow(time: ReminderTime, index: Int) -> some View {
+    private func timeRow(_ row: ReminderViewModel.Row) -> some View {
         HStack {
             DatePicker(
                 String(localized: "알림 시간", bundle: .localizedModule),
-                selection: dateBinding(for: time, at: index),
+                selection: dateBinding(for: row),
                 displayedComponents: .hourAndMinute
             )
             .datePickerStyle(.compact)
             .labelsHidden()
             Spacer()
             Button {
-                Task { await viewModel.removeTime(at: index) }
+                Task { await viewModel.removeTime(ofRow: row.id) }
             } label: {
                 Image(.remove)
                     .font(.title3)
@@ -142,25 +150,30 @@ struct ReminderSection: View {
     }
 
     /// `DatePicker` 는 `Date` 를 다루므로 시·분과 오늘 날짜를 오간다.
-    private func dateBinding(for time: ReminderTime, at index: Int) -> Binding<Date> {
+    private func dateBinding(for row: ReminderViewModel.Row) -> Binding<Date> {
         Binding {
-            calendar.date(from: DateComponents(hour: time.hour, minute: time.minute)) ?? .now
+            calendar.date(from: DateComponents(hour: row.time.hour, minute: row.time.minute)) ?? .now
         } set: { date in
             let components = calendar.dateComponents([.hour, .minute], from: date)
             guard let picked = ReminderTime(hour: components.hour ?? 0, minute: components.minute ?? 0) else { return }
-            Task { await viewModel.setTime(picked, at: index) }
+            Task { await viewModel.setTime(picked, forRow: row.id) }
         }
     }
 }
 
-/// 시각 행의 식별자. 자리와 거절 횟수로 정한다.
-private struct RowID: Hashable {
-    let index: Int
-    let revision: Int
+private extension AnyTransition {
+    /// 알림 행이 나타나고 사라질 때. 위에서 살짝 내려오며 나타나고, 사라질 때는 흐려지기만 한다.
+    static var rowAppearance: AnyTransition {
+        .asymmetric(
+            insertion: .opacity.combined(with: .offset(y: -Layout.rowInsertionOffset)),
+            removal: .opacity
+        )
+    }
 }
 
 private enum Layout {
     static let cornerRadius: CGFloat = 14
+    static let rowInsertionOffset: CGFloat = 8
     static let addHeight: CGFloat = 48
     static let dividerHeight: CGFloat = 1
 }

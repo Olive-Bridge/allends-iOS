@@ -67,6 +67,9 @@ private struct MyPrayerContent: View {
             }
             .appScreenPadding()
             .appReadableWidth()
+            // 알림 행이 늘고 줄면 섹션 아래 문구까지 함께 움직이도록 열 전체에 건다.
+            // 바꾸기는 저장소를 거쳐 비동기로 끝나므로 값이 바뀔 때 애니메이션을 건다.
+            .animation(.appSpring(), value: reminder.sectionLayout)
         }
         .background(theme.colors.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
