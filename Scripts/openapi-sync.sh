@@ -64,6 +64,7 @@ OPERATION_IDS = {
     ("/v1/world", "get"): "getWorld",
     ("/v1/config", "get"): "getConfig",
     ("/v1/health", "get"): "getHealth",
+    ("/v1/reports", "post"): "createReport",
 }
 PRIVATE_PREFIXES = ("/v1/admin", "/v1/internal")
 

@@ -13,6 +13,7 @@ import Testing
 @Suite("SettingsViewModel")
 struct SettingsViewModelTests {
     private let preferences = StubAppPreferences(appearance: .system, language: .korean)
+    private let sentNotice = ReportSentNotice()
 
     @Test("화면 모드를 바꾸면 앱 설정에 쓴다")
     func setAppearance_writesPreferences() {
@@ -50,7 +51,27 @@ struct SettingsViewModelTests {
         #expect(viewModel.selection == .spanish)
     }
 
+    @Test("신고 화면이 보냈다고 남기면 한 번만 알린다")
+    func takeReportSent_afterPost_isTrueOnce() {
+        let viewModel = makeViewModel()
+
+        sentNotice.post()
+
+        #expect(viewModel.takeReportSent())
+        #expect(!viewModel.takeReportSent())
+    }
+
+    @Test("보낸 신고가 없으면 알리지 않는다")
+    func takeReportSent_nothingPosted_isFalse() {
+        #expect(!makeViewModel().takeReportSent())
+    }
+
     private func makeViewModel(config: StubConfigRepository = StubConfigRepository()) -> SettingsViewModel {
-        SettingsViewModel(appVersion: "1.0.0", configRepository: config, preferences: preferences)
+        SettingsViewModel(
+            appVersion: "1.0.0",
+            configRepository: config,
+            reportSentNotice: sentNotice,
+            preferences: preferences
+        )
     }
 }

@@ -19,6 +19,7 @@ final class StubAPI: APIProtocol {
     private let country: Handler<Operations.GetCountry.Input, Operations.GetCountry.Output>?
     private let world: Handler<Operations.GetWorld.Input, Operations.GetWorld.Output>?
     private let config: Handler<Operations.GetConfig.Input, Operations.GetConfig.Output>?
+    private let report: Handler<Operations.CreateReport.Input, Operations.CreateReport.Output>?
     private let calls = OSAllocatedUnfairLock<[Call]>(initialState: [])
 
     enum Call: Equatable, Sendable {
@@ -27,6 +28,7 @@ final class StubAPI: APIProtocol {
         case getCountry(iso2: String, lang: String)
         case getWorld
         case getConfig
+        case createReport
     }
 
     init(
@@ -34,13 +36,15 @@ final class StubAPI: APIProtocol {
         countries: Handler<Operations.ListCountries.Input, Operations.ListCountries.Output>? = nil,
         country: Handler<Operations.GetCountry.Input, Operations.GetCountry.Output>? = nil,
         world: Handler<Operations.GetWorld.Input, Operations.GetWorld.Output>? = nil,
-        config: Handler<Operations.GetConfig.Input, Operations.GetConfig.Output>? = nil
+        config: Handler<Operations.GetConfig.Input, Operations.GetConfig.Output>? = nil,
+        report: Handler<Operations.CreateReport.Input, Operations.CreateReport.Output>? = nil
     ) {
         self.today = today
         self.countries = countries
         self.country = country
         self.world = world
         self.config = config
+        self.report = report
     }
 
     /// 불린 순서대로의 호출.
@@ -66,6 +70,10 @@ final class StubAPI: APIProtocol {
 
     func getConfig(_ input: Operations.GetConfig.Input) async throws -> Operations.GetConfig.Output {
         try await handle(config, input, call: .getConfig)
+    }
+
+    func createReport(_ input: Operations.CreateReport.Input) async throws -> Operations.CreateReport.Output {
+        try await handle(report, input, call: .createReport)
     }
 
     func getHealth(_: Operations.GetHealth.Input) async throws -> Operations.GetHealth.Output {

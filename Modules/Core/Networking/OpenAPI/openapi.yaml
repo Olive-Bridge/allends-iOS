@@ -123,6 +123,28 @@ paths:
                 $ref: '#/components/schemas/ConfigResponse'
         default:
           $ref: '#/components/responses/Error'
+  /v1/reports:
+    post:
+      tags:
+      - public
+      summary: Create Report
+      description: Store a report. Limited per address and overall per day; over the limit is 429.
+      operationId: createReport
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCreated'
+        default:
+          $ref: '#/components/responses/Error'
   /v1/health:
     get:
       tags:
@@ -419,6 +441,57 @@ components:
       - key
       - pct
       title: ReligionShareOut
+    ReportCategory:
+      type: string
+      enum:
+      - app_problem
+      - wrong_info
+      title: ReportCategory
+    ReportCreated:
+      properties:
+        id:
+          type: integer
+          title: Id
+      type: object
+      required:
+      - id
+      title: ReportCreated
+    ReportIn:
+      properties:
+        category:
+          $ref: '#/components/schemas/ReportCategory'
+        iso2:
+          type: string
+          pattern: ^[A-Z]{2}$
+          title: Iso2
+        body:
+          type: string
+          title: Body
+        app_version:
+          type: string
+          maxLength: 32
+          pattern: ^[0-9]+\.[0-9]+\.[0-9]+$
+          title: App Version
+        os_version:
+          type: string
+          pattern: ^[0-9.]{1,20}$
+          title: Os Version
+        device_model:
+          type: string
+          pattern: ^[A-Za-z0-9,]{1,40}$
+          title: Device Model
+        lang:
+          $ref: '#/components/schemas/Lang'
+      additionalProperties: false
+      type: object
+      required:
+      - category
+      - body
+      - app_version
+      - os_version
+      - device_model
+      - lang
+      title: ReportIn
     StatsOut:
       properties:
         population:

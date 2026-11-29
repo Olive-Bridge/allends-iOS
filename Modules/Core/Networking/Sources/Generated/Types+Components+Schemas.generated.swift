@@ -499,6 +499,119 @@ extension Components {
                 case pct
             }
         }
+        /// - Remark: Generated from `#/components/schemas/ReportCategory`.
+        @frozen public enum ReportCategory: String, Codable, Hashable, Sendable, CaseIterable {
+            case appProblem = "app_problem"
+            case wrongInfo = "wrong_info"
+        }
+        /// - Remark: Generated from `#/components/schemas/ReportCreated`.
+        public struct ReportCreated: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ReportCreated/id`.
+            public var id: Swift.Int
+            /// Creates a new `ReportCreated`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            public init(id: Swift.Int) {
+                self.id = id
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ReportIn`.
+        public struct ReportIn: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ReportIn/category`.
+            public var category: Components.Schemas.ReportCategory
+            /// - Remark: Generated from `#/components/schemas/ReportIn/iso2`.
+            public var iso2: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ReportIn/body`.
+            public var body: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ReportIn/app_version`.
+            public var appVersion: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ReportIn/os_version`.
+            public var osVersion: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ReportIn/device_model`.
+            public var deviceModel: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ReportIn/lang`.
+            public var lang: Components.Schemas.Lang
+            /// Creates a new `ReportIn`.
+            ///
+            /// - Parameters:
+            ///   - category:
+            ///   - iso2:
+            ///   - body:
+            ///   - appVersion:
+            ///   - osVersion:
+            ///   - deviceModel:
+            ///   - lang:
+            public init(
+                category: Components.Schemas.ReportCategory,
+                iso2: Swift.String? = nil,
+                body: Swift.String,
+                appVersion: Swift.String,
+                osVersion: Swift.String,
+                deviceModel: Swift.String,
+                lang: Components.Schemas.Lang
+            ) {
+                self.category = category
+                self.iso2 = iso2
+                self.body = body
+                self.appVersion = appVersion
+                self.osVersion = osVersion
+                self.deviceModel = deviceModel
+                self.lang = lang
+            }
+            public enum CodingKeys: String, CodingKey {
+                case category
+                case iso2
+                case body
+                case appVersion = "app_version"
+                case osVersion = "os_version"
+                case deviceModel = "device_model"
+                case lang
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.category = try container.decode(
+                    Components.Schemas.ReportCategory.self,
+                    forKey: .category
+                )
+                self.iso2 = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .iso2
+                )
+                self.body = try container.decode(
+                    Swift.String.self,
+                    forKey: .body
+                )
+                self.appVersion = try container.decode(
+                    Swift.String.self,
+                    forKey: .appVersion
+                )
+                self.osVersion = try container.decode(
+                    Swift.String.self,
+                    forKey: .osVersion
+                )
+                self.deviceModel = try container.decode(
+                    Swift.String.self,
+                    forKey: .deviceModel
+                )
+                self.lang = try container.decode(
+                    Components.Schemas.Lang.self,
+                    forKey: .lang
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "category",
+                    "iso2",
+                    "body",
+                    "app_version",
+                    "os_version",
+                    "device_model",
+                    "lang"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/StatsOut`.
         public struct StatsOut: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/StatsOut/population`.
