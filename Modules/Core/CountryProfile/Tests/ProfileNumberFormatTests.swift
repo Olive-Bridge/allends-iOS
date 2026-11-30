@@ -33,9 +33,9 @@ struct ProfileNumberFormatTests {
     func count_10만미만_그대로() {
         #expect(ProfileNumberFormat.count(13, locale: korean) == "13")
         #expect(ProfileNumberFormat.count(7260, locale: korean) == "7,260")
-        #expect(ProfileNumberFormat.count(16_420, locale: korean) == "16,420")
-        #expect(ProfileNumberFormat.count(99_999, locale: korean) == "99,999")
-        #expect(ProfileNumberFormat.count(16_420, locale: Locale(identifier: "en")) == "16,420")
+        #expect(ProfileNumberFormat.count(16420, locale: korean) == "16,420")
+        #expect(ProfileNumberFormat.count(99999, locale: korean) == "99,999")
+        #expect(ProfileNumberFormat.count(16420, locale: Locale(identifier: "en")) == "16,420")
     }
 
     @Test("10만 이상은 만·억 단위로 줄인다")
