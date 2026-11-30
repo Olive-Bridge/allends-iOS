@@ -17,6 +17,7 @@ struct CardRowBackground: View {
     let fill: KeyPath<ColorTokens, Color>
 
     @Environment(\.theme) private var theme
+    @WorldScreenMargin private var screenMargin
 
     var body: some View {
         UnevenRoundedRectangle(
@@ -32,7 +33,7 @@ struct CardRowBackground: View {
                 theme.colors.separator.frame(height: Layout.separatorHeight)
             }
         }
-        .padding(.leading, theme.metrics.spacing.screenHorizontal)
+        .padding(.leading, screenMargin)
         .padding(.trailing, WorldListLayout.cardTrailing)
     }
 }

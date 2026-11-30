@@ -15,6 +15,7 @@ struct CountryListView: View {
     let onPin: (String) -> Void
 
     @Environment(\.theme) private var theme
+    @WorldScreenMargin private var screenMargin
 
     var body: some View {
         ForEach(sections) { section in
@@ -32,7 +33,7 @@ struct CountryListView: View {
                         onOpen: { onOpen(iso2) },
                         onTogglePin: { onPin(iso2) }
                     )
-                    .listRowInsets(WorldListLayout.rowInsets)
+                    .listRowInsets(WorldListLayout.rowInsets(screen: screenMargin))
                     .listRowSeparator(.hidden)
                     .listRowBackground(
                         CardRowBackground(

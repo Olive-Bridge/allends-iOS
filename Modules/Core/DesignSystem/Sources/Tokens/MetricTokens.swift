@@ -48,6 +48,11 @@ public struct SpacingTokens {
     ///
     /// 화면이 넓어지면 여백도 함께 늘어나야 콘텐츠가 가장자리에 붙지 않는다.
     public var screenHorizontalRegular: CGFloat
+
+    /// 가로 크기 등급에 맞는 화면 좌우 여백. `appScreenPadding()` 을 쓸 수 없는 곳(`List` 행 여백 등)에서 같은 값을 얻는다.
+    public func screenHorizontal(for sizeClass: UserInterfaceSizeClass?) -> CGFloat {
+        sizeClass == .regular ? screenHorizontalRegular : screenHorizontal
+    }
 }
 
 public struct RadiusTokens {

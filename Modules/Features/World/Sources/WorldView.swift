@@ -29,6 +29,7 @@ public struct WorldView: View {
 
     @Environment(\.theme) private var theme
     @Environment(\.locale) private var locale
+    @WorldScreenMargin private var screenMargin
     @State private var query = ""
     @State private var filter = ContinentFilter.all
     @State private var isEditingPinned = false
@@ -158,7 +159,7 @@ public struct WorldView: View {
                 }
             }
             .padding(.top, theme.spacing(\.sm))
-            .listRowInsets(Self.headerInsets)
+            .listRowInsets(WorldListLayout.screenInsets(screen: screenMargin))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
@@ -203,7 +204,7 @@ public struct WorldView: View {
                 .tint(theme.colors.accent)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, theme.spacing(\.lg))
-                .listRowInsets(WorldListLayout.rowInsets)
+                .listRowInsets(WorldListLayout.rowInsets(screen: screenMargin))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         }
@@ -212,7 +213,7 @@ public struct WorldView: View {
     private var countriesFailed: some View {
         Section {
             AppStatusView.offline { Task { await viewModel.load() } }
-                .listRowInsets(WorldListLayout.rowInsets)
+                .listRowInsets(WorldListLayout.rowInsets(screen: screenMargin))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         }
@@ -224,7 +225,7 @@ public struct WorldView: View {
                 .appText(\.bodyMedium, color: \.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, theme.spacing(\.lg))
-                .listRowInsets(WorldListLayout.rowInsets)
+                .listRowInsets(WorldListLayout.rowInsets(screen: screenMargin))
                 .listRowSeparator(.hidden)
                 .listRowBackground(CardRowBackground(isFirst: true, isLast: true, fill: \.surface))
         }
@@ -237,7 +238,7 @@ public struct WorldView: View {
                 .foregroundStyle(theme.colors.textSecondary)
                 .tint(theme.colors.accent)
                 .padding(.vertical, theme.spacing(\.lg))
-                .listRowInsets(Self.headerInsets)
+                .listRowInsets(WorldListLayout.screenInsets(screen: screenMargin))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         }
@@ -268,14 +269,6 @@ public struct WorldView: View {
     private func unpin(_ iso2: String) {
         withAnimation { viewModel.unpin(iso2) }
     }
-
-    /// 머리 영역은 화면 폭을 다 쓴다.
-    private static let headerInsets = EdgeInsets(
-        top: 0,
-        leading: WorldListLayout.screenHorizontal,
-        bottom: 0,
-        trailing: WorldListLayout.screenHorizontal
-    )
 
     /// 보이는 고정 목록의 위치를 전체 고정 목록의 위치로 바꿔 옮긴다.
     /// - Parameter visible: 본문에서 구한 보이는 고정 목록. 국가명을 다시 찾지 않도록 넘겨받는다.
