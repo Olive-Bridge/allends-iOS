@@ -38,12 +38,16 @@ private struct MyPrayerContent: View {
 
     @Environment(\.theme) private var theme
 
+    /// 제목 위의 오늘 날짜("11월 27일 금요일"). 자정이 지나면 `onDeviceDayRefresh` 가 요약을 다시 읽어
+    /// 화면이 다시 그려지므로 그때 날짜도 바뀐다.
+    private var today: String {
+        Date.now.formatted(.dateTime.month().day().weekday(.wide).locale(AppLocalization.locale))
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: theme.spacing(\.md)) {
-                Text(String(localized: "나의 기도", bundle: .localizedModule))
-                    .appText(\.display, color: \.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
+                AppScreenHeader(eyebrow: today, title: String(localized: "나의 기도", bundle: .localizedModule))
                     .padding(.top, theme.spacing(\.sm))
                 StreakCard(summary: summary)
                 HStack(spacing: theme.spacing(\.md)) {

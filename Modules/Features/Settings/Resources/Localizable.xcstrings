@@ -658,6 +658,53 @@
         }
       }
     },
+    "땅끝기도" : {
+      "comment" : "설정 탭 제목 위에 보이는 앱 이름. 한국어만 땅끝기도, 다른 언어는 AllEnds.",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "땅끝기도"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AllEnds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AllEnds"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AllEnds"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AllEnds"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AllEnds"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AllEnds"
+          }
+        }
+      }
+    },
     "라이트" : {
       "localizations" : {
         "en" : {

@@ -114,6 +114,7 @@ public struct CustomFontProvider: FontProviding {
 public struct TypographyTokens {
     public init(
         display: FontToken,
+        eyebrow: FontToken,
         titleLarge: FontToken,
         titleMedium: FontToken,
         titleSmall: FontToken,
@@ -130,6 +131,7 @@ public struct TypographyTokens {
         provider: any FontProviding
     ) {
         self.display = display
+        self.eyebrow = eyebrow
         self.titleLarge = titleLarge
         self.titleMedium = titleMedium
         self.titleSmall = titleSmall
@@ -146,7 +148,10 @@ public struct TypographyTokens {
         self.provider = provider
     }
 
+    /// 탭 첫 화면의 큰 제목(세계·나의 기도·설정).
     public var display: FontToken
+    /// 탭 제목 바로 위의 작은 강조 줄(나라 수, 오늘 날짜, 앱 이름).
+    public var eyebrow: FontToken
     public var titleLarge: FontToken
     public var titleMedium: FontToken
     public var titleSmall: FontToken
@@ -173,10 +178,10 @@ public struct TypographyTokens {
 
 public extension TypographyTokens {
     static let standard = TypographyTokens(
-        // 화면 제목(display·titleLarge·titleMedium)은 Noto Serif. AppFontProvider 가 .serif 를 바꿔 그린다.
-        display: FontToken(
-            size: 28, weight: .bold, textStyle: .largeTitle, lineHeightMultiple: 1.25, tracking: -0.4, design: .serif
-        ),
+        // 탭 제목(display)과 그 위 강조 줄(eyebrow)은 본문 서체(산세리프)다.
+        // 화면 안 제목(titleLarge·titleMedium)은 Noto Serif. AppFontProvider 가 .serif 를 바꿔 그린다.
+        display: FontToken(size: 26, weight: .bold, textStyle: .largeTitle, lineHeightMultiple: 1.25, tracking: -0.26),
+        eyebrow: FontToken(size: 13, weight: .semibold, textStyle: .subheadline, lineHeightMultiple: 1.3),
         titleLarge: FontToken(
             size: 23, weight: .bold, textStyle: .title, lineHeightMultiple: 1.3, tracking: -0.3, design: .serif
         ),

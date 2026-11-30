@@ -22,7 +22,7 @@ enum AppTab: Hashable, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .today: String(localized: "오늘", bundle: .localizedMain)
-        case .world: String(localized: "세계", bundle: .localizedMain)
+        case .world: String(localized: "세계 현황", bundle: .localizedMain)
         case .myPrayer: String(localized: "나의 기도", bundle: .localizedMain)
         case .settings: String(localized: "설정", bundle: .localizedMain)
         }
@@ -32,7 +32,7 @@ enum AppTab: Hashable, CaseIterable, Identifiable {
         switch self {
         case .today: .today
         case .world: .world
-        case .myPrayer: .heart
+        case .myPrayer: .myPrayer
         case .settings: .settings
         }
     }

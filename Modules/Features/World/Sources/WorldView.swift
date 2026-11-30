@@ -137,9 +137,7 @@ public struct WorldView: View {
     private func header(visibleCount: Int) -> some View {
         Section {
             VStack(alignment: .leading, spacing: theme.spacing(\.lg)) {
-                Text(String(localized: "세계", bundle: .localizedModule))
-                    .appText(\.display, color: \.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
+                AppScreenHeader(eyebrow: eyebrow, title: String(localized: "세계 현황", bundle: .localizedModule))
                 summary
                 AppSearchField(placeholder: String(localized: "나라 이름으로 검색", bundle: .localizedModule), text: $query)
                 ContinentTabBar(selection: $filter)
@@ -164,6 +162,13 @@ public struct WorldView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
+    }
+
+    /// "N개 나라를 위한 기도". 나라 목록을 불러오기 전에는 자리만 비워 둔다.
+    private var eyebrow: String? {
+        let count = viewModel.countryList.count
+        guard count > 0 else { return nil }
+        return String(localized: "\(count)개 나라를 위한 기도", bundle: .localizedModule)
     }
 
     @ViewBuilder
