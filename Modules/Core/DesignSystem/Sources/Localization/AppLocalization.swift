@@ -28,13 +28,20 @@ public nonisolated enum AppLocalization {
 
     /// `base` 번들 안에서 지금 언어의 하위 번들. 그 언어의 문구가 없으면 `base` 를 그대로 준다.
     public static func bundle(for base: Bundle) -> Bundle {
-        state.withLock { state in
-            guard let code = state.code else { return base }
+        bundle(for: base, languageCode: state.withLock { $0.code })
+    }
+
+    /// `base` 번들 안에서 `languageCode` 의 하위 번들. `nil` 이거나 그 언어의 `.lproj` 가 없으면 `base` 를 준다.
+    /// 지금 언어를 바꾸지 않고 조회만 하므로, 테스트가 다른 테스트의 문구 언어를 흔들지 않고 쓸 수 있다.
+    public static func bundle(for base: Bundle, languageCode code: String?) -> Bundle {
+        guard let code else { return base }
+        return state.withLock { state in
             let key = CacheKey(path: base.bundlePath, code: code)
             if let cached = state.bundles[key] {
                 return cached
             }
-            let localized = base.path(forResource: code, ofType: Resource.projectType).flatMap(Bundle.init(path:)) ?? base
+            let localized = base.path(forResource: code, ofType: Resource.projectType)
+                .flatMap(Bundle.init(path:)) ?? base
             state.bundles[key] = localized
             return localized
         }

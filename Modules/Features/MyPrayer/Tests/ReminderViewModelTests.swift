@@ -237,6 +237,25 @@ struct ReminderViewModelTests {
         #expect(viewModel.rows.count == 2)
     }
 
+    @Test("다시 읽었을 때 시각이 바뀌었으면 남은 시각의 행은 식별자를 지키고 새 시각만 새 행이다")
+    func load_changedTimes_keepsMatchingRowIDs() async throws {
+        let controller = StubReminderController()
+        let viewModel = try makeViewModel(controller)
+        let kept = try rowID(viewModel, 2)
+        let before = Set(viewModel.rows.map(\.id))
+        let nine = try time(9, 0)
+        let changed = try [time(7, 0), nine, time(21, 0)]
+        // 다른 곳(다른 화면·다음 실행 전 저장)에서 12:30 이 9:00 으로 바뀌었다.
+        await controller.updateSettings(ReminderSettings(isEnabled: true, times: changed))
+
+        await viewModel.load()
+
+        #expect(viewModel.rows.map(\.time) == changed)
+        #expect(viewModel.rows.last?.id == kept)
+        let added = try #require(viewModel.rows.first { $0.time == nine })
+        #expect(!before.contains(added.id))
+    }
+
     @Test("다시 읽어도 시각이 같으면 행 식별자를 지킨다")
     func load_sameTimes_keepsRowIDs() async throws {
         let viewModel = try makeViewModel()

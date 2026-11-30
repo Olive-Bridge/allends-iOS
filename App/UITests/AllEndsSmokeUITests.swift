@@ -85,8 +85,11 @@ private enum TabLabel {
 
 private enum Language {
     static let localeIdentifier = "ko_KR"
-    /// 앱 안에서 고른 언어(`persistence.selectedLanguage`, JSON 문자열 "ko")도 한국어로 고정한다.
-    /// 화면 문구는 이 값을 따르므로, 이전 실행에서 다른 언어를 골라 두었어도 한국어로 뜬다.
+    /// 앱 안에서 고른 언어도 한국어로 고정한다. 화면 문구는 이 값을 따르므로, 이전 실행에서 다른 언어를 골라 두었어도
+    /// 한국어로 뜬다. UI 테스트는 앱 모듈을 import 하지 않아 상수를 가져올 수 없으므로 저장 형식을 그대로 적는다.
+    /// 다음 둘 중 하나가 바뀌면 여기도 바꾼다(안 바꾸면 고정이 조용히 풀려 이전에 고른 언어로 뜬다).
+    /// - 키: `UserDefaultsKeyValueStore` 의 접두사 `persistence.` + `LocalAppLanguageRepository` 의 `selectedLanguage`
+    /// - 값: `KeyValueStore+Codable` 이 `String?` 을 JSON 으로 쓴 `"ko"` 를 plist 데이터(`<…>`, 16진수)로 적은 것
     static let selectedLanguageKey = "-persistence.selectedLanguage"
     static let selectedKorean = "<226b6f22>"
     static let korean = [

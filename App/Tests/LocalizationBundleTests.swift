@@ -3,6 +3,8 @@
 //  AllEndsTests
 //
 
+import DesignSystem
+import Domain
 import Foundation
 import Testing
 
@@ -32,6 +34,21 @@ struct LocalizationBundleTests {
         }
     }
 
+    @Test(
+        "앱 안에서 고르는 언어마다 번들마다 그 언어의 하위 번들을 찾는다",
+        arguments: AppLanguage.allCases
+    )
+    func appLocalization_언어마다_하위번들(language: AppLanguage) {
+        // 언어 코드와 빌드된 `.lproj` 이름이 어긋나면 기본 번들로 조용히 떨어져, 고른 언어가 바로 적용되지 않는다.
+        for bundle in Self.stringBundles() {
+            let resolved = AppLocalization.bundle(for: bundle, languageCode: language.rawValue)
+            #expect(
+                resolved.bundleURL.lastPathComponent == "\(language.rawValue).\(Table.projectType)",
+                "\(bundle.bundleURL.lastPathComponent) 에서 \(language.rawValue) 를 찾지 못했다"
+            )
+        }
+    }
+
     /// 앱 번들과 그 안의 리소스 번들 가운데 `Localizable` 표가 있는 것.
     private static func stringBundles() -> [Bundle] {
         let resources = Bundle.main.urls(forResourcesWithExtension: "bundle", subdirectory: nil) ?? []
@@ -55,6 +72,7 @@ struct LocalizationBundleTests {
     private enum Table {
         static let name = "Localizable"
         static let type = "strings"
+        static let projectType = "lproj"
     }
 
     private enum InfoKey {

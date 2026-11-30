@@ -4,7 +4,6 @@
 //
 
 import Data
-import DesignSystem
 import Diagnostics
 import Domain
 import Observation
@@ -25,27 +24,33 @@ final class AppPreferences: AppPreferencesControlling {
     @ObservationIgnored private let store: any KeyValueStore
     @ObservationIgnored private let languageRepository: any AppLanguageRepository
     @ObservationIgnored private let reporter: any DiagnosticReporting
+    @ObservationIgnored private let applyLanguage: (AppLanguage) -> Void
     @ObservationIgnored private let writeSystemLanguage: (AppLanguage) -> Void
     @ObservationIgnored private let onLanguageChange: (AppLanguage) -> Void
 
     /// - Parameters:
+    ///   - applyLanguage: 화면 문구·형식을 이 언어로 찾게 한다. 앱은 `AppLocalization.setLanguageCode` 를 쓴다.
+    ///     처음 만들 때와 언어를 바꿀 때 부르고, 언어를 바꿀 때는 `onLanguageChange` 보다 먼저 부른다
+    ///     (그 뒤의 알림 다시 예약이 새 언어 문구를 쓰도록).
     ///   - writeSystemLanguage: 시스템의 앱 언어 목록에 쓴다. 앱은 `UserDefaults.standard` 의 `AppleLanguages` 에 쓴다.
     ///   - onLanguageChange: 언어를 바꾼 뒤 부른다. 설정 다시 받기·하루치 준비·토픽 바꾸기를 건다.
     init(
         store: any KeyValueStore,
         languageRepository: any AppLanguageRepository,
         reporter: any DiagnosticReporting,
+        applyLanguage: @escaping (AppLanguage) -> Void,
         writeSystemLanguage: @escaping (AppLanguage) -> Void,
         onLanguageChange: @escaping (AppLanguage) -> Void
     ) {
         self.store = store
         self.languageRepository = languageRepository
         self.reporter = reporter
+        self.applyLanguage = applyLanguage
         self.writeSystemLanguage = writeSystemLanguage
         self.onLanguageChange = onLanguageChange
         let language = languageRepository.currentLanguage()
         self.language = language
-        AppLocalization.setLanguageCode(language.rawValue)
+        applyLanguage(language)
         do {
             appearance = try store.value(for: SettingKeys.appearanceMode)
         } catch {
@@ -69,7 +74,7 @@ final class AppPreferences: AppPreferencesControlling {
     func setLanguage(_ language: AppLanguage) {
         guard language != self.language else { return }
         self.language = language
-        AppLocalization.setLanguageCode(language.rawValue)
+        applyLanguage(language)
         languageRepository.setLanguage(language)
         writeSystemLanguage(language)
         onLanguageChange(language)

@@ -36,6 +36,35 @@ struct SingleFlightTests {
         #expect(count.withLock { $0 } == 1)
     }
 
+    @Test("다른 키는 진행 중인 요청에 합류하지 않는다")
+    func run_differentKey_runsSeparately() async {
+        let (gate, openGate) = AsyncStream<Void>.makeStream()
+        let (started, signalStarted) = AsyncStream<Void>.makeStream()
+        let joins = OSAllocatedUnfairLock(initialState: 0)
+        let flight = SingleFlight<String, String, Never>(onJoin: { joins.withLock { $0 += 1 } })
+
+        // 첫 키는 붙잡아 둔다. 둘째 키가 여기에 합류하면 둘째도 끝나지 않는다.
+        let held = Task {
+            await flight.run("KR_ko") {
+                signalStarted.yield()
+                for await _ in gate {
+                    break
+                }
+                return "ko"
+            }
+        }
+        for await _ in started {
+            break
+        }
+        let other = await flight.run("KR_en") { "en" }
+        openGate.yield()
+        openGate.finish()
+
+        #expect(other == "en")
+        #expect(await held.value == "ko")
+        #expect(joins.withLock { $0 } == 0)
+    }
+
     @Test("끝난 뒤 다시 부르면 새로 실행한다")
     func run_afterFinish_runsAgain() async {
         let count = OSAllocatedUnfairLock(initialState: 0)

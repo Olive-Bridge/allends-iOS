@@ -4,6 +4,7 @@
 //
 
 import Data
+import DesignSystem
 import Diagnostics
 import Domain
 import FeatureFlags
@@ -117,6 +118,9 @@ final class AppContainer {
         store: settingsStore,
         languageRepository: appLanguageRepository,
         reporter: diagnosticReporter,
+        applyLanguage: { language in
+            AppLocalization.setLanguageCode(language.rawValue)
+        },
         writeSystemLanguage: { language in
             UserDefaults.standard.set([language.rawValue], forKey: SystemDefaultsKey.appleLanguages)
         },

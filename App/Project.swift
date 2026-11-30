@@ -39,6 +39,7 @@ let project = Project.app(
     ],
     testDependencies: [
         // 테스트가 직접 import 하는 모듈. 앱을 거쳐 링크돼도 명시해야 `tuist inspect dependencies` 가 통과한다.
+        .module(.designSystem), // 문구 번들 테스트의 AppLocalization
         .module(.diagnostics), // 진단 싱크·브레드크럼 테스트
         .testing(.diagnostics), // AppPreferences 테스트의 SpyDiagnosticReporter
         .module(.core("Persistence")), // AppPreferences 테스트의 KeyValueStore
