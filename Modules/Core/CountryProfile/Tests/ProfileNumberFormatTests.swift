@@ -29,20 +29,31 @@ struct ProfileNumberFormatTests {
         #expect(ProfileNumberFormat.percent(1, locale: korean) == "1%")
     }
 
-    @Test("10만 미만은 그대로 쓴다")
-    func count_10만미만_그대로() {
+    @Test("만 미만은 그대로 쓴다")
+    func count_만미만_그대로() {
         #expect(ProfileNumberFormat.count(13, locale: korean) == "13")
         #expect(ProfileNumberFormat.count(7260, locale: korean) == "7,260")
-        #expect(ProfileNumberFormat.count(16420, locale: korean) == "16,420")
-        #expect(ProfileNumberFormat.count(99999, locale: korean) == "99,999")
-        #expect(ProfileNumberFormat.count(16420, locale: Locale(identifier: "en")) == "16,420")
     }
 
-    @Test("10만 이상은 만·억 단위로 줄인다")
-    func count_10만이상_줄임() {
-        #expect(ProfileNumberFormat.count(100_000, locale: korean) == "10만")
+    @Test("만 이상은 만·억 단위로 줄인다")
+    func count_만이상_줄임() {
         #expect(ProfileNumberFormat.count(487_000, locale: korean) == "48.7만")
         #expect(ProfileNumberFormat.count(3_420_000_000, locale: korean) == "34.2억")
+    }
+
+    @Test(
+        "정수부가 한 자리면 소수부를 두 자리까지만 쓴다",
+        arguments: [
+            ("ko", 16419, "1.64만"),
+            ("ko", 41000, "4.1만"),
+            ("ko", 3_638_000_000, "36.38억"),
+            ("en", 1_642_000, "1.64M"),
+            ("en", 16419, "16.42K"),
+            ("fr", 1_642_000, "1,64\u{00A0}M"),
+        ]
+    )
+    func count_정수부한자리_소수두자리(identifier: String, value: Int, expected: String) {
+        #expect(ProfileNumberFormat.count(value, locale: Locale(identifier: identifier)) == expected)
     }
 
     @Test(
