@@ -26,11 +26,16 @@ public extension Project {
     /// 자기 {name}Testing 은 자동으로 연결하지 않는다. 테스트·데모가 import 할 때만
     /// `testDependencies`/`demoDependencies` 에 `.testing(.feature(name))` 로 적는다.
     /// import 하지 않는데 연결하면 `tuist inspect dependencies` 가 중복 의존으로 잡는다.
+    /// 같은 이유로 구현·테스트가 자기 Interface 를 import 하지 않으면
+    /// `implementationImportsInterface`·`testsImportInterface` 를 `false` 로 둔다.
+    /// (예: 자기 Route 로 이동하지 않는 탭의 구현, Route 를 다루지 않는 테스트)
     static func feature(
         name: String,
         interfaceDependencies: [TargetDependency] = [],
         dependencies: [TargetDependency] = [],
+        implementationImportsInterface: Bool = true,
         testDependencies: [TargetDependency] = [],
+        testsImportInterface: Bool = true,
         hasResources: Bool = false,
         hasTestingSupport: Bool = false,
         testingDependencies: [TargetDependency] = [],
@@ -40,6 +45,7 @@ public extension Project {
     ) -> Project {
         Module.validateRegistration(name: name, hasDemoApp: hasDemoApp)
         let interfaceName = "\(name)Interface"
+        let interface: [TargetDependency] = [.target(name: interfaceName)]
 
         Module.validateFeatureDependencies(
             name: name,
@@ -59,7 +65,7 @@ public extension Project {
                 name: name,
                 sources: ["Sources/**"],
                 resources: hasResources ? ["Resources/**"] : nil,
-                dependencies: dependencies + [.target(name: interfaceName)]
+                dependencies: dependencies + (implementationImportsInterface ? interface : [])
             ),
         ]
 
@@ -72,20 +78,18 @@ public extension Project {
             )
         }
 
-        // 테스트와 데모는 이 피처의 Route(Interface)를 다루므로 함께 연결한다.
-        let localSupport: [TargetDependency] = [.target(name: interfaceName)]
-
         targets.append(
             .testTarget(
                 for: name,
-                dependencies: testDependencies + localSupport,
+                dependencies: testDependencies + (testsImportInterface ? interface : []),
                 hasSnapshotTests: hasSnapshotTests
             )
         )
 
         if hasDemoApp {
             targets.append(
-                .demoApp(for: name, dependencies: demoDependencies + localSupport)
+                // 데모는 이 피처의 Route(Interface)로 화면을 띄우므로 항상 연결한다.
+                .demoApp(for: name, dependencies: demoDependencies + interface)
             )
         }
 

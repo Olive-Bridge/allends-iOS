@@ -26,14 +26,11 @@ public struct LanguageSelectionView: View {
         List {
             Section {
                 ForEach(AppLanguage.allCases, id: \.self, content: row)
-            } footer: {
-                Text(String(localized: "앱을 다시 열면 화면 문구가 바뀌어요.", bundle: .module))
-                    .appText(\.caption, color: \.textSecondary)
             }
         }
         .scrollContentBackground(.hidden)
         .background(theme.colors.background.ignoresSafeArea())
-        .navigationTitle(String(localized: "앱 언어", bundle: .module))
+        .navigationTitle(String(localized: "앱 언어", bundle: .localizedModule))
         .navigationBarTitleDisplayMode(.inline)
     }
 

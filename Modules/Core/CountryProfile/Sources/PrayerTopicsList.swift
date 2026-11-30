@@ -4,17 +4,20 @@
 //
 
 import DesignSystem
+import Domain
 import SwiftUI
 
 /// "기도제목". 흰 카드 안 번호 목록.
 struct PrayerTopicsList: View {
     let topics: [String]
+    /// 기도제목이 실제로 쓰인 언어.
+    let language: AppLanguage
 
     @Environment(\.theme) private var theme
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing(\.md)) {
-            Text(String(localized: "기도제목", bundle: .module))
+            Text(String(localized: "기도제목", bundle: .localizedModule))
                 .appText(\.titleMedium, color: \.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
@@ -39,7 +42,7 @@ struct PrayerTopicsList: View {
                 .fontWeight(.bold)
                 .frame(width: Layout.numberSize, height: Layout.numberSize)
                 .background(theme.colors.prayerNumberBackground, in: Circle())
-            Text(CountryBodyText.attributed(topic, accent: theme.colors.accent))
+            Text(CountryBodyText.attributed(topic, language: language, accent: theme.colors.accent))
                 .appText(\.bodyMedium, color: \.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -58,6 +61,6 @@ private enum Layout {
 }
 
 #Preview {
-    PrayerTopicsList(topics: ["첫째 기도제목", "둘째 기도제목"])
+    PrayerTopicsList(topics: ["첫째 기도제목", "둘째 기도제목"], language: .korean)
         .appPreview()
 }

@@ -35,14 +35,19 @@ struct ReminderPlannerTests {
         )))
     }
 
+    /// 시각이 꽉 찬 켜진 설정(7:00, 12:30, 21:00). 제품 기본값이 바뀌어도 기대값이 흔들리지 않게 따로 둔다.
+    private func fullSettings(isEnabled: Bool = true) throws -> ReminderSettings {
+        try ReminderSettings(isEnabled: isEnabled, times: [time(7, 0), time(12, 30), time(21, 0)])
+    }
+
     private func plan(
-        _ settings: ReminderSettings = .default,
+        _ settings: ReminderSettings? = nil,
         today: String = "2026-11-29",
         now: Date,
         prayedToday: Bool = false
     ) throws -> [ReminderRequest] {
         try ReminderPlanner.plan(
-            settings: settings,
+            settings: settings ?? fullSettings(),
             today: day(today),
             now: now,
             prayedToday: prayedToday,
@@ -50,7 +55,7 @@ struct ReminderPlannerTests {
         )
     }
 
-    @Test("하루가 시작될 때 기본 설정이면 14일 × 3개 = 42개다")
+    @Test("하루가 시작될 때 시각 3개면 14일 × 3개 = 42개다")
     func plan_startOfDay_fourteenDaysOfThree() throws {
         let result = try plan(now: moment("2026-11-29", 0, 0))
 
@@ -78,7 +83,7 @@ struct ReminderPlannerTests {
 
     @Test("꺼져 있으면 빈 목록이다")
     func plan_disabled_isEmpty() throws {
-        let settings = ReminderSettings(isEnabled: false, times: ReminderSettings.defaultTimes)
+        let settings = try fullSettings(isEnabled: false)
 
         #expect(try plan(settings, now: moment("2026-11-29", 0, 0)).isEmpty)
     }

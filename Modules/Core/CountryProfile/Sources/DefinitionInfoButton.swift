@@ -20,7 +20,7 @@ public struct DefinitionInfoButton: View {
 
     public var body: some View {
         Button(action: action) {
-            Image(systemName: Symbol.info)
+            Image(.infoOutline)
                 .font(.body)
                 .foregroundStyle(theme.colors[keyPath: tint])
                 .frame(width: Layout.hitSize, height: Layout.hitSize)
@@ -28,13 +28,8 @@ public struct DefinitionInfoButton: View {
         }
         .buttonStyle(.plain)
         .padding(-Layout.outset)
-        .accessibilityLabel(String(localized: "미전도 기준 보기", bundle: .module))
+        .accessibilityLabel(String(localized: "미전도 기준 보기", bundle: .localizedModule))
     }
-}
-
-private enum Symbol {
-    /// AppIcon.info 는 채운 원이라 시안의 선 아이콘과 다르다.
-    static let info = "info.circle"
 }
 
 private enum Layout {

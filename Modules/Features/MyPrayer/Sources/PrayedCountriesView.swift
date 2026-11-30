@@ -56,7 +56,7 @@ private struct PrayedCountriesContent: View {
             .appReadableWidth()
         }
         .background(theme.colors.background.ignoresSafeArea())
-        .navigationTitle(String(localized: "기도한 나라", bundle: .module))
+        .navigationTitle(String(localized: "기도한 나라", bundle: .localizedModule))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -80,10 +80,10 @@ private struct PrayedCountriesContent: View {
     /// 아직 기도한 나라가 없을 때.
     private var emptyState: some View {
         VStack(spacing: theme.spacing(\.xs)) {
-            Text(String(localized: "아직 기도한 나라가 없어요", bundle: .module))
+            Text(String(localized: "아직 기도한 나라가 없어요", bundle: .localizedModule))
                 .appText(\.bodyMedium, color: \.textPrimary)
                 .fontWeight(.bold)
-            Text(String(localized: "오늘의 나라나 세계 탭에서 기도하면 여기에 쌓여요", bundle: .module))
+            Text(String(localized: "오늘의 나라나 세계 탭에서 기도하면 여기에 쌓여요", bundle: .localizedModule))
                 .appText(\.bodySmall, color: \.textSecondary)
                 .multilineTextAlignment(.center)
         }
@@ -125,14 +125,14 @@ private struct PrayedCountriesContent: View {
                         .fontWeight(.medium)
                     Text(
                         String(
-                            localized: "마지막 기도 \(record.lastPrayedAt.formatted(.dateTime.month().day()))",
-                            bundle: .module
+                            localized: "마지막 기도 \(record.lastPrayedAt.formatted(.dateTime.month().day().locale(AppLocalization.locale)))",
+                            bundle: .localizedModule
                         )
                     )
                     .appText(\.caption, color: \.textSecondary)
                 }
                 Spacer()
-                Text(String(localized: "\(record.count)번", bundle: .module))
+                Text(String(localized: "\(record.count)번", bundle: .localizedModule))
                     .appText(\.bodyMedium, color: \.accent)
                     .fontWeight(.bold)
             }

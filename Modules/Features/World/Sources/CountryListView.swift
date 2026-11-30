@@ -46,7 +46,7 @@ struct CountryListView: View {
                             .tint(theme.colors.accentFill)
                     }
                     .contextMenu {
-                        Button(PinStyle.actionTitle(isPinned: false), systemImage: PinStyle.symbol(isPinned: true)) {
+                        Button(PinStyle.actionTitle(isPinned: false), systemImage: PinStyle.icon(isPinned: true).systemName) {
                             onPin(iso2)
                         }
                     }

@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 // MARK: - 폰트 토큰
 
@@ -16,7 +17,7 @@ public struct FontToken: Hashable {
     public var weight: Font.Weight
     /// Dynamic Type 스케일 기준. 접근성 설정에 따라 `size`가 이 스타일 비율로 확대된다.
     public var textStyle: Font.TextStyle
-    /// 시안상의 행간. `size`와 같으면 추가 행간 없이 렌더링된다.
+    /// 시안상의 행간(한 줄 높이). 글꼴 자체의 한 줄 높이보다 크면 그 차이만큼 줄 사이를 띄운다.
     public var lineHeight: CGFloat
     public var tracking: CGFloat = 0
     public var design: Font.Design = .default
@@ -47,6 +48,32 @@ public struct FontToken: Hashable {
 /// 구현체만 교체하면 된다.
 public protocol FontProviding {
     func font(size: CGFloat, weight: Font.Weight, design: Font.Design) -> Font
+    /// 이 글꼴이 줄 사이를 띄우지 않았을 때의 한 줄 높이. 토큰의 행간에서 이 값을 뺀 만큼만 줄 사이에 더한다.
+    func naturalLineHeight(size: CGFloat, weight: Font.Weight, design: Font.Design) -> CGFloat
+}
+
+public extension FontProviding {
+    /// 시스템 서체의 한 줄 높이. 시스템 서체를 쓰는 구현은 그대로 쓴다.
+    func naturalLineHeight(size: CGFloat, weight: Font.Weight, design _: Font.Design) -> CGFloat {
+        UIFont.systemFont(ofSize: size, weight: weight.uiFontWeight).lineHeight
+    }
+}
+
+extension Font.Weight {
+    /// `UIFont` 로 한 줄 높이를 잴 때 쓴다.
+    var uiFontWeight: UIFont.Weight {
+        switch self {
+        case .ultraLight: .ultraLight
+        case .thin: .thin
+        case .light: .light
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold: .bold
+        case .heavy: .heavy
+        case .black: .black
+        default: .regular
+        }
+    }
 }
 
 /// San Francisco 기본 구현.
@@ -74,6 +101,11 @@ public struct CustomFontProvider: FontProviding {
     public func font(size: CGFloat, weight: Font.Weight, design _: Font.Design) -> Font {
         // 스케일링은 상위 ScaledMetric에서 이미 적용되므로 fixedSize로 생성한다.
         .custom(postScriptName(weight), fixedSize: size)
+    }
+
+    public func naturalLineHeight(size: CGFloat, weight: Font.Weight, design _: Font.Design) -> CGFloat {
+        UIFont(name: postScriptName(weight), size: size)?.lineHeight
+            ?? UIFont.systemFont(ofSize: size, weight: weight.uiFontWeight).lineHeight
     }
 }
 
@@ -125,13 +157,13 @@ public struct TypographyTokens {
     public var caption: FontToken
 
     /// 수치. 본문 서체(산세리프)를 굵게 쓴다. 연속 기록 일수, 비율, 인구처럼 한눈에 읽는 숫자에 쓴다.
-    /// 연속 기록 일수처럼 카드의 주인공 수치(40).
+    /// 연속 기록 일수처럼 카드의 주인공 수치(34).
     public var figureXLarge: FontToken
-    /// 미전도 비율, 기도한 나라 비율(26).
+    /// 미전도 비율, 기도한 나라 비율(23).
     public var figureLarge: FontToken
-    /// 세계 현황, 기도한 날 같은 카드 수치(22).
+    /// 세계 현황, 기도한 날 같은 카드 수치(20).
     public var figureMedium: FontToken
-    /// 정보 카드의 인구·주요 종교(18).
+    /// 정보 카드의 인구·주요 종교(16).
     public var figureSmall: FontToken
     /// 출처·안내처럼 가장 작은 글자(11).
     public var footnote: FontToken
@@ -143,22 +175,22 @@ public extension TypographyTokens {
     static let standard = TypographyTokens(
         // 화면 제목(display·titleLarge·titleMedium)은 Noto Serif. AppFontProvider 가 .serif 를 바꿔 그린다.
         display: FontToken(
-            size: 32, weight: .bold, textStyle: .largeTitle, lineHeightMultiple: 1.25, tracking: -0.4, design: .serif
+            size: 28, weight: .bold, textStyle: .largeTitle, lineHeightMultiple: 1.25, tracking: -0.4, design: .serif
         ),
         titleLarge: FontToken(
-            size: 26, weight: .bold, textStyle: .title, lineHeightMultiple: 1.3, tracking: -0.3, design: .serif
+            size: 23, weight: .bold, textStyle: .title, lineHeightMultiple: 1.3, tracking: -0.3, design: .serif
         ),
-        titleMedium: FontToken(size: 20, weight: .bold, textStyle: .title2, lineHeightMultiple: 1.35, design: .serif),
-        titleSmall: FontToken(size: 17, weight: .semibold, textStyle: .title3, lineHeightMultiple: 1.4),
-        bodyLarge: FontToken(size: 17, weight: .regular, textStyle: .body, lineHeightMultiple: 1.5),
-        bodyMedium: FontToken(size: 15, weight: .regular, textStyle: .callout, lineHeightMultiple: 1.5),
-        bodySmall: FontToken(size: 13, weight: .regular, textStyle: .subheadline, lineHeightMultiple: 1.45),
-        label: FontToken(size: 15, weight: .semibold, textStyle: .headline, lineHeightMultiple: 1.2),
-        caption: FontToken(size: 12, weight: .medium, textStyle: .caption, lineHeightMultiple: 1.3),
-        figureXLarge: FontToken(size: 40, weight: .bold, textStyle: .largeTitle, lineHeightMultiple: 1.1),
-        figureLarge: FontToken(size: 26, weight: .bold, textStyle: .title, lineHeightMultiple: 1.2),
-        figureMedium: FontToken(size: 22, weight: .bold, textStyle: .title2, lineHeightMultiple: 1.2),
-        figureSmall: FontToken(size: 18, weight: .bold, textStyle: .title3, lineHeightMultiple: 1.25),
+        titleMedium: FontToken(size: 18, weight: .bold, textStyle: .title2, lineHeightMultiple: 1.35, design: .serif),
+        titleSmall: FontToken(size: 16, weight: .semibold, textStyle: .title3, lineHeightMultiple: 1.4),
+        bodyLarge: FontToken(size: 16, weight: .regular, textStyle: .body, lineHeightMultiple: 1.5),
+        bodyMedium: FontToken(size: 14, weight: .regular, textStyle: .callout, lineHeightMultiple: 1.5),
+        bodySmall: FontToken(size: 12.5, weight: .regular, textStyle: .subheadline, lineHeightMultiple: 1.45),
+        label: FontToken(size: 14, weight: .semibold, textStyle: .headline, lineHeightMultiple: 1.2),
+        caption: FontToken(size: 11.5, weight: .medium, textStyle: .caption, lineHeightMultiple: 1.3),
+        figureXLarge: FontToken(size: 34, weight: .bold, textStyle: .largeTitle, lineHeightMultiple: 1.1),
+        figureLarge: FontToken(size: 23, weight: .bold, textStyle: .title, lineHeightMultiple: 1.2),
+        figureMedium: FontToken(size: 20, weight: .bold, textStyle: .title2, lineHeightMultiple: 1.2),
+        figureSmall: FontToken(size: 16, weight: .bold, textStyle: .title3, lineHeightMultiple: 1.25),
         footnote: FontToken(size: 11, weight: .regular, textStyle: .caption2, lineHeightMultiple: 1.6),
         provider: AppFontProvider()
     )

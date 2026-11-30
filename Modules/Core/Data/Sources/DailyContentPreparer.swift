@@ -71,14 +71,16 @@ public actor DailyContentPreparer: DailyContentPreparing {
         let today = dateProvider.today()
         await cleaner.clean(today: today)
         var codes: [String] = []
-        for date in [today, today.adding(days: 1)] {
+        // 서버는 UTC 오늘 ±1일만 받는다. 동쪽 시간대(한국은 오전 9시 전)의 현지 "내일"은 범위 밖이라 보내지 않는다.
+        let latest = dateProvider.utcToday().adding(days: 1)
+        for date in [today, today.adding(days: 1)] where date <= latest {
             do {
                 let country = try await todayRepository.refreshCountry(on: date)
                 if !codes.contains(country.iso2) {
                     codes.append(country.iso2)
                 }
             } catch .dateOutOfRange {
-                // 서버는 UTC 오늘 ±1일만 받는다. UTC+14 같은 지역의 현지 "내일"은 범위 밖일 수 있어 정상 흐름으로 건너뛴다.
+                // 기기 시계가 틀리면 위에서 거르지 못한 날짜가 범위 밖일 수 있다. 정상 흐름으로 건너뛴다.
                 continue
             } catch {
                 // Repository 가 이미 보고했다. 남은 단계(다른 날, 상세, 정리)는 계속한다.

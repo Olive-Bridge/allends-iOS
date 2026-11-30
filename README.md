@@ -157,7 +157,7 @@ Tuist 계정·시크릿·저장소 변수가 없어도 그대로 동작한다.
 | --- | --- |
 | `lint` | swiftformat 포맷, SwiftLint(error 만 실패), OpenAPI 생성물이 명세와 일치하는지 |
 | `build-test` | `tuist install` → `tuist generate` → 모든 모듈 테스트(Debug, 커버리지 수집) → 잡 요약에 커버리지 표 |
-| `release-build` | 같은 셋업 → 의존성 검사(`tuist inspect dependencies --only implicit`) → Release 빌드(`#if DEBUG` 분기 등 Release 에서만 나는 컴파일 에러) |
+| `release-build` | 같은 셋업 → 의존성 검사(`tuist inspect dependencies`) → Release 빌드(`#if DEBUG` 분기 등 Release 에서만 나는 컴파일 에러) |
 
 두 빌드 잡의 공통 셋업(mise → SPM 캐시 → `tuist install` → `tuist generate`)은
 composite action `.github/actions/setup/action.yml` 한 곳에 있다.
@@ -169,14 +169,15 @@ mise exec -- swiftformat --lint .
 mise exec -- swiftlint lint --quiet
 Scripts/openapi-generate.sh --check
 ./.claude/scripts/xcbuild.sh test
-mise exec -- tuist inspect dependencies --only implicit
+mise exec -- tuist inspect dependencies
 ./.claude/scripts/xcbuild.sh build -configuration Release
 ```
 
 - **의존성 검사**는 두 겹이다. `Tuist.swift` 의 `enforceExplicitDependencies` 는 `tuist generate` 시점에 빠진 의존을 막고,
-  `tuist inspect dependencies` 는 CI 에서 import 하지만 명시하지 않은 의존(implicit)을 잡는다. 계정이 필요 없다.
-  실패하면 출력에 나온 타깃의 `dependencies`/`testDependencies` 를 고친다. 명시했지만 import 하지 않는 의존(redundant)
-  검사는 자리표시자 피처가 채워질 때까지 끈다([docs/deferred-fixes.md](docs/deferred-fixes.md)).
+  `tuist inspect dependencies` 는 CI 에서 import 하지만 명시하지 않은 의존(implicit)과 명시했지만 import 하지 않는
+  의존(redundant)을 잡는다. 계정이 필요 없다. 실패하면 출력에 나온 타깃의 `dependencies`/`testDependencies` 를 고친다.
+  피처의 구현·테스트가 자기 Interface 를 import 하지 않으면 `Project.feature` 의
+  `implementationImportsInterface`·`testsImportInterface` 를 `false` 로 둔다.
 
 - **유닛 테스트와 UI 테스트는 CI 에서 따로 돈다.** 유닛 테스트 → 시뮬레이터 끄기 → UI 테스트(`AllEndsUITests`) 순서다.
   한 번에 돌리면 러너에서 유닛 테스트 호스트 앱이 남아 UI 테스트의 첫 `launch()` 가 멈췄다. 로컬 `xcbuild.sh test` 는 한 번에 돈다.

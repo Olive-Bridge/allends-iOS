@@ -24,27 +24,27 @@ struct ReportCountryPicker: View {
         NavigationStack {
             List {
                 Section {
-                    AppSearchField(placeholder: String(localized: "나라 이름으로 검색", bundle: .module), text: $query)
+                    AppSearchField(placeholder: String(localized: "나라 이름으로 검색", bundle: .localizedModule), text: $query)
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
                 }
                 Section {
                     if query.isEmpty {
-                        row(title: String(localized: "선택 안 함", bundle: .module), iso2: nil)
+                        row(title: String(localized: "선택 안 함", bundle: .localizedModule), iso2: nil)
                     }
                     ForEach(filtered, id: \.iso2) { entry in
                         row(title: entry.name, iso2: entry.iso2)
                     }
                 } footer: {
                     if countries.isEmpty {
-                        Text(String(localized: "나라 목록을 아직 받지 못했어요. 내용에 나라 이름을 적어 주세요.", bundle: .module))
+                        Text(String(localized: "나라 목록을 아직 받지 못했어요. 내용에 나라 이름을 적어 주세요.", bundle: .localizedModule))
                             .appText(\.caption, color: \.textSecondary)
                     }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(theme.colors.background.ignoresSafeArea())
-            .navigationTitle(String(localized: "나라 선택", bundle: .module))
+            .navigationTitle(String(localized: "나라 선택", bundle: .localizedModule))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -55,7 +55,7 @@ struct ReportCountryPicker: View {
                             .appIcon(\.sm, weight: .semibold)
                             .appForeground(\.textPrimary)
                     }
-                    .accessibilityLabel(String(localized: "닫기", bundle: .module))
+                    .accessibilityLabel(String(localized: "닫기", bundle: .localizedModule))
                 }
             }
         }

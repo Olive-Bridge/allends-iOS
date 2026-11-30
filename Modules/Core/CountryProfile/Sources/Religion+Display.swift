@@ -11,14 +11,14 @@ extension Religion {
     /// 화면에 보이는 종교 이름.
     nonisolated var displayName: String {
         switch self {
-        case .christianity: String(localized: "기독교", bundle: .module)
-        case .islam: String(localized: "이슬람", bundle: .module)
-        case .buddhism: String(localized: "불교", bundle: .module)
-        case .hinduism: String(localized: "힌두교", bundle: .module)
-        case .ethnic: String(localized: "민족 종교", bundle: .module)
-        case .nonreligious: String(localized: "무종교", bundle: .module)
-        case .other: String(localized: "기타", bundle: .module)
-        case .unknown: String(localized: "미상", bundle: .module)
+        case .christianity: String(localized: "기독교", bundle: .localizedModule)
+        case .islam: String(localized: "이슬람", bundle: .localizedModule)
+        case .buddhism: String(localized: "불교", bundle: .localizedModule)
+        case .hinduism: String(localized: "힌두교", bundle: .localizedModule)
+        case .ethnic: String(localized: "민족 종교", bundle: .localizedModule)
+        case .nonreligious: String(localized: "무종교", bundle: .localizedModule)
+        case .other: String(localized: "기타", bundle: .localizedModule)
+        case .unknown: String(localized: "미상", bundle: .localizedModule)
         }
     }
 

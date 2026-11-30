@@ -13,6 +13,9 @@ import SwiftUI
 /// 설정 탭 첫 화면. 화면 모드, 언어, 지원, 정보.
 ///
 /// 화면 모드는 바로 앱 전체에 적용된다. 오류 신고는 작성 화면을 열고, 보내고 돌아오면 토스트를 띄운다.
+///
+/// 묶음마다 제네릭이 아닌 작은 `View` 로 나눈다. 한 `body` 에 모든 줄을 펼치면 뷰 값이 커져서, 최적화하지 않은
+/// 디버그 빌드가 실제 기기의 작은 메인 스레드 스택을 다 써 버린다(`EXC_BAD_ACCESS code=2`).
 public struct SettingsView: View {
     public init(viewModel: SettingsViewModel, router: any Routing) {
         _viewModel = State(initialValue: viewModel)
@@ -23,7 +26,6 @@ public struct SettingsView: View {
     private let router: any Routing
 
     @Environment(\.theme) private var theme
-    @Environment(\.openURL) private var openURL
     @State private var toast: AppToast?
 
     private var appearance: Binding<AppearanceMode> {
@@ -33,58 +35,21 @@ public struct SettingsView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
-                Text(String(localized: "설정", bundle: .module))
+                Text(String(localized: "설정", bundle: .localizedModule))
                     .appText(\.display, color: \.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, theme.spacing(\.sm))
-                section(String(localized: "화면 모드", bundle: .module)) {
+                SettingsSection(title: String(localized: "화면 모드", bundle: .localizedModule)) {
                     AppearanceModePicker(selection: appearance)
                 }
-                section(String(localized: "언어", bundle: .module), note: languageNote) {
-                    card {
-                        Button {
-                            router.push(SettingsRoute.language)
-                        } label: {
-                            row(String(localized: "앱 언어", bundle: .module)) {
-                                Text(viewModel.language.endonym)
-                                    .appText(\.bodyMedium, color: \.textSecondary)
-                                chevron
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
+                LanguageSection(language: viewModel.language) {
+                    router.push(SettingsRoute.language)
                 }
-                section(String(localized: "지원", bundle: .module)) {
-                    card {
-                        Button {
-                            router.push(SettingsRoute.report)
-                        } label: {
-                            row(
-                                String(localized: "오류 신고", bundle: .module),
-                                subtitle: String(localized: "앱 문제나 잘못된 정보를 알려주세요", bundle: .module)
-                            ) {
-                                chevron
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
+                SupportSection {
+                    router.push(SettingsRoute.report)
                 }
-                section(String(localized: "정보", bundle: .module)) {
-                    card {
-                        versionRow
-                        divider
-                        dataSourceRow
-                        divider
-                        row(String(localized: "사진 크레딧", bundle: .module)) {
-                            detailText(String(localized: "Unsplash 작가", bundle: .module))
-                        }
-                        divider
-                        row(String(localized: "지도", bundle: .module)) {
-                            detailText(String(localized: "Made with Natural Earth", bundle: .module))
-                        }
-                    }
-                }
-                Text(String(localized: "Olive Bridge", bundle: .module))
+                InfoSection(versionStatus: viewModel.versionStatus)
+                Text(String(localized: "Olive Bridge", bundle: .localizedModule))
                     .appText(\.caption, color: \.textSecondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, theme.spacing(\.xl))
@@ -97,25 +62,102 @@ public struct SettingsView: View {
         .appToast($toast)
         .task {
             if viewModel.takeReportSent() {
-                toast = .success(String(localized: "신고를 보냈어요. 고맙습니다.", bundle: .module))
+                toast = .success(String(localized: "신고를 보냈어요. 고맙습니다.", bundle: .localizedModule))
             }
             await viewModel.load()
         }
     }
+}
 
-    // MARK: - 행
+// MARK: - 묶음
 
-    @ViewBuilder
-    private var versionRow: some View {
-        let title = String(localized: "앱 버전", bundle: .module)
-        switch viewModel.versionStatus {
+private struct LanguageSection: View {
+    let language: AppLanguage
+    let open: () -> Void
+
+    var body: some View {
+        SettingsSection(title: String(localized: "언어", bundle: .localizedModule), note: note) {
+            SettingsCard {
+                Button(action: open) {
+                    SettingsRow(title: String(localized: "앱 언어", bundle: .localizedModule)) {
+                        Text(language.endonym)
+                            .appText(\.bodyMedium, color: \.textSecondary)
+                        SettingsChevron()
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var note: String {
+        AppLanguage.allCases.map(\.endonym).joined(separator: " · ")
+    }
+}
+
+private struct SupportSection: View {
+    let openReport: () -> Void
+
+    var body: some View {
+        SettingsSection(title: String(localized: "지원", bundle: .localizedModule)) {
+            SettingsCard {
+                Button(action: openReport) {
+                    SettingsRow(
+                        title: String(localized: "오류 신고", bundle: .localizedModule),
+                        subtitle: String(localized: "앱 문제나 잘못된 정보를 알려주세요", bundle: .localizedModule)
+                    ) {
+                        SettingsChevron()
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+private struct InfoSection: View {
+    let versionStatus: VersionStatus
+
+    var body: some View {
+        SettingsSection(title: String(localized: "정보", bundle: .localizedModule)) {
+            SettingsCard {
+                VersionRow(status: versionStatus)
+                SettingsDivider()
+                DataSourceRow()
+                SettingsDivider()
+                SettingsRow(title: String(localized: "사진 크레딧", bundle: .localizedModule)) {
+                    SettingsDetailText(text: String(localized: "Unsplash 작가", bundle: .localizedModule))
+                }
+                SettingsDivider()
+                SettingsRow(title: String(localized: "지도", bundle: .localizedModule)) {
+                    SettingsDetailText(text: String(localized: "Made with Natural Earth", bundle: .localizedModule))
+                }
+            }
+        }
+    }
+}
+
+// MARK: - 행
+
+private struct VersionRow: View {
+    let status: VersionStatus
+
+    @Environment(\.theme) private var theme
+    @Environment(\.openURL) private var openURL
+
+    private var title: String {
+        String(localized: "앱 버전", bundle: .localizedModule)
+    }
+
+    var body: some View {
+        switch status {
         case let .updateAvailable(current, latest, storeURL):
             // 줄 전체가 App Store 를 연다. 업데이트 표시는 버튼 모양의 표지다.
             Button {
                 openURL(storeURL)
             } label: {
-                row(title, subtitle: String(localized: "현재 \(current) · 최신 \(latest)", bundle: .module)) {
-                    Text(String(localized: "업데이트", bundle: .module))
+                SettingsRow(title: title, subtitle: String(localized: "현재 \(current) · 최신 \(latest)", bundle: .localizedModule)) {
+                    Text(String(localized: "업데이트", bundle: .localizedModule))
                         .appText(\.bodySmall, color: \.onAccent)
                         .fontWeight(.bold)
                         .padding(.horizontal, Layout.badgeHorizontal)
@@ -125,21 +167,19 @@ public struct SettingsView: View {
             }
             .buttonStyle(.plain)
         case let .upToDate(current):
-            row(title, subtitle: String(localized: "현재 \(current)", bundle: .module)) {
-                detailText(String(localized: "최신 버전", bundle: .module))
+            SettingsRow(title: title, subtitle: String(localized: "현재 \(current)", bundle: .localizedModule)) {
+                SettingsDetailText(text: String(localized: "최신 버전", bundle: .localizedModule))
             }
         case let .unknown(current):
-            row(title, subtitle: String(localized: "현재 \(current)", bundle: .module)) {
+            SettingsRow(title: title, subtitle: String(localized: "현재 \(current)", bundle: .localizedModule)) {
                 EmptyView()
             }
         }
     }
+}
 
-    @ViewBuilder
-    private var dataSourceRow: some View {
-        let content = row(String(localized: "데이터 출처", bundle: .module)) {
-            detailText(String(localized: "Joshua Project", bundle: .module))
-        }
+private struct DataSourceRow: View {
+    var body: some View {
         if let url = ExternalLink.joshuaProject {
             Link(destination: url) { content }
                 .buttonStyle(.plain)
@@ -148,11 +188,59 @@ public struct SettingsView: View {
         }
     }
 
-    private func row(
-        _ title: String,
-        subtitle: String? = nil,
-        @ViewBuilder trailing: () -> some View
-    ) -> some View {
+    private var content: some View {
+        SettingsRow(title: String(localized: "데이터 출처", bundle: .localizedModule)) {
+            SettingsDetailText(text: String(localized: "Joshua Project", bundle: .localizedModule))
+        }
+    }
+}
+
+// MARK: - 부품
+
+private struct SettingsSection<Content: View>: View {
+    let title: String
+    var note: String?
+    @ViewBuilder let content: Content
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacing(\.sm)) {
+            Text(title)
+                .appText(\.bodySmall, color: \.textSecondary)
+                .fontWeight(.bold)
+                .accessibilityAddTraits(.isHeader)
+            content
+            if let note {
+                Text(note)
+                    .appText(\.caption, color: \.textSecondary)
+                    .padding(.horizontal, theme.spacing(\.xs))
+            }
+        }
+    }
+}
+
+private struct SettingsCard<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(spacing: 0) {
+            content
+        }
+        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: Layout.cardRadius, style: .continuous))
+    }
+}
+
+private struct SettingsRow<Trailing: View>: View {
+    let title: String
+    var subtitle: String?
+    @ViewBuilder let trailing: Trailing
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
         HStack(spacing: theme.spacing(\.md)) {
             VStack(alignment: .leading, spacing: theme.spacing(\.xxs)) {
                 Text(title)
@@ -163,68 +251,46 @@ public struct SettingsView: View {
                 }
             }
             Spacer(minLength: theme.spacing(\.sm))
-            trailing()
+            trailing
         }
         .padding(.horizontal, theme.spacing(\.lg))
         .padding(.vertical, Layout.rowVertical)
         .frame(minHeight: Layout.rowMinHeight)
         .contentShape(Rectangle())
     }
+}
 
-    private func detailText(_ text: String) -> some View {
+private struct SettingsDetailText: View {
+    let text: String
+
+    var body: some View {
         Text(text)
             .appText(\.bodySmall, color: \.textSecondary)
     }
+}
 
-    private var chevron: some View {
+private struct SettingsChevron: View {
+    var body: some View {
         Image(.forward)
             .appIcon(\.sm, weight: .semibold)
             .appForeground(\.textTertiary)
             .accessibilityHidden(true)
     }
+}
 
-    // MARK: - 묶음
+private struct SettingsDivider: View {
+    @Environment(\.theme) private var theme
 
-    private func section(
-        _ title: String,
-        note: String? = nil,
-        @ViewBuilder content: () -> some View
-    ) -> some View {
-        VStack(alignment: .leading, spacing: theme.spacing(\.sm)) {
-            Text(title)
-                .appText(\.bodySmall, color: \.textSecondary)
-                .fontWeight(.bold)
-                .accessibilityAddTraits(.isHeader)
-            content()
-            if let note {
-                Text(note)
-                    .appText(\.caption, color: \.textSecondary)
-                    .padding(.horizontal, theme.spacing(\.xs))
-            }
-        }
-    }
-
-    private func card(@ViewBuilder content: () -> some View) -> some View {
-        VStack(spacing: 0) {
-            content()
-        }
-        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: Layout.cardRadius, style: .continuous))
-    }
-
-    private var divider: some View {
+    var body: some View {
         theme.colors.separator.frame(height: Layout.dividerHeight)
-    }
-
-    private var languageNote: String {
-        AppLanguage.allCases.map(\.endonym).joined(separator: " · ")
     }
 }
 
 private enum Layout {
-    static let sectionSpacing: CGFloat = 24
+    static let sectionSpacing: CGFloat = 20
     static let cardRadius: CGFloat = 14
     static let rowVertical: CGFloat = 10
-    static let rowMinHeight: CGFloat = 52
+    static let rowMinHeight: CGFloat = 48
     static let dividerHeight: CGFloat = 1
     static let badgeHorizontal: CGFloat = 14
     static let badgeVertical: CGFloat = 7

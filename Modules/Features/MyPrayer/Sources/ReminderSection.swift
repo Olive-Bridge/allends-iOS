@@ -29,42 +29,50 @@ struct ReminderSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing(\.sm)) {
-            Text(String(localized: "기도 알림", bundle: .module))
+            Text(String(localized: "기도 알림", bundle: .localizedModule))
                 .appText(\.bodySmall, color: \.textSecondary)
                 .fontWeight(.bold)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                Toggle(String(localized: "기도 알림 받기", bundle: .module), isOn: isOn)
+                Toggle(String(localized: "기도 알림 받기", bundle: .localizedModule), isOn: isOn)
                     .toggleStyle(.appSwitch)
                     .appText(\.bodyMedium, color: \.textPrimary)
                     .padding(.horizontal, theme.spacing(\.lg))
                     .padding(.vertical, theme.spacing(\.md))
                 if viewModel.showsPermissionNotice {
-                    divider
-                    permissionNotice
-                } else if viewModel.settings.isEnabled {
-                    // 같은 시각은 두 번 있을 수 없지만 시각을 바꾸면 값이 달라지므로 자리(순서)로 행을 가린다.
-                    ForEach(Array(viewModel.settings.times.enumerated()), id: \.offset) { index, time in
+                    VStack(spacing: 0) {
                         divider
-                        timeRow(time: time, index: index)
-                            // 같은 시각을 골라 거절되면 그 행만 새로 만들어 저장된 시각으로 되돌린다.
-                            .id(RowID(index: index, revision: viewModel.revision(at: index)))
+                        permissionNotice
                     }
-                    divider
-                    addButton
+                    .transition(.rowAppearance)
+                } else if viewModel.settings.isEnabled {
+                    VStack(spacing: 0) {
+                        // 행은 이른 순서로 놓이고 고정 식별자로 가린다. 시각을 바꿔 순서가 달라지면 그 행이 자리를 옮긴다.
+                        ForEach(viewModel.rows) { row in
+                            VStack(spacing: 0) {
+                                divider
+                                timeRow(row)
+                                    // 같은 시각을 골라 거절되면 그 행만 새로 만들어 저장된 시각으로 되돌린다.
+                                    .id(viewModel.revision(of: row.id))
+                            }
+                            .transition(.rowAppearance)
+                        }
+                        divider
+                        addButton
+                    }
+                    .transition(.rowAppearance)
                 }
             }
             .background(
                 theme.colors.surface,
                 in: RoundedRectangle(cornerRadius: Layout.cornerRadius, style: .continuous)
             )
-            // 바꾸기는 저장소를 거쳐 비동기로 끝나므로 값이 바뀔 때 애니메이션을 건다.
-            .animation(.default, value: viewModel.settings)
-            .animation(.default, value: viewModel.authorization)
+            // 행이 나타나고 사라지는 동안 카드 밖으로 그려지지 않게 자른다.
+            .clipShape(RoundedRectangle(cornerRadius: Layout.cornerRadius, style: .continuous))
             Text(
                 String(
                     localized: "알림을 받고도 기도하지 못했다면 다음 알림 시간에 다시 알려드려요. 기도하면 그날 남은 알림은 울리지 않아요.",
-                    bundle: .module
+                    bundle: .localizedModule
                 )
             )
             .appText(\.caption, color: \.textSecondary)
@@ -74,14 +82,14 @@ struct ReminderSection: View {
 
     private var permissionNotice: some View {
         HStack {
-            Text(String(localized: "알림 권한이 꺼져 있어요", bundle: .module))
+            Text(String(localized: "알림 권한이 꺼져 있어요", bundle: .localizedModule))
                 .appText(\.bodyMedium, color: \.textSecondary)
             Spacer()
             Button {
                 guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { return }
                 openURL(url)
             } label: {
-                Text(String(localized: "설정 열기", bundle: .module))
+                Text(String(localized: "설정 열기", bundle: .localizedModule))
                     .appText(\.bodyMedium, color: \.accent)
                     .fontWeight(.medium)
                     .frame(minHeight: theme.metrics.minimumHitTarget)
@@ -92,26 +100,26 @@ struct ReminderSection: View {
         .padding(.vertical, theme.spacing(\.xs))
     }
 
-    private func timeRow(time: ReminderTime, index: Int) -> some View {
+    private func timeRow(_ row: ReminderViewModel.Row) -> some View {
         HStack {
             DatePicker(
-                String(localized: "알림 시간", bundle: .module),
-                selection: dateBinding(for: time, at: index),
+                String(localized: "알림 시간", bundle: .localizedModule),
+                selection: dateBinding(for: row),
                 displayedComponents: .hourAndMinute
             )
             .datePickerStyle(.compact)
             .labelsHidden()
             Spacer()
             Button {
-                Task { await viewModel.removeTime(at: index) }
+                Task { await viewModel.removeTime(ofRow: row.id) }
             } label: {
-                Image(systemName: Symbol.remove)
+                Image(.remove)
                     .font(.title3)
                     .foregroundStyle(theme.colors.danger)
                     .frame(width: theme.metrics.minimumHitTarget, height: theme.metrics.minimumHitTarget)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "알림 삭제", bundle: .module))
+            .accessibilityLabel(String(localized: "알림 삭제", bundle: .localizedModule))
         }
         .padding(.leading, theme.spacing(\.lg))
         .padding(.trailing, theme.spacing(\.xs))
@@ -124,8 +132,8 @@ struct ReminderSection: View {
         } label: {
             Text(
                 viewModel.settings.canAddTime
-                    ? String(localized: "+ 알림 시간 추가", bundle: .module)
-                    : String(localized: "알림 시간 추가 (최대 3개)", bundle: .module)
+                    ? String(localized: "+ 알림 시간 추가", bundle: .localizedModule)
+                    : String(localized: "알림 시간 추가 (최대 3개)", bundle: .localizedModule)
             )
             .appText(\.bodyMedium, color: viewModel.settings.canAddTime ? \.accent : \.textDisabled)
             .fontWeight(.medium)
@@ -142,30 +150,30 @@ struct ReminderSection: View {
     }
 
     /// `DatePicker` 는 `Date` 를 다루므로 시·분과 오늘 날짜를 오간다.
-    private func dateBinding(for time: ReminderTime, at index: Int) -> Binding<Date> {
+    private func dateBinding(for row: ReminderViewModel.Row) -> Binding<Date> {
         Binding {
-            calendar.date(from: DateComponents(hour: time.hour, minute: time.minute)) ?? .now
+            calendar.date(from: DateComponents(hour: row.time.hour, minute: row.time.minute)) ?? .now
         } set: { date in
             let components = calendar.dateComponents([.hour, .minute], from: date)
             guard let picked = ReminderTime(hour: components.hour ?? 0, minute: components.minute ?? 0) else { return }
-            Task { await viewModel.setTime(picked, at: index) }
+            Task { await viewModel.setTime(picked, forRow: row.id) }
         }
     }
 }
 
-/// 시각 행의 식별자. 자리와 거절 횟수로 정한다.
-private struct RowID: Hashable {
-    let index: Int
-    let revision: Int
-}
-
-private enum Symbol {
-    /// AppIcon 에 아직 없다.
-    static let remove = "minus.circle"
+private extension AnyTransition {
+    /// 알림 행이 나타나고 사라질 때. 위에서 살짝 내려오며 나타나고, 사라질 때는 흐려지기만 한다.
+    static var rowAppearance: AnyTransition {
+        .asymmetric(
+            insertion: .opacity.combined(with: .offset(y: -Layout.rowInsertionOffset)),
+            removal: .opacity
+        )
+    }
 }
 
 private enum Layout {
     static let cornerRadius: CGFloat = 14
+    static let rowInsertionOffset: CGFloat = 8
     static let addHeight: CGFloat = 48
     static let dividerHeight: CGFloat = 1
 }

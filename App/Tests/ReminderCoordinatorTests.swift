@@ -141,7 +141,7 @@ struct ReminderCoordinatorTests {
     @Test("꺼져 있으면 시작할 때 권한을 묻지 않는다")
     func start_disabled_doesNotRequest() async throws {
         scheduler.setAuthorization(.notDetermined)
-        settings.setSettings(ReminderSettings(isEnabled: false, times: ReminderSettings.defaultTimes))
+        settings.setSettings(ReminderSettings(isEnabled: false, times: ReminderSettings.sampleTimes))
 
         try await makeCoordinator().start()
 
@@ -176,7 +176,7 @@ struct ReminderCoordinatorTests {
         let coordinator = try makeCoordinator()
         await coordinator.reschedule()
 
-        await coordinator.updateSettings(ReminderSettings(isEnabled: false, times: ReminderSettings.defaultTimes))
+        await coordinator.updateSettings(ReminderSettings(isEnabled: false, times: ReminderSettings.sampleTimes))
 
         #expect(!settings.settings().isEnabled)
         #expect(scheduler.pendingCount == 0)
@@ -323,7 +323,7 @@ private final class FakeReminderScheduler: ReminderScheduling {
 }
 
 private final class FakeReminderSettingsRepository: ReminderSettingsRepository {
-    private let storage = OSAllocatedUnfairLock(initialState: ReminderSettings.default)
+    private let storage = OSAllocatedUnfairLock(initialState: ReminderSettings.sampleFull)
 
     func settings() -> ReminderSettings {
         storage.withLock { $0 }

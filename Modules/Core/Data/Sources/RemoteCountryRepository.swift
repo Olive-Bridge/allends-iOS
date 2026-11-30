@@ -15,6 +15,10 @@ public struct RemoteCountryRepository: CountryRepository {
     private let client: any APIProtocol
     private let snapshots: SnapshotIO
     private let reporter: any DiagnosticReporting
+    /// 같은 나라·언어의 상세를 겹쳐 부르면 한 번만 보낸다.
+    private let detailInFlight = SingleFlight<DetailKey, CountryDetail, CountryError>()
+    /// 나라 목록을 겹쳐 부르면 한 번만 보낸다(세계 탭과 오류 신고의 나라 고르기).
+    private let listInFlight = SingleFlight<ListKey, [CountrySummary], CountryError>()
 
     public init(
         client: any APIProtocol,
@@ -32,6 +36,12 @@ public struct RemoteCountryRepository: CountryRepository {
     }
 
     public func refreshCountries() async throws(CountryError) -> [CountrySummary] {
+        try await listInFlight.run(ListKey()) { () async throws(CountryError) -> [CountrySummary] in
+            try await fetchCountries()
+        }
+    }
+
+    private func fetchCountries() async throws(CountryError) -> [CountrySummary] {
         let output: Operations.ListCountries.Output
         do {
             output = try await client.listCountries()
@@ -67,6 +77,13 @@ public struct RemoteCountryRepository: CountryRepository {
     }
 
     public func refreshDetail(iso2: String, language: AppLanguage) async throws(CountryError) -> CountryDetail {
+        let key = DetailKey(iso2: iso2, language: language)
+        return try await detailInFlight.run(key) { () async throws(CountryError) -> CountryDetail in
+            try await fetchDetail(iso2: iso2, language: language)
+        }
+    }
+
+    private func fetchDetail(iso2: String, language: AppLanguage) async throws(CountryError) -> CountryDetail {
         let output: Operations.GetCountry.Output
         do {
             output = try await client.getCountry(path: .init(iso2: iso2), query: .init(lang: .init(language)))
@@ -117,6 +134,14 @@ public struct RemoteCountryRepository: CountryRepository {
         return .invalidData
     }
 }
+
+private struct DetailKey: Hashable {
+    let iso2: String
+    let language: AppLanguage
+}
+
+/// 나라 목록은 요청이 하나뿐이라 키가 하나다.
+private struct ListKey: Hashable {}
 
 private enum OperationID {
     static let listCountries = "listCountries"

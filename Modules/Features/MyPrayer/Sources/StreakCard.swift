@@ -39,21 +39,21 @@ struct StreakCard: View {
     private var headline: some View {
         // 작은 글자는 onAccentSecondary(3.9:1)가 대비 기준에 못 미쳐 onAccent 로 쓴다.
         if summary.streakDays > 0 {
-            Text(String(localized: "하루도 빠짐없이", bundle: .module))
+            Text(String(localized: "하루도 빠짐없이", bundle: .localizedModule))
                 .appText(\.bodySmall, color: \.onAccent)
             // 접근성 글자 크기에서는 "N일째"가 커져 옆 문구가 여러 줄로 꺾이므로 세로로 쌓는다.
             streakLayout {
-                Text(String(localized: "\(summary.streakDays)일째", bundle: .module))
+                Text(String(localized: "\(summary.streakDays)일째", bundle: .localizedModule))
                     .appText(\.figureXLarge, color: \.onAccent)
-                Text(String(localized: "기도하고 있어요", bundle: .module))
+                Text(String(localized: "기도하고 있어요", bundle: .localizedModule))
                     .appText(\.titleSmall, color: \.onAccent)
                     .fontWeight(.medium)
             }
             .accessibilityElement(children: .combine)
         } else {
-            Text(String(localized: "오늘부터 함께해요", bundle: .module))
+            Text(String(localized: "오늘부터 함께해요", bundle: .localizedModule))
                 .appText(\.bodySmall, color: \.onAccent)
-            Text(String(localized: "오늘 첫 기도를 시작해 보세요", bundle: .module))
+            Text(String(localized: "오늘 첫 기도를 시작해 보세요", bundle: .localizedModule))
                 .appText(\.figureMedium, color: \.onAccent)
         }
     }
@@ -69,8 +69,8 @@ struct StreakCard: View {
         let offset = index - (summary.recentDays.count - 1)
         let date = calendar.date(byAdding: .day, value: offset, to: summary.today) ?? summary.today
         let label = isToday
-            ? String(localized: "오늘", bundle: .module)
-            : date.formatted(.dateTime.weekday(.abbreviated))
+            ? String(localized: "오늘", bundle: .localizedModule)
+            : date.formatted(.dateTime.weekday(.abbreviated).locale(AppLocalization.locale))
         return VStack(spacing: Layout.dayLabelSpacing) {
             Circle()
                 .fill(fill(for: status))
@@ -123,13 +123,13 @@ struct StreakCard: View {
     private func accessibilityStatus(_ status: PrayerDayStatus, isToday: Bool) -> String {
         switch status {
         case .prayed:
-            String(localized: "기도함", bundle: .module)
+            String(localized: "기도함", bundle: .localizedModule)
         case .notPrayed where isToday:
-            String(localized: "아직 기도 안 함", bundle: .module)
+            String(localized: "아직 기도 안 함", bundle: .localizedModule)
         case .notPrayed:
-            String(localized: "기도 안 함", bundle: .module)
+            String(localized: "기도 안 함", bundle: .localizedModule)
         case .beforeStart:
-            String(localized: "기록 전", bundle: .module)
+            String(localized: "기록 전", bundle: .localizedModule)
         }
     }
 }

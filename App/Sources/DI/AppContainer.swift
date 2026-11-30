@@ -4,6 +4,7 @@
 //
 
 import Data
+import DesignSystem
 import Diagnostics
 import Domain
 import FeatureFlags
@@ -117,6 +118,9 @@ final class AppContainer {
         store: settingsStore,
         languageRepository: appLanguageRepository,
         reporter: diagnosticReporter,
+        applyLanguage: { language in
+            AppLocalization.setLanguageCode(language.rawValue)
+        },
         writeSystemLanguage: { language in
             UserDefaults.standard.set([language.rawValue], forKey: SystemDefaultsKey.appleLanguages)
         },
@@ -214,6 +218,9 @@ final class AppContainer {
         activationRefresher.refreshNow()
         let subscriber = emergencyTopicSubscriber
         Task { await subscriber.sync() }
+        // 예약해 둔 기도 알림의 문구를 새 언어로 바꾼다.
+        let reminders = reminderCoordinator
+        Task { await reminders.reschedule() }
     }
 
     /// Debug 빌드에서만 FCM 토큰을 남긴다. 그 토큰으로 이 기기에만 시험 메시지를 보낸다

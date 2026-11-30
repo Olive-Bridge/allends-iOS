@@ -30,7 +30,7 @@ public enum AppButtonSize {
         /// 그래도 이 아래로는 내리지 않는다.
         static let compactFloor: CGFloat = 36
         /// 화면 하단 주요 CTA.
-        static let largeHeight: CGFloat = 54
+        static let largeHeight: CGFloat = 50
     }
 
     public var fontKeyPath: KeyPath<TypographyTokens, FontToken> {

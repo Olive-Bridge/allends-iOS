@@ -40,7 +40,7 @@ struct PinnedCountriesSection: View {
                         .tint(theme.colors.textSecondary)
                 }
                 .contextMenu(isEditing ? nil : ContextMenu {
-                    Button(PinStyle.actionTitle(isPinned: true), systemImage: PinStyle.symbol(isPinned: false)) {
+                    Button(PinStyle.actionTitle(isPinned: true), systemImage: PinStyle.icon(isPinned: false).systemName) {
                         onUnpin(iso2)
                     }
                 })
@@ -51,7 +51,7 @@ struct PinnedCountriesSection: View {
 
     private var header: some View {
         HStack {
-            Text(String(localized: "고정한 나라", bundle: .module))
+            Text(String(localized: "고정한 나라", bundle: .localizedModule))
                 .appText(\.caption, color: \.accent)
                 .fontWeight(.bold)
                 .accessibilityAddTraits(.isHeader)
@@ -59,8 +59,8 @@ struct PinnedCountriesSection: View {
             if iso2s.count >= WorldListState.minimumReorderCount {
                 Button(
                     isEditing
-                        ? String(localized: "완료", bundle: .module)
-                        : String(localized: "순서 바꾸기", bundle: .module),
+                        ? String(localized: "완료", bundle: .localizedModule)
+                        : String(localized: "순서 바꾸기", bundle: .localizedModule),
                     action: onToggleEditing
                 )
                 .appText(\.caption, color: \.accent)

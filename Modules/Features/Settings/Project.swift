@@ -22,6 +22,7 @@ let project = Project.feature(
         .module(.domain),
         .testing(.domain), // 설정 저장소·앱 설정 대역
     ],
+    testsImportInterface: false,
     hasResources: true,
     hasDemoApp: true,
     demoDependencies: [

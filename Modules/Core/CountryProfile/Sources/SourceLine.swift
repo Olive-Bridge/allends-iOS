@@ -3,6 +3,7 @@
 //  CountryProfile
 //
 
+import DesignSystem
 import Domain
 import Foundation
 
@@ -15,11 +16,11 @@ nonisolated enum SourceLine {
         case (true, nil):
             return nil
         case let (true, date?):
-            return String(localized: "작성일 \(date)", bundle: .module)
+            return String(localized: "작성일 \(date)", bundle: .localizedModule)
         case (false, nil):
-            return String(localized: "출처: \(joined)", bundle: .module)
+            return String(localized: "출처: \(joined)", bundle: .localizedModule)
         case let (false, date?):
-            return String(localized: "출처: \(joined) · 작성일 \(date)", bundle: .module)
+            return String(localized: "출처: \(joined) · 작성일 \(date)", bundle: .localizedModule)
         }
     }
 
@@ -27,7 +28,11 @@ nonisolated enum SourceLine {
     /// 표시 달력(불력·일본력 등)은 `locale` 이 정한다.
     ///
     /// 만들 때와 쓸 때 같은 `timeZone` 의 정오를 쓰므로 어느 시간대에서도 날짜가 밀리지 않는다.
-    static func formattedDate(_ date: LocalDate, locale: Locale = .current, timeZone: TimeZone = .current) -> String? {
+    static func formattedDate(
+        _ date: LocalDate,
+        locale: Locale = AppLocalization.locale,
+        timeZone: TimeZone = .current
+    ) -> String? {
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = timeZone
         let components = DateComponents(year: date.year, month: date.month, day: date.day, hour: noon)

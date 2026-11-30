@@ -40,4 +40,17 @@ struct ProfileNumberFormatTests {
         #expect(ProfileNumberFormat.count(487_000, locale: korean) == "48.7만")
         #expect(ProfileNumberFormat.count(3_420_000_000, locale: korean) == "34.2억")
     }
+
+    @Test(
+        "줄인 정수부가 네 자리면 로케일대로 자릿수 구분 기호를 넣는다",
+        arguments: [
+            ("ko", 51_530_000, "5,153만"),
+            ("zh-Hans", 51_530_000, "5,153万"),
+            ("zh-Hant", 12_750_000, "1,275萬"),
+            ("en", 51_530_000, "51.53M"),
+        ]
+    )
+    func count_네자리정수부_구분기호(identifier: String, value: Int, expected: String) {
+        #expect(ProfileNumberFormat.count(value, locale: Locale(identifier: identifier)) == expected)
+    }
 }

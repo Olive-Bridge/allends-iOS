@@ -17,7 +17,7 @@ enum ContinentFilter: Hashable, CaseIterable {
 
     var title: String {
         switch self {
-        case .all: String(localized: "전체", bundle: .module)
+        case .all: String(localized: "전체", bundle: .localizedModule)
         case let .continent(continent): continent.displayName
         }
     }

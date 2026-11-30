@@ -50,7 +50,7 @@ struct UserNotificationReminderScheduler: ReminderScheduling {
 
     func add(_ request: ReminderRequest) async throws(ReminderSchedulingError) {
         let content = UNMutableNotificationContent()
-        content.body = String(localized: "오늘의 나라를 위해 기도해요")
+        content.body = String(localized: "오늘의 나라를 위해 기도해요", bundle: .localizedMain)
         content.sound = .default
         let trigger = UNCalendarNotificationTrigger(
             dateMatching: DateComponents(

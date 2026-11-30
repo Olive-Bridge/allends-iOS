@@ -24,6 +24,7 @@ let project = Project.feature(
         .module(.domain),
         .testing(.domain), // 기도 기록·나라 목록·날짜 대역
     ],
+    testsImportInterface: false,
     hasResources: true,
     hasDemoApp: true,
     demoDependencies: [

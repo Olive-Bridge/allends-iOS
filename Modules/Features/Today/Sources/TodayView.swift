@@ -61,10 +61,10 @@ public struct TodayView: View {
             try viewModel.pray()
             // 날짜가 막 바뀐 틈이면 남기지 않으므로, 기도한 상태가 됐을 때만 알린다.
             guard viewModel.isPrayed else { return }
-            AccessibilityNotification.Announcement(String(localized: "기도했어요", bundle: .module)).post()
+            AccessibilityNotification.Announcement(String(localized: "기도했어요", bundle: .localizedModule)).post()
         } catch {
             // Repository 가 보고했다. 버튼은 그대로 두어 다시 누를 수 있게 한다.
-            toast = .error(String(localized: "기도를 저장하지 못했어요", bundle: .module))
+            toast = .error(String(localized: "기도를 저장하지 못했어요", bundle: .localizedModule))
         }
     }
 

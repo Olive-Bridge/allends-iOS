@@ -64,6 +64,29 @@ struct AppPreferencesTests {
         #expect(changed == [.english])
     }
 
+    @Test("처음 만들 때 저장된 언어로 화면 문구 언어를 정한다")
+    func init_appliesStoredLanguage() {
+        var applied: [AppLanguage] = []
+
+        _ = makePreferences(applyLanguage: { applied.append($0) })
+
+        #expect(applied == [.korean])
+    }
+
+    @Test("언어를 바꾸면 갱신 진입점보다 먼저 화면 문구 언어를 바꾼다")
+    func setLanguage_appliesLanguageBeforeHook() {
+        var calls: [String] = []
+        let preferences = makePreferences(
+            applyLanguage: { calls.append("apply:\($0.rawValue)") },
+            onLanguageChange: { calls.append("hook:\($0.rawValue)") }
+        )
+        calls.removeAll()
+
+        preferences.setLanguage(.french)
+
+        #expect(calls == ["apply:fr", "hook:fr"])
+    }
+
     @Test("같은 언어를 다시 고르면 아무것도 하지 않는다")
     func setLanguage_sameLanguage_doesNothing() {
         var changed: [AppLanguage] = []
@@ -75,6 +98,7 @@ struct AppPreferencesTests {
     }
 
     private func makePreferences(
+        applyLanguage: @escaping (AppLanguage) -> Void = { _ in },
         writeSystemLanguage: @escaping (AppLanguage) -> Void = { _ in },
         onLanguageChange: @escaping (AppLanguage) -> Void = { _ in }
     ) -> AppPreferences {
@@ -82,6 +106,7 @@ struct AppPreferencesTests {
             store: store,
             languageRepository: languageRepository,
             reporter: reporter,
+            applyLanguage: applyLanguage,
             writeSystemLanguage: writeSystemLanguage,
             onLanguageChange: onLanguageChange
         )

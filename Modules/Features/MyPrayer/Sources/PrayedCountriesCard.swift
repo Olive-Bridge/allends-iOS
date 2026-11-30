@@ -17,12 +17,12 @@ struct PrayedCountriesCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.spacing) {
             HStack {
-                Text(String(localized: "기도한 나라", bundle: .module))
+                Text(String(localized: "기도한 나라", bundle: .localizedModule))
                     .appText(\.caption, color: \.textSecondary)
                 Spacer()
                 Button(action: onShowDetail) {
                     HStack(spacing: theme.spacing(\.xxs)) {
-                        Text(String(localized: "자세히", bundle: .module))
+                        Text(String(localized: "자세히", bundle: .localizedModule))
                         Image(.forward)
                             .appIcon(\.xs, weight: .bold)
                             .accessibilityHidden(true)

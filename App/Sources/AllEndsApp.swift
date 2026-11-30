@@ -20,6 +20,10 @@ struct AllEndsApp: App {
                 RootView(container: container, router: appDelegate.router)
                 AppGateView(gate: container.gateViewModel.gate) { container.gateViewModel.dismiss() }
             }
+            // 화면 문구는 그릴 때 찾으므로, 언어를 바꾸면 모든 화면을 새 언어로 다시 만든다.
+            // 탭·내비게이션 상태는 라우터에 있어 그대로 남는다.
+            .id(container.preferences.language)
+            .appDismissesKeyboardOnTap()
             .theme(.standard(for: container.preferences.language))
             .environment(\.locale, Locale(identifier: container.preferences.language.rawValue))
             .preferredColorScheme(container.preferences.appearance.colorScheme)

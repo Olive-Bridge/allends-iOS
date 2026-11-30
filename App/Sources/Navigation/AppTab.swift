@@ -19,12 +19,12 @@ enum AppTab: Hashable, CaseIterable, Identifiable {
         self
     }
 
-    var title: LocalizedStringKey {
+    var title: String {
         switch self {
-        case .today: "오늘"
-        case .world: "세계"
-        case .myPrayer: "나의 기도"
-        case .settings: "설정"
+        case .today: String(localized: "오늘", bundle: .localizedMain)
+        case .world: String(localized: "세계", bundle: .localizedMain)
+        case .myPrayer: String(localized: "나의 기도", bundle: .localizedMain)
+        case .settings: String(localized: "설정", bundle: .localizedMain)
         }
     }
 

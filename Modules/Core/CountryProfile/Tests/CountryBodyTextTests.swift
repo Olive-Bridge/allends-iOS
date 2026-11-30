@@ -4,6 +4,8 @@
 //
 
 @testable import CountryProfile
+import Domain
+import SwiftUI
 import Testing
 
 @Suite("CountryBodyText")
@@ -48,5 +50,15 @@ struct CountryBodyTextTests {
     @Test("닫히지 않은 꺾쇠는 글자로 남긴다")
     func segments_닫히지않은꺾쇠_글자() {
         #expect(CountryBodyText.segments("3 < 5") == [Segment(text: "3 < 5", isBold: false, isAccent: false)])
+    }
+
+    @Test(
+        "글의 실제 언어를 모든 글자에 넣는다",
+        arguments: [AppLanguage.english, .simplifiedChinese, .traditionalChinese]
+    )
+    func attributed_언어_모든글자(language: AppLanguage) {
+        let text = CountryBodyText.attributed("<b>Now</b><br>body", language: language, accent: .blue)
+
+        #expect(text.runs.allSatisfy { $0.languageIdentifier == language.rawValue })
     }
 }

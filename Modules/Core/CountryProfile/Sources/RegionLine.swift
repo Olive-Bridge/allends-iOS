@@ -15,6 +15,6 @@ nonisolated enum RegionLine {
         let name = M49SubregionName.display(subregion)
         guard let continent else { return name }
         guard !name.isEmpty else { return continent.displayName }
-        return String(localized: "\(name) · \(continent.displayName)", bundle: .module)
+        return String(localized: "\(name) · \(continent.displayName)", bundle: .localizedModule)
     }
 }
