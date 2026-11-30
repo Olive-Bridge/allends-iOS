@@ -58,14 +58,14 @@ struct WorldSummaryCard: View {
 
     private func stat(_ title: String, _ percent: Decimal, _ detail: String?) -> some View {
         VStack(alignment: .leading, spacing: theme.spacing(\.xxs)) {
-            // 작은 글자는 onAccentSecondary(3.9:1)가 대비 기준에 못 미쳐 onAccent 로 쓴다.
+            // 글자가 모두 흰색이면 % 가 묻혀서 라벨·부분/전체는 회색으로 낮춘다.
             Text(title)
-                .appText(\.caption, color: \.onAccent)
+                .appText(\.caption, color: \.onAccentSecondary)
             Text(ProfileNumberFormat.percent(percent))
                 .appText(\.figureLarge, color: \.onAccent)
             if let detail {
                 Text(detail)
-                    .appText(\.caption, color: \.onAccent)
+                    .appText(\.caption, color: \.onAccentSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

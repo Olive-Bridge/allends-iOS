@@ -43,6 +43,9 @@ public enum ColorTokenContrastPairs {
     private static let normalText = ColorContrast.Level.aa.threshold(isLargeText: false)
     private static let largeText = ColorContrast.Level.aa.threshold(isLargeText: true)
     private static let nonText = ColorContrast.Level.nonTextThreshold
+    /// 강조 바탕 위 보조 글자(`onAccentSecondary`)의 기준. 시안 색(라이트 3.9:1)으로 작은 글자까지 쓰기로 정해
+    /// AA(4.5:1)보다 낮춘 값이다(2026-11-30). 다른 글자의 기준은 바꾸지 않는다.
+    private static let onAccentSecondaryText = 3.5
 
     /// 본문 텍스트. 가장 엄격한 기준을 적용한다.
     public static let text: [Pair] = [
@@ -73,8 +76,8 @@ public enum ColorTokenContrastPairs {
 
     /// 보조 텍스트와 비텍스트 요소. 완화된 기준을 적용한다.
     public static let supporting: [Pair] = [
-        // 라이트에서 3.9:1. 기획서 색 그대로이고, 큰 글자에만 쓴다(ColorTokens.onAccentSecondary).
-        Pair("onAccentSecondary / accentFill", \.onAccentSecondary, \.accentFill, largeText),
+        // 라이트에서 3.9:1. 기획서 색 그대로이고, 작은 글자에도 쓴다(ColorTokens.onAccentSecondary).
+        Pair("onAccentSecondary / accentFill", \.onAccentSecondary, \.accentFill, onAccentSecondaryText),
         Pair("textTertiary / background", \.textTertiary, \.background, largeText),
         // 고정한 나라 행, 미전도 기준 박스. 강조 글자는 큰 수치에만 쓴다(ColorTokens.accentTint).
         Pair("accent / accentTint", \.accent, \.accentTint, largeText),
