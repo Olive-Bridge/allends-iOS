@@ -234,8 +234,7 @@ public struct WorldView: View {
     private var footer: some View {
         Section {
             Text(attribution)
-                .font(.caption2)
-                .foregroundStyle(theme.colors.textSecondary)
+                .appText(\.footnote, color: \.textSecondary)
                 .tint(theme.colors.accent)
                 .padding(.vertical, theme.spacing(\.lg))
                 .listRowInsets(WorldListLayout.screenInsets(screen: screenMargin))

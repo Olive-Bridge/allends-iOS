@@ -62,7 +62,7 @@ struct WorldSummaryCard: View {
             Text(title)
                 .appText(\.caption, color: \.onAccent)
             Text(ProfileNumberFormat.percent(percent))
-                .appText(\.figureMedium, color: \.onAccent)
+                .appText(\.figureLarge, color: \.onAccent)
             if let detail {
                 Text(detail)
                     .appText(\.caption, color: \.onAccent)

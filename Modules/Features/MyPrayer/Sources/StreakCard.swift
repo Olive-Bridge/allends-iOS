@@ -40,7 +40,7 @@ struct StreakCard: View {
         // 작은 글자는 onAccentSecondary(3.9:1)가 대비 기준에 못 미쳐 onAccent 로 쓴다.
         if summary.streakDays > 0 {
             Text(String(localized: "하루도 빠짐없이", bundle: .localizedModule))
-                .appText(\.bodySmall, color: \.onAccent)
+                .appText(\.caption, color: \.onAccent)
             // 접근성 글자 크기에서는 "N일째"가 커져 옆 문구가 여러 줄로 꺾이므로 세로로 쌓는다.
             streakLayout {
                 Text(String(localized: "\(summary.streakDays)일째", bundle: .localizedModule))
@@ -52,7 +52,7 @@ struct StreakCard: View {
             .accessibilityElement(children: .combine)
         } else {
             Text(String(localized: "오늘부터 함께해요", bundle: .localizedModule))
-                .appText(\.bodySmall, color: \.onAccent)
+                .appText(\.caption, color: \.onAccent)
             Text(String(localized: "오늘 첫 기도를 시작해 보세요", bundle: .localizedModule))
                 .appText(\.figureMedium, color: \.onAccent)
         }

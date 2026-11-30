@@ -18,7 +18,7 @@ struct PrayerStatCard: View {
             Text(title)
                 .appText(\.caption, color: \.textSecondary)
             Text(value)
-                .appText(\.figureMedium, color: \.textPrimary)
+                .appText(\.figureLarge, color: \.textPrimary)
         }
         .padding(theme.spacing(\.lg))
         .frame(maxWidth: .infinity, alignment: .leading)
