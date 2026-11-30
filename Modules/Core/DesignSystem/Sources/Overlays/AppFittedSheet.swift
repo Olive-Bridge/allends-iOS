@@ -27,6 +27,15 @@ private struct ViewportHeightKey: PreferenceKey {
     }
 }
 
+/// 시트 아래 안전 영역(홈 인디케이터)의 높이.
+private struct BottomInsetKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
 private extension View {
     /// 자신의 높이를 지정한 키로 올린다.
     ///
@@ -75,11 +84,19 @@ public struct AppFittedSheet<Content: View>: View {
     @State private var contentHeight: CGFloat = FittedSheetLayout.estimatedHeight
     /// 시트가 실제로 확보한 높이. 콘텐츠가 잘렸는지 판단하는 데 쓴다.
     @State private var viewportHeight: CGFloat = 0
+    /// 시트 아래 안전 영역 높이. 시스템이 detent 높이에 더해 붙이므로 그만큼 빼서 요청한다.
+    @State private var bottomInset: CGFloat = 0
     /// 현재 선택된 detent. 측정값이 바뀌면 여기에 반영해야 시트가 따라 움직인다.
     @State private var selectedDetent: PresentationDetent = .height(FittedSheetLayout.estimatedHeight)
 
     private var isScrollable: Bool {
         viewportHeight > 0 && contentHeight > viewportHeight
+    }
+
+    /// 시트에 요청할 높이. 콘텐츠가 안전 영역까지 내려가므로 그 높이만큼 덜 요청해야
+    /// 마지막 요소(보통 버튼) 아래에 안전 영역만큼의 빈 공간이 더 생기지 않는다.
+    private var fittedHeight: CGFloat {
+        max(contentHeight - bottomInset, 0)
     }
 
     public var body: some View {
@@ -90,10 +107,17 @@ public struct AppFittedSheet<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, theme.metrics.spacing.screenHorizontal)
             .padding(.top, theme.metrics.spacing.xl)
-            .padding(.bottom, theme.metrics.spacing.xxl)
+            // 콘텐츠를 안전 영역까지 내리므로, 아래 여백은 옆 여백과 같게 둔다.
+            .padding(.bottom, theme.metrics.spacing.screenHorizontal)
             .measureHeight(ContentHeightKey.self)
         }
+        .ignoresSafeArea(.container, edges: .bottom)
         .measureHeight(ViewportHeightKey.self)
+        .background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: BottomInsetKey.self, value: proxy.safeAreaInsets.bottom)
+            }
+        }
         // 콘텐츠가 다 들어가면 스크롤을 막아 불필요한 바운스를 없앤다.
         .scrollDisabled(!isScrollable)
         .scrollBounceBehavior(.basedOnSize)
@@ -103,19 +127,22 @@ public struct AppFittedSheet<Content: View>: View {
         .onPreferenceChange(ViewportHeightKey.self) { newHeight in
             viewportHeight = newHeight
         }
+        .onPreferenceChange(BottomInsetKey.self) { newInset in
+            bottomInset = newInset
+        }
         // 요청한 높이가 화면을 넘으면 시스템이 최대 높이로 제한한다.
         // 전환 구간의 detent 구성과 보정 판단은 `FittedSheetDetent`에 있다.
         .presentationDetents(
-            FittedSheetDetent.detents(selected: selectedDetent, contentHeight: contentHeight),
+            FittedSheetDetent.detents(selected: selectedDetent, contentHeight: fittedHeight),
             selection: $selectedDetent
         )
-        .onChange(of: contentHeight) { _, newHeight in
+        .onChange(of: fittedHeight) { _, newHeight in
             withAnimation(.appSpring()) {
                 selectedDetent = .height(newHeight)
             }
         }
         .onChange(of: selectedDetent) { _, detent in
-            guard let fitted = FittedSheetDetent.correction(for: detent, contentHeight: contentHeight) else {
+            guard let fitted = FittedSheetDetent.correction(for: detent, contentHeight: fittedHeight) else {
                 return
             }
             withAnimation(.appSpring()) {

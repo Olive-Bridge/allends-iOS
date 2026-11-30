@@ -9,7 +9,7 @@ import Domain
 import Navigation
 import SwiftUI
 
-/// 국가 상세. 오늘의 나라와 같은 10개 항목에 툴바 핀 버튼과 하단 기도 버튼을 더한다.
+/// 국가 상세. 오늘의 나라와 같은 10개 항목에 툴바 핀 버튼과 맨 아래의 기도 버튼을 더한다.
 ///
 /// 사진 위로 내비게이션 바가 겹친다(바 배경은 투명하고 뒤로 버튼만 보인다).
 /// 나타날 때와 앱 언어가 바뀔 때 저장본 → 서버 순으로 읽는다.
@@ -54,12 +54,11 @@ public struct CountryDetailView: View {
         case .loading:
             AppLoadingView()
         case let .loaded(detail):
-            CountryProfileView(detail: detail, todayDate: nil)
-                .safeAreaInset(edge: .bottom) {
-                    PrayButtonBar(countryName: detail.displayName(locale: locale), isPrayed: viewModel.isPrayed) {
-                        pray()
-                    }
+            CountryProfileView(detail: detail, todayDate: nil) {
+                PrayButton(countryName: detail.displayName(locale: locale), isPrayed: viewModel.isPrayed) {
+                    pray()
                 }
+            }
         case .failed:
             AppStatusView.offline { Task { await viewModel.load() } }
         }

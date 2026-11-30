@@ -1,16 +1,16 @@
 //
-//  PrayButtonBar.swift
+//  PrayButton.swift
 //  CountryProfile
 //
 
 import DesignSystem
 import SwiftUI
 
-/// 화면 하단에 고정하는 기도 버튼. 호출부가 `.safeAreaInset(edge: .bottom)` 으로 붙인다.
+/// 국가 화면 내용 맨 아래의 기도 버튼. 내용을 다 읽은 뒤 누르도록 고정하지 않고 스크롤 끝에 둔다.
 ///
 /// 기도 전에는 강조 바탕에 "<나라>을 위해 기도했어요", 기도 후에는 강조 테두리에 체크와 "기도했어요".
 /// 기도 후에는 버튼이 아니라 완료 표시라 누를 수 없다. `action` 은 기도 전 버튼에서만 불린다.
-public struct PrayButtonBar: View {
+public struct PrayButton: View {
     public init(countryName: String, isPrayed: Bool, action: @escaping () -> Void) {
         self.countryName = countryName
         self.isPrayed = isPrayed
@@ -21,8 +21,6 @@ public struct PrayButtonBar: View {
     private let isPrayed: Bool
     private let action: () -> Void
 
-    @Environment(\.theme) private var theme
-
     public var body: some View {
         Group {
             if isPrayed {
@@ -32,17 +30,6 @@ public struct PrayButtonBar: View {
                 Button(prayTitle, action: action)
                     .buttonStyle(.appPrimary(size: .large))
             }
-        }
-        .padding(.horizontal, theme.metrics.spacing.screenHorizontal)
-        .padding(.top, theme.spacing(\.md))
-        .padding(.bottom, Layout.bottomPadding)
-        .background {
-            theme.colors.background
-                .opacity(Layout.backgroundOpacity)
-                .overlay(alignment: .top) {
-                    theme.colors.border.frame(height: Layout.borderHeight)
-                }
-                .ignoresSafeArea(edges: .bottom)
         }
         .sensoryFeedback(.success, trigger: isPrayed) { _, prayed in prayed }
     }
@@ -83,18 +70,15 @@ private struct PrayedBadge: View {
 private enum Layout {
     static let buttonHeight: CGFloat = 50
     static let prayedBorderWidth: CGFloat = 1.5
-    static let bottomPadding: CGFloat = 14
-    static let borderHeight: CGFloat = 1
-    static let backgroundOpacity: Double = 0.95
 }
 
 #Preview("기도 전") {
-    PrayButtonBar(countryName: "대한민국", isPrayed: false) {}
-        .appPreview(padding: false)
+    PrayButton(countryName: "대한민국", isPrayed: false) {}
+        .appPreview()
 }
 
 #Preview("기도 후 · 다크") {
-    PrayButtonBar(countryName: "미얀마", isPrayed: true) {}
-        .appPreview(padding: false)
+    PrayButton(countryName: "미얀마", isPrayed: true) {}
+        .appPreview()
         .preferredColorScheme(.dark)
 }
