@@ -38,5 +38,7 @@ struct RootView: View {
             container.makeView(for: presented.root, router: modalRouter)
                 .appDestinations(container, router: modalRouter)
         }
+        // 모달은 루트의 `.dynamicTypeSize` 를 물려받지 못해 고른 글자 크기를 다시 건다.
+        .inheritsAppTextSize()
     }
 }

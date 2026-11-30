@@ -120,6 +120,7 @@ public struct TypographyTokens {
         titleSmall: FontToken,
         bodyLarge: FontToken,
         bodyMedium: FontToken,
+        bodyReading: FontToken,
         bodySmall: FontToken,
         label: FontToken,
         caption: FontToken,
@@ -137,6 +138,7 @@ public struct TypographyTokens {
         self.titleSmall = titleSmall
         self.bodyLarge = bodyLarge
         self.bodyMedium = bodyMedium
+        self.bodyReading = bodyReading
         self.bodySmall = bodySmall
         self.label = label
         self.caption = caption
@@ -157,6 +159,8 @@ public struct TypographyTokens {
     public var titleSmall: FontToken
     public var bodyLarge: FontToken
     public var bodyMedium: FontToken
+    /// bodyMedium 보다 한 단계 큰 본문(15). 오래 읽는 글(나라 상황)과 목록 칸의 주 글자(설정 칸 제목, 세계 탭 나라 이름).
+    public var bodyReading: FontToken
     public var bodySmall: FontToken
     public var label: FontToken
     public var caption: FontToken
@@ -177,7 +181,7 @@ public struct TypographyTokens {
 }
 
 public extension TypographyTokens {
-    /// 크기는 34·24·18·16·14·12·11 일곱 단계만 쓴다. 역할이 달라도 같은 단계를 나눠 써서
+    /// 크기는 34·24·18·16·15·14·12·11 여덟 단계만 쓴다. 역할이 달라도 같은 단계를 나눠 써서
     /// 화면마다 크기가 조금씩 어긋나 보이지 않게 한다.
     static let standard = TypographyTokens(
         // 탭 제목(display)과 화면 안 제목(titleLarge·titleMedium)은 Noto Serif. AppFontProvider 가 .serif 를 바꿔 그린다.
@@ -193,6 +197,7 @@ public extension TypographyTokens {
         titleSmall: FontToken(size: 16, weight: .semibold, textStyle: .title3, lineHeightMultiple: 1.4),
         bodyLarge: FontToken(size: 16, weight: .regular, textStyle: .body, lineHeightMultiple: 1.5),
         bodyMedium: FontToken(size: 14, weight: .regular, textStyle: .callout, lineHeightMultiple: 1.5),
+        bodyReading: FontToken(size: 15, weight: .regular, textStyle: .callout, lineHeightMultiple: 1.5),
         bodySmall: FontToken(size: 12, weight: .regular, textStyle: .subheadline, lineHeightMultiple: 1.45),
         label: FontToken(size: 14, weight: .semibold, textStyle: .headline, lineHeightMultiple: 1.2),
         caption: FontToken(size: 12, weight: .medium, textStyle: .caption, lineHeightMultiple: 1.3),

@@ -43,6 +43,39 @@ struct AppPreferencesTests {
         #expect(reporter.reported.count == 1)
     }
 
+    @Test("저장된 글자 크기가 없으면 시스템을 따른다")
+    func init_noStoredTextSize_isSystem() {
+        let preferences = makePreferences()
+
+        #expect(preferences.textSize == .system)
+    }
+
+    @Test("글자 크기를 바꾸면 저장해 다음 실행에도 남는다")
+    func setTextSize_persistsAcrossInstances() {
+        makePreferences().setTextSize(.large)
+
+        #expect(makePreferences().textSize == .large)
+    }
+
+    @Test("저장된 글자 크기를 해석할 수 없으면 보고하고 시스템을 따른다")
+    func init_undecodableTextSize_reportsAndFallsBack() {
+        store.set(Data("garbage".utf8), forKey: "appTextSize")
+
+        let preferences = makePreferences()
+
+        #expect(preferences.textSize == .system)
+        #expect(reporter.reported.count == 1)
+    }
+
+    @Test("같은 글자 크기를 다시 고르면 저장하지 않는다")
+    func setTextSize_sameValue_doesNotStore() {
+        let preferences = makePreferences()
+
+        preferences.setTextSize(.system)
+
+        #expect(store.data(forKey: "appTextSize") == nil)
+    }
+
     @Test("언어를 바꾸면 저장소와 시스템 언어 목록에 쓴다")
     func setLanguage_writesRepositoryAndSystemLanguage() {
         var systemLanguages: [AppLanguage] = []

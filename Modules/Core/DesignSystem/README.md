@@ -156,9 +156,22 @@ theme.colors.surface                           // 직접
 Text("제목").appText(\.titleMedium)
 ```
 
-`display` 32 · `titleLarge` 26 · `titleMedium` 20 · `titleSmall` 17 · `bodyLarge` 17 · `bodyMedium` 15 · `bodySmall` 13 · `label` 15 · `caption` 12
+크기는 34·24·18·16·15·14·12·11 여덟 단계만 쓴다(`TypographyTokens.standard`).
 
-모두 Dynamic Type에 맞춰 커진다.
+| 토큰 | 크기 | 쓰는 곳 |
+|---|---|---|
+| `display` · `titleLarge` | 24 | 탭 제목, 국가명 |
+| `titleMedium` | 18 | 나라 상황·기도제목 제목 |
+| `titleSmall` · `bodyLarge` | 16 | |
+| `bodyReading` | 15 | 오래 읽는 본문(나라 상황), 목록 칸 주 글자(설정 칸 제목, 세계 탭 나라 이름) |
+| `bodyMedium` · `eyebrow` · `label` | 14 | 본문 |
+| `bodySmall` · `caption` | 12 | 라벨 |
+| `footnote` | 11 | 출처 |
+| `figureXLarge` / `figureLarge` / `figureMedium` / `figureSmall` | 34 / 24 / 18 / 16 | 수치 |
+
+모두 Dynamic Type에 맞춰 커진다. 설정 탭의 글자 크기(시스템·작게·보통·크게)는 앱 루트의 `.appTextSize(_:)` 가
+환경의 `dynamicTypeSize` 를 바꾸는 방식이라 토큰을 따로 고치지 않아도 함께 바뀐다.
+시트·풀스크린 커버는 루트 값을 물려받지 못하므로 모달 내용에 `.inheritsAppTextSize()` 를 건다.
 
 **제목은 Noto Serif, 나머지는 시스템 서체**다(`AppFontProvider`). `display` `titleLarge` `titleMedium`은 `design: .serif`이고,
 `AppFontProvider`가 `.serif` 토큰만 Noto Serif Bold로 그린다.

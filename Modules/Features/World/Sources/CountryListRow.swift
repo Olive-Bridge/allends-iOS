@@ -30,7 +30,7 @@ struct CountryListRow: View {
                             .accessibilityHidden(true)
                     }
                     Text(CountryDetail.displayName(iso2: iso2, locale: locale))
-                        .appText(\.bodyMedium, color: \.textPrimary)
+                        .appText(\.bodyReading, color: \.textPrimary)
                         .fontWeight(.medium)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
