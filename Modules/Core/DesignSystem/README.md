@@ -163,11 +163,11 @@ Text("제목").appText(\.titleMedium)
 **제목은 Noto Serif, 나머지는 시스템 서체**다(`AppFontProvider`). `display` `titleLarge` `titleMedium`은 `design: .serif`이고,
 `AppFontProvider`가 `.serif` 토큰만 Noto Serif Bold로 그린다.
 
-- 서체 파일(`Resources/Fonts/`)에는 앱에서 쓰는 글자만 들어 있다(세 파일 합쳐 약 760KB). 문자열 카탈로그에 문구를 더하면
+- 서체 파일(`Resources/Fonts/`)에는 앱에서 쓰는 글자만 들어 있다(세 파일 합쳐 약 1.2MB). 문자열 카탈로그에 문구를 더하면
   저장소 루트에서 `Scripts/font-subset.sh`를 다시 돌린다. 빠진 글자는 굵은 시스템 서체로 대신 그린다.
 - 서버에서 오는 문구(공지 제목 등)처럼 미리 모르는 글자에는 세리프 토큰을 쓰지 않는다.
 - 간체·번체는 글자 모양이 달라 `AppFontProvider(serifScript: .simplifiedChinese / .traditionalChinese)`로 테마를 바꿔 쓴다.
-  앱 언어에 따라 고르는 연결은 언어 설정 기능에서 한다. 그 전까지는 모두 `.korean`이다.
+  앱 언어에 따라 고르는 연결은 App 의 `AllEndsApp` 이 한다(간체 SC, 번체 TC, 그 밖 KR).
 - Noto Serif는 줄 높이가 시스템 서체보다 크다. 고정 높이 영역에 제목을 넣을 때 여유를 둔다.
 - 서체 라이선스는 SIL OFL 1.1(`Resources/Fonts/OFL.txt`)이다.
 

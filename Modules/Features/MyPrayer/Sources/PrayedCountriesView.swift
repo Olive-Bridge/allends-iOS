@@ -25,7 +25,7 @@ public struct PrayedCountriesView: View {
     public var body: some View {
         PrayedCountriesContent(summary: viewModel.summary, records: viewModel.countries, router: router)
             .task { await viewModel.load() }
-            // 자정을 넘기거나 다음 날 돌아오면 최근 7일 칸이 하루 밀리므로 다시 계산한다.
+            // 자정을 넘기거나 다음 날 돌아오면 그사이 남긴 기록이 있을 수 있으므로 다시 계산한다.
             .onDeviceDayRefresh { await viewModel.load() }
     }
 }

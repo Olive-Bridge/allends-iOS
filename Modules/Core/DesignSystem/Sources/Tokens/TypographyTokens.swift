@@ -148,7 +148,7 @@ public struct TypographyTokens {
         self.provider = provider
     }
 
-    /// 탭 첫 화면의 큰 제목(세계·나의 기도·설정).
+    /// 탭 첫 화면의 큰 제목(세계 현황·나의 기도·설정).
     public var display: FontToken
     /// 탭 제목 바로 위의 작은 강조 줄(나라 수, 오늘 날짜, 앱 이름).
     public var eyebrow: FontToken

@@ -8,8 +8,8 @@ import XCTest
 /// 앱을 실제로 띄워 탭 전환과 딥링크가 이어지는지만 확인하는 스모크 테스트.
 ///
 /// 세부 분기는 유닛 테스트(`AppRouterTests`, `DeepLinkParserTests`)가 맡는다. 여기서는 조립이 E2E 로 통하는지만 본다.
-/// 지금 탭 화면은 네트워크를 쓰지 않는 자리표시자라 고정 데이터 없이 띄운다. 화면이 서버 데이터를 쓰게 되면
-/// 실행 인자로 네트워크 대신 고정 데이터를 쓰게 하는 분기를 앱에 더한다.
+/// 탭 화면은 실제 서버를 부르지만 여기서는 탭 라벨과 화면 전환만 보므로 고정 데이터 없이 띄운다.
+/// 서버 응답 때문에 결과가 흔들리게 되면 실행 인자로 네트워크 대신 고정 데이터를 쓰게 하는 분기를 앱에 더한다.
 @MainActor
 final class AllEndsSmokeUITests: XCTestCase {
     private var app = XCUIApplication()

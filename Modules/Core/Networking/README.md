@@ -35,6 +35,7 @@ AllEnds 서버의 공개 API 명세(`OpenAPI/openapi.yaml`)에서 생성한 클�
 | `getWorld` | `GET /v1/world` | 세계 현황 |
 | `getConfig` | `GET /v1/config?platform=ios&lang=` | 업데이트 정책과 공지(원격 설정) |
 | `getHealth` | `GET /v1/health` | 서버 상태 |
+| `createReport` | `POST /v1/reports` | 오류 신고 보내기(멱등이 아니라 재시도하지 않는다) |
 
 오류는 모두 `default` 응답의 `ErrorResponse`(`{"error": {"code", "message"}}`)로 온다. 코드 목록은 기획서 "API 명세"에 있다.
 
@@ -151,4 +152,4 @@ URLCache 는 디스크에 쓰지 않는다. 나라 상세·세계 현황에는 J
 
 - `OpenAPI/openapi.yaml` 과 `Sources/Generated/*.generated.swift` 는 손으로 고치지 않는다. 생성물은 lint/format 대상에서도 빠져 있다.
 - 로그에 헤더, 바디, 쿼리 문자열을 남기지 않는다.
-- Joshua Project 수치는 기기에 오래 두지 않는다(이용 조건). 캐시를 만들 때 지난 날짜 것은 지운다(기획서 "앱의 데이터 받기").
+- Joshua Project 수치는 기기에 오래 두지 않는다(이용 조건). Data 의 `SnapshotCleaner` 가 어제보다 앞서 저장한 국가 상세·세계 현황 저장본을 지운다(기획서 "앱의 데이터 받기").
