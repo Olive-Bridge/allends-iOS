@@ -326,7 +326,7 @@ struct TokenScaleTests {
     @Test("행간이 폰트 크기보다 작지 않다")
     func lineHeightIsNotSmallerThanFontSize() {
         let tokens: [FontToken] = [
-            typography.display, typography.titleLarge, typography.titleMedium,
+            typography.display, typography.eyebrow, typography.titleLarge, typography.titleMedium,
             typography.titleSmall, typography.bodyLarge, typography.bodyMedium,
             typography.bodySmall, typography.label, typography.caption,
             typography.figureXLarge, typography.figureLarge, typography.figureMedium,

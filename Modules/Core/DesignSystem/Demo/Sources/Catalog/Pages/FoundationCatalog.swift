@@ -132,6 +132,7 @@ struct FoundationCatalog: View {
 
     private static let fontSamples: [(name: String, keyPath: KeyPath<TypographyTokens, FontToken>)] = [
         ("display", \.display),
+        ("eyebrow", \.eyebrow),
         ("titleLarge", \.titleLarge),
         ("titleMedium", \.titleMedium),
         ("titleSmall", \.titleSmall),

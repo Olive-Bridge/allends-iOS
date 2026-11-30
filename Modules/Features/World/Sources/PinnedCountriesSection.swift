@@ -18,6 +18,7 @@ struct PinnedCountriesSection: View {
     let onMove: (IndexSet, Int) -> Void
 
     @Environment(\.theme) private var theme
+    @WorldScreenMargin private var screenMargin
 
     var body: some View {
         Section {
@@ -30,7 +31,7 @@ struct PinnedCountriesSection: View {
                     onOpen: { onOpen(iso2) },
                     onTogglePin: { onUnpin(iso2) }
                 )
-                .listRowInsets(WorldListLayout.rowInsets)
+                .listRowInsets(WorldListLayout.rowInsets(screen: screenMargin))
                 .listRowSeparator(.hidden)
                 .listRowBackground(
                     CardRowBackground(isFirst: iso2 == iso2s.first, isLast: iso2 == iso2s.last, fill: \.accentTint)

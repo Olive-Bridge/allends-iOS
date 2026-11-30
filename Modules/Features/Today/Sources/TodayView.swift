@@ -10,7 +10,7 @@ import Foundation
 import Navigation
 import SwiftUI
 
-/// 오늘 탭 첫 화면. 오늘의 나라 10개 항목과 하단 기도 버튼.
+/// 오늘 탭 첫 화면. 오늘의 나라 10개 항목과 맨 아래의 기도 버튼.
 ///
 /// 사진이 화면 맨 위에 붙도록 내비게이션 바를 숨긴다.
 /// 나타날 때, 앱으로 돌아올 때, 자정이 지날 때 오늘의 나라를 다시 읽는다.
@@ -44,12 +44,11 @@ public struct TodayView: View {
         case .loading:
             AppLoadingView()
         case let .loaded(detail, date):
-            CountryProfileView(detail: detail, todayDate: Self.displayDate(for: date))
-                .safeAreaInset(edge: .bottom) {
-                    PrayButtonBar(countryName: detail.displayName(locale: locale), isPrayed: viewModel.isPrayed) {
-                        pray()
-                    }
+            CountryProfileView(detail: detail, todayDate: Self.displayDate(for: date)) {
+                PrayButton(countryName: detail.displayName(locale: locale), isPrayed: viewModel.isPrayed) {
+                    pray()
                 }
+            }
         case .failed:
             AppStatusView.offline { Task { await viewModel.load() } }
         }

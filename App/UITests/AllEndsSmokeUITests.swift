@@ -76,7 +76,7 @@ final class AllEndsSmokeUITests: XCTestCase {
 /// `AppTab.title` 과 같은 순서·문구.
 private enum TabLabel {
     static let today = "오늘"
-    static let world = "세계"
+    static let world = "세계 현황"
     static let myPrayer = "나의 기도"
     static let settings = "설정"
 

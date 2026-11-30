@@ -22,8 +22,8 @@ public enum AppIcon: String, CaseIterable {
     case collapse = "chevron.up"
     case more = "ellipsis"
     case home = "house"
-    /// 오늘 탭.
-    case today = "sun.max"
+    /// 오늘 탭. iOS 17 에는 이 심볼이 없어 `systemName` 이 `doc.text.fill` 로 바꿔 준다.
+    case today = "text.rectangle.page.fill"
     /// 세계 탭.
     case world = "globe.asia.australia"
 
@@ -66,15 +66,26 @@ public enum AppIcon: String, CaseIterable {
     case calendar
     case clock
     case person = "person.crop.circle"
+    /// 나의 기도 탭.
+    case myPrayer = "person.fill"
     case settings = "gearshape"
     case bell
     case lock = "lock.fill"
     case photo
 
-    /// SF Symbol 이름.
+    /// SF Symbol 이름. 최소 지원 버전에 없는 심볼은 비슷한 심볼로 바꿔 돌려준다.
     public var systemName: String {
-        rawValue
+        if self == .today, #unavailable(iOS 18.0) {
+            return Fallback.today
+        }
+        return rawValue
     }
+}
+
+/// iOS 18 이전에 없는 심볼의 대체 이름.
+private enum Fallback {
+    /// `text.rectangle.page.fill` 은 SF Symbols 6(iOS 18)부터 있다.
+    static let today = "doc.text.fill"
 }
 
 // MARK: - Image / Label 연동

@@ -102,13 +102,7 @@ struct ReminderSection: View {
 
     private func timeRow(_ row: ReminderViewModel.Row) -> some View {
         HStack {
-            DatePicker(
-                String(localized: "알림 시간", bundle: .localizedModule),
-                selection: dateBinding(for: row),
-                displayedComponents: .hourAndMinute
-            )
-            .datePickerStyle(.compact)
-            .labelsHidden()
+            ReminderTimeButton(time: dateBinding(for: row))
             Spacer()
             Button {
                 Task { await viewModel.removeTime(ofRow: row.id) }

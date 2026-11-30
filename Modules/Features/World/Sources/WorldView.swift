@@ -29,6 +29,7 @@ public struct WorldView: View {
 
     @Environment(\.theme) private var theme
     @Environment(\.locale) private var locale
+    @WorldScreenMargin private var screenMargin
     @State private var query = ""
     @State private var filter = ContinentFilter.all
     @State private var isEditingPinned = false
@@ -137,9 +138,7 @@ public struct WorldView: View {
     private func header(visibleCount: Int) -> some View {
         Section {
             VStack(alignment: .leading, spacing: theme.spacing(\.lg)) {
-                Text(String(localized: "세계", bundle: .localizedModule))
-                    .appText(\.display, color: \.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
+                AppScreenHeader(eyebrow: eyebrow, title: String(localized: "세계 현황", bundle: .localizedModule))
                 summary
                 AppSearchField(placeholder: String(localized: "나라 이름으로 검색", bundle: .localizedModule), text: $query)
                 ContinentTabBar(selection: $filter)
@@ -160,10 +159,17 @@ public struct WorldView: View {
                 }
             }
             .padding(.top, theme.spacing(\.sm))
-            .listRowInsets(Self.headerInsets)
+            .listRowInsets(WorldListLayout.screenInsets(screen: screenMargin))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
+    }
+
+    /// "N개 나라를 위한 기도". 나라 목록을 불러오기 전에는 자리만 비워 둔다.
+    private var eyebrow: String? {
+        let count = viewModel.countryList.count
+        guard count > 0 else { return nil }
+        return String(localized: "\(count)개 나라를 위한 기도", bundle: .localizedModule)
     }
 
     @ViewBuilder
@@ -198,7 +204,7 @@ public struct WorldView: View {
                 .tint(theme.colors.accent)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, theme.spacing(\.lg))
-                .listRowInsets(WorldListLayout.rowInsets)
+                .listRowInsets(WorldListLayout.rowInsets(screen: screenMargin))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         }
@@ -207,7 +213,7 @@ public struct WorldView: View {
     private var countriesFailed: some View {
         Section {
             AppStatusView.offline { Task { await viewModel.load() } }
-                .listRowInsets(WorldListLayout.rowInsets)
+                .listRowInsets(WorldListLayout.rowInsets(screen: screenMargin))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         }
@@ -219,7 +225,7 @@ public struct WorldView: View {
                 .appText(\.bodyMedium, color: \.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, theme.spacing(\.lg))
-                .listRowInsets(WorldListLayout.rowInsets)
+                .listRowInsets(WorldListLayout.rowInsets(screen: screenMargin))
                 .listRowSeparator(.hidden)
                 .listRowBackground(CardRowBackground(isFirst: true, isLast: true, fill: \.surface))
         }
@@ -228,11 +234,10 @@ public struct WorldView: View {
     private var footer: some View {
         Section {
             Text(attribution)
-                .font(.caption2)
-                .foregroundStyle(theme.colors.textSecondary)
+                .appText(\.footnote, color: \.textSecondary)
                 .tint(theme.colors.accent)
                 .padding(.vertical, theme.spacing(\.lg))
-                .listRowInsets(Self.headerInsets)
+                .listRowInsets(WorldListLayout.screenInsets(screen: screenMargin))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         }
@@ -263,14 +268,6 @@ public struct WorldView: View {
     private func unpin(_ iso2: String) {
         withAnimation { viewModel.unpin(iso2) }
     }
-
-    /// 머리 영역은 화면 폭을 다 쓴다.
-    private static let headerInsets = EdgeInsets(
-        top: 0,
-        leading: WorldListLayout.screenHorizontal,
-        bottom: 0,
-        trailing: WorldListLayout.screenHorizontal
-    )
 
     /// 보이는 고정 목록의 위치를 전체 고정 목록의 위치로 바꿔 옮긴다.
     /// - Parameter visible: 본문에서 구한 보이는 고정 목록. 국가명을 다시 찾지 않도록 넘겨받는다.

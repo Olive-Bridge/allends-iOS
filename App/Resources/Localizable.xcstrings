@@ -323,12 +323,13 @@
         }
       }
     },
-    "세계" : {
+    "세계 현황" : {
+      "comment" : "하단 세계 탭 이름. 길어지는 언어(es·pt·fr)는 짧게 '세계'로 둔다.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World"
+            "value" : "World Overview"
           }
         },
         "es" : {
@@ -346,7 +347,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "세계"
+            "value" : "세계 현황"
           }
         },
         "pt" : {
@@ -358,13 +359,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "世界"
+            "value" : "世界现况"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "世界"
+            "value" : "世界現況"
           }
         }
       }

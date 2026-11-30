@@ -9,17 +9,21 @@ import SwiftUI
 
 /// 오늘의 나라와 국가 상세가 함께 쓰는 10개 항목 화면.
 ///
-/// 사진이 화면 맨 위에 붙도록 위쪽 안전 영역을 무시한다. 하단 기도 버튼은 호출부가
-/// `.safeAreaInset(edge: .bottom) { PrayButtonBar(...) }` 로 붙인다.
-public struct CountryProfileView: View {
-    /// - Parameter todayDate: 있으면 사진 위에 "오늘의 나라 · M월 d일" 캡슐을 보인다(오늘 탭 전용).
-    public init(detail: CountryDetail, todayDate: Date?) {
+/// 사진이 화면 맨 위에 붙도록 위쪽 안전 영역을 무시한다. 기도 버튼은 내용을 다 읽은 뒤
+/// 누르도록 화면에 고정하지 않고, 호출부가 `prayButton` 으로 넘겨 맨 아래(출처 아래)에 둔다.
+public struct CountryProfileView<PrayButtonContent: View>: View {
+    /// - Parameters:
+    ///   - todayDate: 있으면 사진 위에 "오늘의 나라 · M월 d일" 캡슐을 보인다(오늘 탭 전용).
+    ///   - prayButton: 맨 아래, 출처 아래에 둘 기도 버튼. 보통 `PrayButton`.
+    public init(detail: CountryDetail, todayDate: Date?, @ViewBuilder prayButton: () -> PrayButtonContent) {
         self.detail = detail
         self.todayDate = todayDate
+        self.prayButton = prayButton()
     }
 
     private let detail: CountryDetail
     private let todayDate: Date?
+    private let prayButton: PrayButtonContent
 
     @Environment(\.theme) private var theme
     @Environment(\.displayScale) private var displayScale
@@ -31,15 +35,11 @@ public struct CountryProfileView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     hero(topInset: proxy.safeAreaInsets.top)
                     VStack(alignment: .leading, spacing: 0) {
-                        CountryTitleView(detail: detail)
+                        titleRow
                             .padding(.top, Layout.titleTop)
                         // 수치 원천과 서버 캐시가 모두 없으면 stats 가 nil 이다. 그때는 정보 카드를 빼고 본문만 보인다.
                         if let stats = detail.stats {
-                            CountryInfoCard(
-                                stats: stats,
-                                mapBaseURL: MapImageURL.preferred(detail.map.base, scale: displayScale),
-                                mapHighlightURL: MapImageURL.preferred(detail.map.highlight, scale: displayScale)
-                            ) { isShowingDefinition = true }
+                            CountryInfoCard(stats: stats) { isShowingDefinition = true }
                                 .padding(.top, theme.spacing(\.lg))
                         }
                         // 게시된 글이 없으면 content 가 nil 이다.
@@ -55,6 +55,10 @@ public struct CountryProfileView: View {
                             attribution: detail.attribution,
                             showsAttribution: detail.stats != nil
                         )
+                        // 출처 줄이 위아래 여백을 갖고 있어, 버튼 위에는 출처가 비었을 때를 위한 작은 여백만 둔다.
+                        prayButton
+                            .padding(.top, theme.spacing(\.xs))
+                            .padding(.bottom, Layout.sectionTop)
                     }
                     .appScreenPadding()
                 }
@@ -65,6 +69,18 @@ public struct CountryProfileView: View {
         .background(theme.colors.background.ignoresSafeArea())
         .appFittedSheet(isPresented: $isShowingDefinition) {
             UnreachedDefinitionView()
+        }
+    }
+
+    /// 왼쪽에 국기·국가명·지역, 오른쪽에 작은 지도.
+    private var titleRow: some View {
+        HStack(spacing: theme.spacing(\.md)) {
+            CountryTitleView(detail: detail)
+            CountryMapView(
+                baseURL: MapImageURL.preferred(detail.map.base, scale: displayScale),
+                highlightURL: MapImageURL.preferred(detail.map.highlight, scale: displayScale)
+            )
+            .frame(width: Layout.mapWidth)
         }
     }
 
@@ -92,35 +108,34 @@ public struct CountryProfileView: View {
 private enum Layout {
     static let titleTop: CGFloat = 18
     static let sectionTop: CGFloat = 24
+    static let mapWidth: CGFloat = 96
     static let badgeVerticalPadding: CGFloat = 6
     static let badgeOpacity: Double = 0.9
 }
 
 #if DEBUG
     #Preview("라이트") {
-        CountryProfileView(detail: .sample, todayDate: .now)
-            .safeAreaInset(edge: .bottom) {
-                PrayButtonBar(countryName: CountryDetail.sample.displayName(locale: .current), isPrayed: false) {}
-            }
-            .appPreview(padding: false)
+        CountryProfileView(detail: .sample, todayDate: .now) {
+            PrayButton(countryName: CountryDetail.sample.displayName(locale: .current), isPrayed: false) {}
+        }
+        .appPreview(padding: false)
     }
 
     #Preview("다크") {
-        CountryProfileView(detail: .sample, todayDate: nil)
-            .safeAreaInset(edge: .bottom) {
-                PrayButtonBar(countryName: CountryDetail.sample.displayName(locale: .current), isPrayed: true) {}
-            }
-            .appPreview(padding: false)
-            .preferredColorScheme(.dark)
+        CountryProfileView(detail: .sample, todayDate: nil) {
+            PrayButton(countryName: CountryDetail.sample.displayName(locale: .current), isPrayed: true) {}
+        }
+        .appPreview(padding: false)
+        .preferredColorScheme(.dark)
     }
 
     #Preview("수치 없음") {
-        CountryProfileView(detail: CountryDetail.sample.replacing(stats: nil), todayDate: nil)
+        CountryProfileView(detail: CountryDetail.sample.replacing(stats: nil), todayDate: nil) { EmptyView() }
             .appPreview(padding: false)
     }
 
     #Preview("본문 없음") {
-        CountryProfileView(detail: CountryDetail.sample.replacing(content: nil), todayDate: nil)
+        CountryProfileView(detail: CountryDetail.sample.replacing(content: nil), todayDate: nil) { EmptyView() }
             .appPreview(padding: false)
     }
 #endif

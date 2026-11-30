@@ -8,7 +8,9 @@ import DesignSystem
 import Domain
 import SwiftUI
 
-/// 강조색 바탕의 "세계 현황" 카드. 2×2 수치와 미전도 기준 i 버튼.
+/// 강조색 바탕의 세계 현황 카드. 2×2 수치 아래에 출처와 미전도 기준 i 버튼을 둔다.
+///
+/// 제목은 화면 제목("세계 현황")이 대신하므로 카드 안에는 두지 않는다.
 struct WorldSummaryCard: View {
     let stats: WorldStats
     let onShowDefinition: () -> Void
@@ -16,17 +18,8 @@ struct WorldSummaryCard: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: theme.spacing(\.lg)) {
-            HStack {
-                Text(String(localized: "세계 현황", bundle: .localizedModule))
-                    .appText(\.bodyMedium, color: \.onAccent)
-                    .fontWeight(.bold)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Text(String(localized: "Joshua Project 기준", bundle: .localizedModule))
-                    .appText(\.footnote, color: \.onAccent)
-                DefinitionInfoButton(tint: \.onAccent, action: onShowDefinition)
-            }
+        // 출처 줄은 수치에 딸린 설명이라 수치 바로 아래에 붙인다.
+        VStack(alignment: .leading, spacing: theme.spacing(\.xs)) {
             Grid(alignment: .topLeading, horizontalSpacing: theme.spacing(\.md), verticalSpacing: theme.spacing(\.lg)) {
                 GridRow {
                     stat(
@@ -49,6 +42,12 @@ struct WorldSummaryCard: View {
                     stat(String(localized: "세계 기독교인 비율", bundle: .localizedModule), stats.christianPercent, nil)
                 }
             }
+            HStack(spacing: theme.spacing(\.sm)) {
+                Spacer()
+                Text(String(localized: "Joshua Project 기준", bundle: .localizedModule))
+                    .appText(\.footnote, color: \.onAccent)
+                DefinitionInfoButton(tint: \.onAccent, action: onShowDefinition)
+            }
         }
         .padding(Layout.padding)
         .background(
@@ -63,7 +62,7 @@ struct WorldSummaryCard: View {
             Text(title)
                 .appText(\.caption, color: \.onAccent)
             Text(ProfileNumberFormat.percent(percent))
-                .appText(\.figureMedium, color: \.onAccent)
+                .appText(\.figureLarge, color: \.onAccent)
             if let detail {
                 Text(detail)
                     .appText(\.caption, color: \.onAccent)

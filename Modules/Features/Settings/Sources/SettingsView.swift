@@ -35,10 +35,12 @@ public struct SettingsView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
-                Text(String(localized: "설정", bundle: .localizedModule))
-                    .appText(\.display, color: \.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, theme.spacing(\.sm))
+                AppScreenHeader(
+                    // 앱 이름. 한국어는 "땅끝기도", 다른 언어는 "AllEnds".
+                    eyebrow: String(localized: "땅끝기도", bundle: .localizedModule),
+                    title: String(localized: "설정", bundle: .localizedModule)
+                )
+                .padding(.top, theme.spacing(\.sm))
                 SettingsSection(title: String(localized: "화면 모드", bundle: .localizedModule)) {
                     AppearanceModePicker(selection: appearance)
                 }

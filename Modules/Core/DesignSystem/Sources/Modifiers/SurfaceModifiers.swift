@@ -66,9 +66,7 @@ private struct ScreenPaddingModifier: ViewModifier {
 
     /// iPad와 iPhone 가로 모드에서는 여백을 넓힌다.
     private var resolvedPadding: CGFloat {
-        horizontalSizeClass == .regular
-            ? theme.metrics.spacing.screenHorizontalRegular
-            : theme.metrics.spacing.screenHorizontal
+        theme.metrics.spacing.screenHorizontal(for: horizontalSizeClass)
     }
 }
 
