@@ -23,7 +23,7 @@ public struct AppScreenHeader: View {
     @Environment(\.theme) private var theme
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: theme.spacing(\.xs)) {
+        VStack(alignment: .leading, spacing: theme.spacing(\.xxs)) {
             // 빈 줄도 한 줄 높이를 갖도록 공백 문자로 그린다.
             Text(eyebrow ?? " ")
                 .appText(\.eyebrow, color: \.accent)
