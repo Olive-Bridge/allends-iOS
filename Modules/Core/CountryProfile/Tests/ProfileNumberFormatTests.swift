@@ -29,14 +29,18 @@ struct ProfileNumberFormatTests {
         #expect(ProfileNumberFormat.percent(1, locale: korean) == "1%")
     }
 
-    @Test("만 미만은 그대로 쓴다")
-    func count_만미만_그대로() {
+    @Test("10만 미만은 그대로 쓴다")
+    func count_10만미만_그대로() {
         #expect(ProfileNumberFormat.count(13, locale: korean) == "13")
         #expect(ProfileNumberFormat.count(7260, locale: korean) == "7,260")
+        #expect(ProfileNumberFormat.count(16_420, locale: korean) == "16,420")
+        #expect(ProfileNumberFormat.count(99_999, locale: korean) == "99,999")
+        #expect(ProfileNumberFormat.count(16_420, locale: Locale(identifier: "en")) == "16,420")
     }
 
-    @Test("만 이상은 만·억 단위로 줄인다")
-    func count_만이상_줄임() {
+    @Test("10만 이상은 만·억 단위로 줄인다")
+    func count_10만이상_줄임() {
+        #expect(ProfileNumberFormat.count(100_000, locale: korean) == "10만")
         #expect(ProfileNumberFormat.count(487_000, locale: korean) == "48.7만")
         #expect(ProfileNumberFormat.count(3_420_000_000, locale: korean) == "34.2억")
     }

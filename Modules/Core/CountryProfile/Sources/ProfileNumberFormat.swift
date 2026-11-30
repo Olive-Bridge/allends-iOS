@@ -26,7 +26,9 @@ public nonisolated enum ProfileNumberFormat {
         return fraction.formatted(style.precision(.fractionLength(0 ... 1)))
     }
 
-    /// 사람 수·종족 수. 만 단위 이상은 "48.7만", "5,153만" 처럼 줄인다.
+    /// 사람 수·종족 수. 10만 이상은 "48.7만", "5,153만" 처럼 줄이고, 그 아래는 "16,420" 처럼 그대로 쓴다.
+    ///
+    /// 1만~10만을 줄이면 "1.642만" 처럼 소수가 세 자리가 되어 읽기 어렵다.
     public static func count(_ value: Int, locale: Locale = AppLocalization.locale) -> String {
         let style = IntegerFormatStyle<Int>(locale: locale)
         guard value >= compactThreshold else {
@@ -53,6 +55,6 @@ public nonisolated enum ProfileNumberFormat {
     private static let percentScale = 100.0
     /// 소수 첫째 자리 반올림.
     private static let roundingScale = 10.0
-    private static let compactThreshold = 10000
+    private static let compactThreshold = 100_000
     private static let maxSignificantDigits = 4
 }
