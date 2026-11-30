@@ -12,8 +12,6 @@ struct CountrySourceFooter: View {
     let sources: [String]
     /// 본문 작성일. 본문이 없으면 `nil`.
     let writtenOn: LocalDate?
-    /// 수치 출처 표기(서버가 문구와 링크를 준다).
-    let attribution: DataAttribution
     /// 수치를 보여 줄 때만 출처 표기를 단다. 수치가 없으면(`stats == nil`) 표기와 "추정치" 안내를 숨긴다.
     let showsAttribution: Bool
 
@@ -41,10 +39,9 @@ struct CountrySourceFooter: View {
         SourceLine.text(sources: sources, date: writtenOn.flatMap { SourceLine.formattedDate($0) })
     }
 
+    /// 세계 탭과 같은 표기("Joshua Project" 만 링크)를 쓴다. 서버 `attribution` 은 문구 전체가 링크라 쓰지 않는다.
     private var attributionText: AttributedString {
-        var link = AttributedString(attribution.text)
-        link.link = attribution.url
-        return link + AttributedString(String(localized: " · 모든 수치는 추정치입니다", bundle: .localizedModule))
+        JoshuaProjectAttribution.text(suffix: String(localized: " · 모든 수치는 추정치입니다", bundle: .localizedModule))
     }
 }
 
@@ -53,7 +50,6 @@ struct CountrySourceFooter: View {
         CountrySourceFooter(
             sources: CountryDetail.sample.sources,
             writtenOn: CountryDetail.sample.content?.writtenOn,
-            attribution: CountryDetail.sample.attribution,
             showsAttribution: true
         )
         .appPreview()

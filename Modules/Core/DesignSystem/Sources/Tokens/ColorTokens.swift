@@ -251,7 +251,9 @@ public struct ColorTokens {
     public var accentFillDisabled: Color
     /// 강조 바탕(`accentFill`) 위 글자.
     public var onAccent: Color
-    /// 강조 바탕 위 보조 글자. 라이트에서 3.9:1 이라 큰 글자(18pt 이상, 굵게 14pt 이상)에만 쓴다.
+    /// 강조 바탕 위 보조 글자(라벨, 부분/전체 같은 작은 글자 포함). 라이트에서 3.9:1 이다.
+    ///
+    /// AA(4.5:1)에 못 미치지만, 흰 글자와 위계를 나누려고 이 토큰만 3.5:1 기준으로 검사한다(`ColorTokenContrastPairs`).
     public var onAccentSecondary: Color
 
     // Status

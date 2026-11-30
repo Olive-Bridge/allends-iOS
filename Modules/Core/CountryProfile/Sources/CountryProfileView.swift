@@ -52,7 +52,6 @@ public struct CountryProfileView<PrayButtonContent: View>: View {
                         CountrySourceFooter(
                             sources: detail.sources,
                             writtenOn: detail.content?.writtenOn,
-                            attribution: detail.attribution,
                             showsAttribution: detail.stats != nil
                         )
                         // 출처 줄이 위아래 여백을 갖고 있어, 버튼 위에는 출처가 비었을 때를 위한 작은 여백만 둔다.

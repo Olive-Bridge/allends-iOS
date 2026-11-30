@@ -146,7 +146,7 @@ theme.colors.surface                           // 직접
 - 상태 색은 `success` / `successSubtle`처럼 짝으로 쓴다. 앞쪽이 콘텐츠, 뒤쪽이 배경이며 모든 조합이 WCAG AA를 만족한다.
 - 강조색은 기획서대로 **글자용과 바탕용을 나눈다.** 강조된 글자·아이콘·테두리는 `accent`, 주 버튼·선택된 칩처럼 위에 글자가 올라가는 면은 `accentFill`이다.
   다크 모드에서 `accent`는 밝은 남색(#A7B4DA), `accentFill`은 어두운 남색(#3E4B74)이다.
-- `onAccent`는 `accentFill` **위** 글자다(라이트 흰색, 다크 #F3F0EA). `onAccentSecondary`는 3.9:1이라 큰 글자에만 쓴다.
+- `onAccent`는 `accentFill` **위** 글자다(라이트 흰색, 다크 #F3F0EA). `onAccentSecondary`는 3.9:1로 AA에 못 미치지만, 흰 글자와 위계를 나누려고 작은 글자에도 쓴다(이 토큰만 3.5:1 기준으로 검사).
 - `onStatus`는 상태 색을 바탕으로 깐 면(배너) 위 글자다. 다크의 상태 색은 밝으므로 글자가 어둡게 뒤집힌다.
 - 라이트 `textSecondary`는 4.5:1을 넘기려고 기획서 처음 값(#77736D)보다 한 단계 어두운 #74706A다.
 

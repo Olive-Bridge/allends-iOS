@@ -42,6 +42,21 @@ struct ProfileNumberFormatTests {
     }
 
     @Test(
+        "정수부가 한 자리면 소수부를 두 자리까지만 쓴다",
+        arguments: [
+            ("ko", 16419, "1.64만"),
+            ("ko", 41000, "4.1만"),
+            ("ko", 3_638_000_000, "36.38억"),
+            ("en", 1_642_000, "1.64M"),
+            ("en", 16419, "16.42K"),
+            ("fr", 1_642_000, "1,64\u{00A0}M"),
+        ]
+    )
+    func count_정수부한자리_소수두자리(identifier: String, value: Int, expected: String) {
+        #expect(ProfileNumberFormat.count(value, locale: Locale(identifier: identifier)) == expected)
+    }
+
+    @Test(
         "줄인 정수부가 네 자리면 로케일대로 자릿수 구분 기호를 넣는다",
         arguments: [
             ("ko", 51_530_000, "5,153만"),
