@@ -246,7 +246,7 @@ private struct SettingsRow<Trailing: View>: View {
         HStack(spacing: theme.spacing(\.md)) {
             VStack(alignment: .leading, spacing: theme.spacing(\.xxs)) {
                 Text(title)
-                    .appText(\.bodyMedium, color: \.textPrimary)
+                    .appText(\.bodyReading, color: \.textPrimary)
                 if let subtitle {
                     Text(subtitle)
                         .appText(\.caption, color: \.textSecondary)

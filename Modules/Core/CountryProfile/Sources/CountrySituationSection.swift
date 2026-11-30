@@ -22,7 +22,7 @@ struct CountrySituationSection: View {
                 .appText(\.titleMedium, color: \.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(CountryBodyText.attributed(markup, language: language, accent: theme.colors.accent))
-                .appText(\.bodyMedium, color: \.textPrimary)
+                .appText(\.bodyReading, color: \.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
