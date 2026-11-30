@@ -14,12 +14,12 @@ Claude Code 설정(스킬·훅·빌드 스크립트)은 [.claude/README.md](.cla
 ## 제목 서체
 
 제목 토큰(`display`, `titleLarge`, `titleMedium`)은 Noto Serif Bold, 나머지는 시스템 서체다(`AppFontProvider`).
-서체 파일에는 7개 언어의 197개국 이름과 문자열 카탈로그(`*.xcstrings`)의 글자만 들어 있다(세 파일 합쳐 약 760KB).
+서체 파일에는 7개 언어의 197개국 이름과 문자열 카탈로그(`*.xcstrings`)의 글자만 들어 있다(세 파일 합쳐 약 1.2MB).
 
 - **문구를 더하거나 번역을 넣으면** `Scripts/font-subset.sh` 를 다시 돌리고 결과를 함께 커밋한다.
   돌리지 않으면 새 글자만 굵은 시스템 서체로 보인다.
 - 서버에서 오는 문구(공지 제목 등)처럼 미리 알 수 없는 글자에는 세리프 토큰을 쓰지 않는다.
-- 간체·번체 사용자는 `AppFontProvider(serifScript:)` 로 문자 체계를 바꾼 테마를 쓴다(앱 언어 설정 기능에서 연결한다).
+- 앱 언어가 간체면 SC, 번체면 TC, 그 밖은 KR 을 쓴다. `AllEndsApp` 이 앱 언어에 맞춰 `AppFontProvider(serifScript:)` 테마를 만든다.
 
 
 ## 처음 실행
@@ -55,13 +55,19 @@ xcode-build-server config -workspace AllEnds.xcworkspace -scheme AllEnds-Workspa
 ```
 App/                        앱 타깃. 모듈을 조립하는 곳
   Sources/DI/               AppContainer(구현 타입 생성), AppConfiguration(Info.plist 설정)
-  Sources/Navigation/       탭, 탭별 스택, Route → 화면 매핑
+  Sources/Navigation/       탭, 탭별 스택, Route → 화면 매핑, 딥링크 해석
+  Sources/Gate/             앱 전체를 덮는 화면(강제·권장 업데이트, 공지)과 그동안 딥링크 미루기
+  Sources/Push/             긴급 지정 푸시 payload 해석, 언어별 FCM 토픽 구독
+  Sources/Reminders/        기도 알림 예약(로컬 알림, 14일 치)
+  Sources/Tracking/         Firebase Analytics 이벤트 기록기
   Sources/Diagnostics/      Firebase 초기화(FirebaseBootstrap), Crashlytics 싱크
   Firebase/                 빌드 설정별 GoogleService-Info.plist (저장소 제외)
 Modules/
   Core/
-    Domain/                 엔티티, 에러, Repository 프로토콜 (지금은 AppLanguage)
-    Data/                   Repository 구현, DTO
+    Domain/                 엔티티, 에러, Repository 프로토콜, 순수 규칙(종교 비율 묶기, 기도 통계, 알림 계획)
+    Data/                   Repository 구현(서버 → 저장본 순서), DTO 변환, 저장본 정리
+    Persistence/            기기 안 저장소: 키-값 설정(UserDefaults), 서버 응답 스냅샷(파일)
+    CountryProfile/         오늘의 나라와 국가 상세가 함께 쓰는 나라 화면(정보 카드, 본문, 기도 버튼)
     Networking/             OpenAPI 생성 클라이언트(공개 API), 미들웨어(요청 ID·로그·재시도)
     Diagnostics/            진단 타입, 중복 억제 보고기, 로그 싱크 (+ DiagnosticsTesting: 스파이)
     Tracking/               이벤트 기록 프로토콜, 로그 기록기 (+ TrackingTesting: 스파이)
@@ -104,8 +110,8 @@ Scripts/
 MVVM + Router. 최상위는 TabView 이고, 탭마다 `Router` 하나와 `NavigationStack` 하나를 가진다.
 
 ```
-WorldViewModel.select(country)
-  └─ router.push(WorldRoute.country(iso2:))  뷰모델은 Routing 프로토콜만 안다
+WorldView.open(iso2)
+  └─ router.push(WorldRoute.country(iso2:))  화면·뷰모델은 Routing 프로토콜만 안다
        └─ NavigationStack(path: $router.path)
             └─ .appDestinations(container)    App 이 Route 를 화면으로 바꾼다
                  └─ container.makeView(for: WorldRoute) → CountryDetailView
@@ -141,7 +147,8 @@ Tuist 는 프로젝트마다 스킴 하나를 만든다. 데모 타깃은 그 �
 
 **UI 스모크 테스트**(`App/UITests`, `AllEndsUITests`)는 앱을 실제로 띄워 네 탭 전환과
 딥링크(`allends://world/countries/KR` → 세계 탭의 나라 화면)만 확인한다. 세부 분기는 유닛 테스트가 맡는다.
-탭 라벨(한국어)로 찾으므로 실행 언어를 `ko` 로 고정한다. 탭 화면이 서버 데이터를 쓰게 되면
+탭 라벨(한국어)로 찾으므로 실행 언어를 `ko` 로 고정한다. 탭 화면은 실제 운영 서버를 부르지만, 이 테스트는
+탭 라벨과 화면 전환만 보므로 고정 데이터 없이 띄운다. 서버 응답 때문에 결과가 흔들리게 되면
 실행 인자로 고정 데이터를 쓰게 하는 분기를 앱에 더한다(템플릿의 `-UITestStubItems` 방식).
 
 ```bash

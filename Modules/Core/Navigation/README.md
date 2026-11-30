@@ -16,7 +16,7 @@
 - **딥링크·푸시 입구가 하나**: 커스텀 URL 스킴, 푸시 알림의 링크, (나중의) Universal Link가 모두 `AppRouter.handle(_:)`로 들어온다. 앱이 실행 중이든 종료 상태든 같은 결과가 나온다.
 - **외부 입력에 안전**: 해석할 수 없는 URL·payload는 아무 일도 일으키지 않는다. 크래시나 빈 화면이 없다.
 - **늦은 요청에 안전**: 모달마다 라우터가 따로 묶여 있어, 닫힌 모달이 비동기 작업 끝에 보낸 `push`·`dismiss`가 다음에 뜬 다른 모달을 건드리지 않는다.
-- **열기 전 확인 지점**: `DeepLinkGate`로 링크를 지금 열지 판단한다. 거부한 링크는 보류했다가 나중에 이어서 연다. AllEnds 는 로그인이 없어 모두 허용한다(첫 안내 화면 중에 온 링크를 미룰 때 쓸 수 있다).
+- **열기 전 확인 지점**: `DeepLinkGate`로 링크를 지금 열지 판단한다. 거부한 링크는 보류했다가 나중에 이어서 연다. AllEnds 는 강제 업데이트·닫을 수 없는 공지가 앱을 막는 동안 링크를 미룬다(`AppGateDeepLinkGate`).
 
 ---
 
@@ -197,19 +197,17 @@ public extension WorldRoute {
 
 ## 푸시 알림
 
-알림을 탭하면 payload의 `link` 문자열을 딥링크와 같은 입구로 넘긴다(템플릿 그대로).
+알림을 탭하면 payload 를 국가 상세 딥링크로 바꿔 딥링크와 같은 입구로 넘긴다(`App/Sources/Push/PushPayload.swift`).
+서버의 긴급 지정 푸시(`Server/app/services/push.py`)는 다음 데이터를 보낸다.
 
 ```json
-{ "aps": { "alert": "…" }, "link": "allends://world/countries/KR" }
+{ "aps": { "alert": { "title": "긴급 기도 요청", "body": "…" } }, "type": "emergency", "iso2": "KR", "date": "2026-12-03" }
 ```
 
-> **서버와 아직 맞지 않는다.** 서버의 긴급 지정 푸시는 `link` 대신 `{"type": "emergency", "iso2", "date"}` 를 보낸다
-> (`Server/app/services/push.py`). 푸시 기능을 만들 때 `PushPayload` 가 이 형식을 읽어 그 나라를 열도록 고친다.
-
-- 키 이름은 `PushPayload.Key` 한 곳에 있다.
-- `link`가 없거나 문자열이 아니거나 비어 있으면 무시한다.
+- `type` 이 `emergency` 이고 `iso2` 가 대문자 두 글자면 `allends://world/countries/{ISO2}` 를 연다. 상세에도 기도 버튼이 있어 `date` 는 쓰지 않는다.
+- 키 이름은 `PushPayload.Key` 한 곳에 있다. 모르는 `type` 이나 형식이 틀린 `iso2` 는 무시한다.
 - 앱을 쓰는 중에도 배너를 보여 준다(`willPresent` → `[.banner, .list, .sound]`). 그래야 탭해서 이동할 수 있다.
-- 알림 권한 요청, 원격 알림 등록, FCM 토픽 구독은 이 모듈 범위가 아니다. 푸시 기능에서 구현한다([App/Firebase/README.md](../../../App/Firebase/README.md)).
+- 알림 권한 요청(`ReminderCoordinator`), 원격 알림 등록(`AppDelegate`), FCM 토픽 구독(`EmergencyTopicSubscriber`)은 이 모듈 범위가 아니라 App 에 있다([App/Firebase/README.md](../../../App/Firebase/README.md)).
 
 ---
 
@@ -231,8 +229,9 @@ public extension WorldRoute {
 ## 링크를 미뤄서 열기
 
 `AppRouter(gate:)`에 `DeepLinkGate` 구현을 넣는다. 거부한 링크는 보류되고, `resumePending()`을 부르면 이어서 열린다.
-AllEnds 는 로그인이 없어 지금은 `AllowAllDeepLinkGate`(모두 허용)다. 설치 직후 첫 안내 화면(언어·알림 권한, 기획서 "앱의 데이터 받기")을
-보여 주는 동안 온 링크를 미루는 데 쓸 수 있다.
+AllEnds 는 `AppGateDeepLinkGate`(`App/Sources/Gate/`)를 넣는다. 앱 전체를 막는 화면(강제 업데이트·닫을 수 없는 공지)이 있는 동안과,
+저장된 설정으로 처음 판정하기 전에는 링크를 미루고, 풀리면 `AppDelegate` 가 이어서 연다. 첫 안내 화면은 없다.
+아래는 다른 조건(예: 첫 안내)으로 미루는 구현 예시다.
 
 ```swift
 @MainActor
