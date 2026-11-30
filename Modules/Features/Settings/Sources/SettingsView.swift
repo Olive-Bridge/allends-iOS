@@ -10,9 +10,9 @@ import Navigation
 import SettingsInterface
 import SwiftUI
 
-/// 설정 탭 첫 화면. 화면 모드, 언어, 지원, 정보.
+/// 설정 탭 첫 화면. 화면 모드, 글자 크기, 언어, 지원, 정보.
 ///
-/// 화면 모드는 바로 앱 전체에 적용된다. 오류 신고는 작성 화면을 열고, 보내고 돌아오면 토스트를 띄운다.
+/// 화면 모드와 글자 크기는 바로 앱 전체에 적용된다. 오류 신고는 작성 화면을 열고, 보내고 돌아오면 토스트를 띄운다.
 ///
 /// 묶음마다 제네릭이 아닌 작은 `View` 로 나눈다. 한 `body` 에 모든 줄을 펼치면 뷰 값이 커져서, 최적화하지 않은
 /// 디버그 빌드가 실제 기기의 작은 메인 스레드 스택을 다 써 버린다(`EXC_BAD_ACCESS code=2`).
@@ -32,6 +32,10 @@ public struct SettingsView: View {
         Binding(get: { viewModel.appearance }, set: { viewModel.setAppearance($0) })
     }
 
+    private var textSize: Binding<AppTextSize> {
+        Binding(get: { viewModel.textSize }, set: { viewModel.setTextSize($0) })
+    }
+
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
@@ -42,7 +46,10 @@ public struct SettingsView: View {
                 )
                 .padding(.top, theme.spacing(\.sm))
                 SettingsSection(title: String(localized: "화면 모드", bundle: .localizedModule)) {
-                    AppearanceModePicker(selection: appearance)
+                    SettingsSegmentedPicker(options: AppearanceMode.allCases, selection: appearance, title: \.title)
+                }
+                SettingsSection(title: String(localized: "글자 크기", bundle: .localizedModule)) {
+                    SettingsSegmentedPicker(options: AppTextSize.allCases, selection: textSize, title: \.title)
                 }
                 LanguageSection(language: viewModel.language) {
                     router.push(SettingsRoute.language)

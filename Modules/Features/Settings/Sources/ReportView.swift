@@ -84,6 +84,7 @@ public struct ReportView: View {
         }
         .sheet(isPresented: $isPickingCountry) {
             ReportCountryPicker(countries: viewModel.countries, selection: $viewModel.iso2)
+                .inheritsAppTextSize()
         }
         .appDialog($dialog)
         .appToast($toast)

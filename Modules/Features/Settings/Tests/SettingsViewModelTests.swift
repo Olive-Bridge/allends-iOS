@@ -24,6 +24,16 @@ struct SettingsViewModelTests {
         #expect(preferences.appearance == .dark)
     }
 
+    @Test("글자 크기를 바꾸면 앱 설정에 쓰고 그 값을 보인다")
+    func setTextSize_writesPreferences() {
+        let viewModel = makeViewModel()
+
+        viewModel.setTextSize(.large)
+
+        #expect(preferences.textSize == .large)
+        #expect(viewModel.textSize == .large)
+    }
+
     @Test("저장된 설정의 최신 버전으로 버전 줄을 정한다")
     func load_cachedConfig_setsVersionStatus() async throws {
         let version = try #require(AppVersion(string: "1.0.0"))

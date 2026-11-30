@@ -25,6 +25,7 @@ struct AllEndsApp: App {
             .id(container.preferences.language)
             .appDismissesKeyboardOnTap()
             .theme(.standard(for: container.preferences.language))
+            .appTextSize(container.preferences.textSize.dynamicTypeSize)
             .environment(\.locale, Locale(identifier: container.preferences.language.rawValue))
             .preferredColorScheme(container.preferences.appearance.colorScheme)
             .onOpenURL { appDelegate.router.handle($0) }
