@@ -37,7 +37,7 @@ struct StreakCard: View {
 
     @ViewBuilder
     private var headline: some View {
-        // 시안은 작은 글자에 onAccentSecondary 를 쓰지만 아직 onAccent 다(docs/deferred-fixes.md).
+        // 시안은 작은 글자에 onAccentSecondary 를 쓰지만 여기는 아직 onAccent 다.
         if summary.streakDays > 0 {
             Text(String(localized: "하루도 빠짐없이", bundle: .localizedModule))
                 .appText(\.caption, color: \.onAccent)
