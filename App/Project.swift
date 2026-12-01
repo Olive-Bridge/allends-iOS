@@ -81,7 +81,8 @@ let project = Project.app(
         "ITSAppUsesNonExemptEncryption": false,
         // 실행 화면을 앱 바탕색(크림 / 다크 먹색)으로 칠해, 첫 화면으로 넘어갈 때 흰 화면이 번쩍이지 않게 한다.
         // 색 값은 Assets.xcassets 의 LaunchBackground(= ColorTokens.background)다.
-        "UILaunchScreen": ["UIColorName": "LaunchBackground"],
+        // 가운데에 앱 아이콘 그림(LaunchLogo)을 띄운다. 이미지 바탕이 LaunchBackground 와 같은 색이라 경계가 보이지 않는다.
+        "UILaunchScreen": ["UIColorName": "LaunchBackground", "UIImageName": "LaunchLogo"],
         // Analytics 가 광고 네트워크(SKAdNetwork)에 앱을 등록하지 않게 한다. 광고 기여 측정을 쓰지 않는다.
         "GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED": false,
         // FirebaseMessaging 의 AppDelegate swizzling 을 끈다. 메인 액터 async 알림 delegate(`AppDelegate`)와 겹치지 않게
