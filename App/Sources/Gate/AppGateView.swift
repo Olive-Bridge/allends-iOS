@@ -7,7 +7,8 @@ import DesignSystem
 import Domain
 import SwiftUI
 
-/// 앱 전체를 덮는 화면. 바탕이 불투명해 아래 화면을 가리고, VoiceOver 도 이 화면 안에 머문다.
+/// 업데이트·공지 화면. 가운데 카드로 띄우고 나머지는 반투명하게 어둡게 해 아래 화면이 비쳐 보이게 한다.
+/// 어두운 곳을 눌러도 닫히지 않고 아래로 넘어가지도 않는다. VoiceOver 는 이 화면 안에 머문다.
 ///
 /// 강제 업데이트는 App Store 열기만, 막는 공지는 자세히(링크가 있을 때)만 둔다. 둘은 닫을 수 없다.
 /// 권장 업데이트는 업데이트·나중에, 일반 공지는 자세히·닫기를 둔다.
@@ -21,28 +22,40 @@ struct AppGateView: View {
 
     var body: some View {
         if let content {
-            VStack(spacing: theme.spacing(\.xl)) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: theme.spacing(\.md)) {
-                        title(content)
-                        Text(content.message)
-                            .appText(\.bodyLarge, color: \.textSecondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, Layout.topInset)
-                    .appReadableWidth()
-                    .appScreenPadding()
-                }
-                .scrollBounceBehavior(.basedOnSize)
+            ZStack {
+                // 아래 화면을 누르지 못하게 터치를 받는다. 실수로 닫지 않게(닫은 공지는 다시 뜨지 않는다) 눌러도 닫지 않는다.
+                theme.colors.overlay
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .accessibilityHidden(true)
 
-                actions(content)
-                    .appReadableWidth()
-                    .appScreenPadding()
-                    .padding(.bottom, theme.spacing(\.lg))
+                VStack(spacing: theme.spacing(\.xl)) {
+                    // 짧으면 글 높이만큼, 길면 남은 높이 안에서 스크롤한다.
+                    ViewThatFits(in: .vertical) {
+                        texts(content)
+                        ScrollView {
+                            texts(content)
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                    }
+                    actions(content)
+                }
+                .appCard(padding: \.xl, radius: \.xl, showsBorder: false, shadow: \.modal)
+                .frame(maxWidth: theme.metrics.formMaxWidth)
+                .appScreenPadding()
+                .padding(.vertical, theme.spacing(\.xl))
             }
-            .appScreenBackground()
             .accessibilityAddTraits(.isModal)
         }
+    }
+
+    private func texts(_ content: Content) -> some View {
+        VStack(alignment: .leading, spacing: theme.spacing(\.md)) {
+            title(content)
+            Text(content.message)
+                .appText(\.bodyLarge, color: \.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -124,8 +137,4 @@ private extension Content {
             dismissTitle: isDismissible ? String(localized: "닫기", bundle: .localizedMain) : nil
         )
     }
-}
-
-private enum Layout {
-    static let topInset: CGFloat = 96
 }

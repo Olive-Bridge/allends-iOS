@@ -56,7 +56,7 @@ xcode-build-server config -workspace AllEnds.xcworkspace -scheme AllEnds-Workspa
 App/                        앱 타깃. 모듈을 조립하는 곳
   Sources/DI/               AppContainer(구현 타입 생성), AppConfiguration(Info.plist 설정)
   Sources/Navigation/       탭, 탭별 스택, Route → 화면 매핑, 딥링크 해석
-  Sources/Gate/             앱 전체를 덮는 화면(강제·권장 업데이트, 공지)과 그동안 딥링크 미루기
+  Sources/Gate/             앱을 덮는 가운데 카드(강제·권장 업데이트, 공지)와 그동안 딥링크 미루기
   Sources/Push/             긴급 지정 푸시 payload 해석, 언어별 FCM 토픽 구독
   Sources/Reminders/        기도 알림 예약(로컬 알림, 14일 치)
   Sources/Tracking/         Firebase Analytics 이벤트 기록기
