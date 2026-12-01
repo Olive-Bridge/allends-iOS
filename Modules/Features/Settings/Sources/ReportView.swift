@@ -32,15 +32,17 @@ public struct ReportView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
-                section(String(localized: "종류", bundle: .localizedModule)) {
-                    categoryCard
+                ReportSection(title: String(localized: "종류", bundle: .localizedModule)) {
+                    ReportCategoryCard(selection: $viewModel.category)
                 }
                 if viewModel.category == .wrongInfo {
-                    section(String(localized: "나라 (선택)", bundle: .localizedModule)) {
-                        countryRow
+                    ReportSection(title: String(localized: "나라 (선택)", bundle: .localizedModule)) {
+                        ReportCountryRow(countryName: selectedCountryName) {
+                            isPickingCountry = true
+                        }
                     }
                 }
-                section(String(localized: "내용", bundle: .localizedModule)) {
+                ReportSection(title: String(localized: "내용", bundle: .localizedModule)) {
                     editor
                     lengthNote
                 }
@@ -104,54 +106,6 @@ public struct ReportView: View {
 
     // MARK: - 입력
 
-    private var categoryCard: some View {
-        card {
-            categoryRow(.appProblem)
-            divider
-            categoryRow(.wrongInfo)
-        }
-    }
-
-    private func categoryRow(_ category: ReportCategory) -> some View {
-        let isSelected = viewModel.category == category
-        return Button {
-            viewModel.category = category
-        } label: {
-            row {
-                Text(category.title)
-                    .appText(\.bodyMedium, color: \.textPrimary)
-                Spacer(minLength: theme.spacing(\.sm))
-                if isSelected {
-                    Image(.checkmark)
-                        .appIcon(\.sm, weight: .semibold)
-                        .appForeground(\.accent)
-                        .accessibilityHidden(true)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-    }
-
-    private var countryRow: some View {
-        card {
-            Button {
-                isPickingCountry = true
-            } label: {
-                row {
-                    Text(selectedCountryName ?? String(localized: "선택 안 함", bundle: .localizedModule))
-                        .appText(\.bodyMedium, color: selectedCountryName == nil ? \.textSecondary : \.textPrimary)
-                    Spacer(minLength: theme.spacing(\.sm))
-                    Image(.forward)
-                        .appIcon(\.sm, weight: .semibold)
-                        .appForeground(\.textTertiary)
-                        .accessibilityHidden(true)
-                }
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
     private var selectedCountryName: String? {
         viewModel.iso2.map { CountryDetail.displayName(iso2: $0, locale: locale) }
     }
@@ -213,38 +167,6 @@ public struct ReportView: View {
         }
     }
 
-    // MARK: - 묶음
-
-    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: theme.spacing(\.sm)) {
-            Text(title)
-                .appText(\.bodySmall, color: \.textSecondary)
-                .fontWeight(.bold)
-                .accessibilityAddTraits(.isHeader)
-            content()
-        }
-    }
-
-    private func card(@ViewBuilder content: () -> some View) -> some View {
-        VStack(spacing: 0) {
-            content()
-        }
-        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: Layout.cardRadius, style: .continuous))
-    }
-
-    private func row(@ViewBuilder content: () -> some View) -> some View {
-        HStack(spacing: theme.spacing(\.md)) {
-            content()
-        }
-        .padding(.horizontal, theme.spacing(\.lg))
-        .frame(minHeight: Layout.rowMinHeight)
-        .contentShape(Rectangle())
-    }
-
-    private var divider: some View {
-        theme.colors.separator.frame(height: Layout.dividerHeight)
-    }
-
     // MARK: - 실패 문구
 
     private static func title(for failure: ReportError) -> String {
@@ -268,6 +190,133 @@ public struct ReportView: View {
             String(localized: "보낼 수 없는 글자가 있거나 나라를 확인할 수 없어요. 내용을 고쳐 다시 보내 주세요.", bundle: .localizedModule)
         case .server:
             String(localized: "잠시 후 다시 보내 주세요. 쓴 내용은 그대로 있어요.", bundle: .localizedModule)
+        }
+    }
+}
+
+// MARK: - 묶음
+
+// 묶음을 `ReportView` 의 `some View` 함수로 조립하면 타입 이름이 화면 전체만큼 겹겹이 쌓인다.
+// Debug 빌드는 그 타입을 실행 중에 이름으로 해석하는데, 중첩이 깊으면 해석하다 메인 스레드 스택이 넘친다
+// (iPhone 12 mini 실기기에서 오류 신고 화면을 열면 EXC_BAD_ACCESS). 묶음마다 구조체로 나눠 중첩을 끊는다.
+
+/// 제목이 붙은 입력 묶음.
+private struct ReportSection<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacing(\.sm)) {
+            Text(title)
+                .appText(\.bodySmall, color: \.textSecondary)
+                .fontWeight(.bold)
+                .accessibilityAddTraits(.isHeader)
+            content
+        }
+    }
+}
+
+/// 둥근 바탕 위에 줄을 쌓는 카드.
+private struct ReportCard<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(spacing: 0) {
+            content
+        }
+        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: Layout.cardRadius, style: .continuous))
+    }
+}
+
+/// 카드 안의 한 줄. 줄 전체를 누를 수 있다.
+private struct ReportRow<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(spacing: theme.spacing(\.md)) {
+            content
+        }
+        .padding(.horizontal, theme.spacing(\.lg))
+        .frame(minHeight: Layout.rowMinHeight)
+        .contentShape(Rectangle())
+    }
+}
+
+/// 신고 종류를 하나 고르는 카드.
+private struct ReportCategoryCard: View {
+    @Binding var selection: ReportCategory?
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        ReportCard {
+            ReportCategoryRow(category: .appProblem, selection: $selection)
+            theme.colors.separator.frame(height: Layout.dividerHeight)
+            ReportCategoryRow(category: .wrongInfo, selection: $selection)
+        }
+    }
+}
+
+/// 신고 종류 한 줄. 고른 줄에 체크 표시를 둔다.
+private struct ReportCategoryRow: View {
+    let category: ReportCategory
+    @Binding var selection: ReportCategory?
+
+    @Environment(\.theme) private var theme
+
+    private var isSelected: Bool {
+        selection == category
+    }
+
+    var body: some View {
+        Button {
+            selection = category
+        } label: {
+            ReportRow {
+                Text(category.title)
+                    .appText(\.bodyMedium, color: \.textPrimary)
+                Spacer(minLength: theme.spacing(\.sm))
+                if isSelected {
+                    Image(.checkmark)
+                        .appIcon(\.sm, weight: .semibold)
+                        .appForeground(\.accent)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+}
+
+/// 잘못된 정보의 나라를 고르는 줄. 누르면 나라 목록을 연다.
+private struct ReportCountryRow: View {
+    /// 고른 나라 이름. 고르지 않았으면 `nil`.
+    let countryName: String?
+    let pick: () -> Void
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        ReportCard {
+            Button(action: pick) {
+                ReportRow {
+                    Text(countryName ?? String(localized: "선택 안 함", bundle: .localizedModule))
+                        .appText(\.bodyMedium, color: countryName == nil ? \.textSecondary : \.textPrimary)
+                    Spacer(minLength: theme.spacing(\.sm))
+                    Image(.forward)
+                        .appIcon(\.sm, weight: .semibold)
+                        .appForeground(\.textTertiary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .buttonStyle(.plain)
         }
     }
 }
