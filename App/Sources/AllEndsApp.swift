@@ -15,7 +15,7 @@ struct AllEndsApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // 업데이트·공지 화면이 탭과 시트를 모두 덮는다. 뜰 때 열린 모달은 닫는다(`AppDelegate.gateDidChange`).
+            // 업데이트·공지 카드와 반투명한 바탕이 탭과 시트를 모두 덮는다. 뜰 때 열린 모달은 닫는다(`AppDelegate.gateDidChange`).
             ZStack {
                 RootView(container: container, router: appDelegate.router)
                 AppGateView(gate: container.gateViewModel.gate) { container.gateViewModel.dismiss() }
