@@ -20,7 +20,8 @@ struct CountrySourceFooter: View {
     var body: some View {
         let sourceLine = sourceLine
         if sourceLine != nil || showsAttribution {
-            VStack(alignment: .leading, spacing: 0) {
+            // 출처와 Joshua Project 표기는 다른 정보라, 둘 사이를 출처 안의 행간보다 넓게 띄워 묶음을 나눈다.
+            VStack(alignment: .leading, spacing: theme.spacing(\.sm)) {
                 if let sourceLine {
                     Text(sourceLine)
                 }

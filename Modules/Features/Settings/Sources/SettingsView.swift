@@ -199,7 +199,8 @@ private struct DataSourceRow: View {
 
     private var content: some View {
         SettingsRow(title: String(localized: "데이터 출처", bundle: .localizedModule)) {
-            SettingsDetailText(text: String(localized: "Joshua Project", bundle: .localizedModule))
+            // 누르면 Joshua Project 를 연다. 나라·세계 화면의 출처 링크와 같은 색으로 링크임을 보인다.
+            SettingsDetailText(text: String(localized: "Joshua Project", bundle: .localizedModule), color: \.accent)
         }
     }
 }
@@ -271,10 +272,11 @@ private struct SettingsRow<Trailing: View>: View {
 
 private struct SettingsDetailText: View {
     let text: String
+    var color: KeyPath<ColorTokens, Color> = \.textSecondary
 
     var body: some View {
         Text(text)
-            .appText(\.bodySmall, color: \.textSecondary)
+            .appText(\.bodySmall, color: color)
     }
 }
 
