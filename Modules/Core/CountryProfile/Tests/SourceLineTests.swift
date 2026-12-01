@@ -30,6 +30,21 @@ struct SourceLineTests {
         #expect(SourceLine.text(sources: [], date: nil) == nil)
     }
 
+    @Test("마지막 출처 끝의 \" 외\"는 떼고 목록 전체에 앱 언어의 \"외\" 표기를 붙인다")
+    func joinedSources_끝에외_목록에외표기() {
+        #expect(SourceLine.joinedSources(["A", "B 외"]) == "A, B 외")
+    }
+
+    @Test("\" 외\"로 끝나지 않으면 그대로 잇는다")
+    func joinedSources_외없음_그대로() {
+        #expect(SourceLine.joinedSources(["A", "B외"]) == "A, B외")
+    }
+
+    @Test("마지막이 아닌 출처의 \" 외\"는 건드리지 않는다")
+    func joinedSources_중간에외_그대로() {
+        #expect(SourceLine.joinedSources(["A 외", "B"]) == "A 외, B")
+    }
+
     @Test("불력 지역에서도 그레고리력 날짜를 맞게 바꿔 쓴다")
     func formattedDate_태국지역_불력연도() throws {
         let date = try #require(LocalDate(year: 2026, month: 11, day: 26))

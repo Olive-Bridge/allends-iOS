@@ -11,7 +11,7 @@ import Foundation
 nonisolated enum SourceLine {
     /// 출처와 작성일 중 있는 것만 쓴다. 둘 다 없으면 `nil`(줄을 숨긴다).
     static func text(sources: [String], date: String?) -> String? {
-        let joined = sources.joined(separator: separator)
+        let joined = joinedSources(sources)
         switch (joined.isEmpty, date) {
         case (true, nil):
             return nil
@@ -22,6 +22,25 @@ nonisolated enum SourceLine {
         case let (false, date?):
             return String(localized: "출처: \(joined) · 작성일 \(date)", bundle: .localizedModule)
         }
+    }
+
+    /// 출처를 잇는다. 서버는 출처를 언어마다 따로 두지 않고 마지막 출처 끝에 " 외"를 붙여 보낸다.
+    /// 그 " 외"는 떼고 목록 전체에 앱 언어의 "외" 표기를 붙인다.
+    static func joinedSources(_ sources: [String]) -> String {
+        var names = sources
+        guard let last = names.last, last.hasSuffix(othersSuffix) else {
+            return names.joined(separator: separator)
+        }
+        let name = String(last.dropLast(othersSuffix.count)).trimmingCharacters(in: .whitespaces)
+        names.removeLast()
+        if !name.isEmpty {
+            names.append(name)
+        }
+        let joined = names.joined(separator: separator)
+        guard !joined.isEmpty else {
+            return joined
+        }
+        return String(localized: "\(joined) 외", bundle: .localizedModule)
     }
 
     /// 작성일 표기. `LocalDate` 는 그레고리력 날짜이므로 그레고리력으로 `Date` 를 만들고,
@@ -47,6 +66,8 @@ nonisolated enum SourceLine {
     }
 
     private static let separator = ", "
+    /// 서버 출처 끝의 "외" 표기. 앞의 공백까지 뗀다.
+    private static let othersSuffix = " 외"
     /// 시간대 차이로 날짜가 바뀌지 않도록 정오로 둔다.
     private static let noon = 12
 }
