@@ -18,8 +18,6 @@ public enum AppIcon: String, CaseIterable {
     case close = "xmark"
     case back = "chevron.left"
     case forward = "chevron.right"
-    /// 앱 밖(Safari)으로 여는 링크.
-    case externalLink = "arrow.up.right"
     case expand = "chevron.down"
     case collapse = "chevron.up"
     case more = "ellipsis"

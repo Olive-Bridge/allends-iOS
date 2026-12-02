@@ -18,8 +18,13 @@ enum PrivacyPolicyLink {
         return components.url
     }
 
+    /// 처리방침 화면이 안에서 여는 호스트. 언어 바꾸기·지원 페이지가 여기 있다.
+    static let allowedHost = Address.host
+
     private enum Address {
-        static let privacyPolicy = "https://olivebridge.net/allends/privacy.html"
+        static let host = "olivebridge.net"
+        /// 호스팅(Cloudflare Pages)이 `.html` 주소를 확장자 없는 주소로 308 리다이렉트하므로 처음부터 그 주소를 쓴다.
+        static let privacyPolicy = "https://\(host)/allends/privacy"
     }
 
     private enum QueryKey {

@@ -15,4 +15,6 @@ public enum SettingsRoute: Route {
     case language
     /// 오류 신고 작성.
     case report
+    /// 개인정보 처리방침(앱 안 웹 화면).
+    case privacyPolicy
 }

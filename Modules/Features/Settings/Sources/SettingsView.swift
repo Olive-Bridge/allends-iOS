@@ -57,7 +57,9 @@ public struct SettingsView: View {
                 SupportSection {
                     router.push(SettingsRoute.report)
                 }
-                InfoSection(versionStatus: viewModel.versionStatus, language: viewModel.language)
+                InfoSection(versionStatus: viewModel.versionStatus) {
+                    router.push(SettingsRoute.privacyPolicy)
+                }
                 Text(String(localized: "Olive Bridge", bundle: .localizedModule))
                     .appText(\.caption, color: \.textSecondary)
                     .frame(maxWidth: .infinity)
@@ -126,7 +128,7 @@ private struct SupportSection: View {
 
 private struct InfoSection: View {
     let versionStatus: VersionStatus
-    let language: AppLanguage
+    let openPrivacyPolicy: () -> Void
 
     var body: some View {
         SettingsSection(title: String(localized: "정보", bundle: .localizedModule)) {
@@ -143,7 +145,7 @@ private struct InfoSection: View {
                     SettingsDetailText(text: String(localized: "Made with Natural Earth", bundle: .localizedModule))
                 }
                 SettingsDivider()
-                PrivacyPolicyRow(language: language)
+                PrivacyPolicyRow(open: openPrivacyPolicy)
             }
         }
     }
@@ -208,27 +210,17 @@ private struct DataSourceRow: View {
     }
 }
 
-/// 누르면 개인정보 처리방침을 앱 언어로 Safari 에서 연다. 데이터 출처 줄과 같은 방식이고,
-/// 화면 이동(chevron)이 아니라 바깥 링크라 오른쪽 표지를 같은 `accent` 색으로 둔다.
+/// 누르면 개인정보 처리방침을 앱 안 웹 화면으로 push 한다. 앱 안 화면 이동이라 언어 줄처럼 chevron 을 둔다.
 private struct PrivacyPolicyRow: View {
-    let language: AppLanguage
+    let open: () -> Void
 
     var body: some View {
-        if let url = PrivacyPolicyLink.url(language: language) {
-            Link(destination: url) { content }
-                .buttonStyle(.plain)
-        } else {
-            content
+        Button(action: open) {
+            SettingsRow(title: String(localized: "개인정보 처리방침", bundle: .localizedModule)) {
+                SettingsChevron()
+            }
         }
-    }
-
-    private var content: some View {
-        SettingsRow(title: String(localized: "개인정보 처리방침", bundle: .localizedModule)) {
-            Image(.externalLink)
-                .appIcon(\.sm, weight: .semibold)
-                .appForeground(\.accent)
-                .accessibilityHidden(true)
-        }
+        .buttonStyle(.plain)
     }
 }
 
