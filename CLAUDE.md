@@ -6,7 +6,7 @@
 ## 개요
 
 - 앱: AllEnds. 하루에 한 나라를 소개하고 기도하게 돕는 비상업 무료 선교 기도 앱(Olive Bridge)
-- 기획서: `../Docs/기획서.md`(화면·데이터·API의 기준). 서버는 `../Server`(별도 저장소), 운영 정보는 `../Server/README.md`
+- 기획서: `../Product/기획서.md`(화면·데이터·API의 기준). 서버는 `../Server`(별도 저장소), 운영 정보는 `../Server/README.md`
 - 탭: 오늘(`Today`) · 세계(`World`) · 나의 기도(`MyPrayer`) · 설정(`Settings`). 국가 상세는 `WorldRoute.country(iso2:)`
 - 7개 언어(ko 원문, en, es, pt, zh-Hans, zh-Hant, fr). 목록은 `AppConstants.supportedLanguages`
 - 색은 기획서 "디자인" 표를 `DesignSystem` 의 `ColorTokens` 로 옮겼다. 강조 글자는 `accent`, 강조 바탕은 `accentFill`

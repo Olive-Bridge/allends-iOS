@@ -1,7 +1,7 @@
 # AllEnds
 
 하루에 한 나라를 위해 기도하게 돕는 선교 기도 앱의 iOS 클라이언트. API 서버는 별도의 비공개 저장소이고,
-앱은 공개 API(`https://allends-api.olivebridge.net/v1/...`)만 쓴다. 기획서와 서버는 로컬 작업 폴더의 `../Docs`, `../Server` 에 둔다.
+앱은 공개 API(`https://allends-api.olivebridge.net/v1/...`)만 쓴다. 기획서와 서버는 로컬 작업 폴더의 `../Product`, `../Server` 에 둔다.
 
 Tuist 로 모듈화한 iOS 앱 템플릿에서 시작했다. iOS 17 이상, Swift 6 언어 모드, Xcode 27.
 
