@@ -209,7 +209,7 @@ private struct DataSourceRow: View {
 }
 
 /// 누르면 개인정보 처리방침을 앱 언어로 Safari 에서 연다. 데이터 출처 줄과 같은 방식이고,
-/// 화면 이동(chevron)이 아니라 바깥 링크라 같은 `accent` 색으로 링크임을 보인다.
+/// 화면 이동(chevron)이 아니라 바깥 링크라 오른쪽 표지를 같은 `accent` 색으로 둔다.
 private struct PrivacyPolicyRow: View {
     let language: AppLanguage
 
@@ -223,8 +223,11 @@ private struct PrivacyPolicyRow: View {
     }
 
     private var content: some View {
-        SettingsRow(title: String(localized: "개인정보 처리방침", bundle: .localizedModule), titleColor: \.accent) {
-            EmptyView()
+        SettingsRow(title: String(localized: "개인정보 처리방침", bundle: .localizedModule)) {
+            Image(.externalLink)
+                .appIcon(\.sm, weight: .semibold)
+                .appForeground(\.accent)
+                .accessibilityHidden(true)
         }
     }
 }
@@ -270,7 +273,6 @@ private struct SettingsCard<Content: View>: View {
 private struct SettingsRow<Trailing: View>: View {
     let title: String
     var subtitle: String?
-    var titleColor: KeyPath<ColorTokens, Color> = \.textPrimary
     @ViewBuilder let trailing: Trailing
 
     @Environment(\.theme) private var theme
@@ -279,7 +281,7 @@ private struct SettingsRow<Trailing: View>: View {
         HStack(spacing: theme.spacing(\.md)) {
             VStack(alignment: .leading, spacing: theme.spacing(\.xxs)) {
                 Text(title)
-                    .appText(\.bodyReading, color: titleColor)
+                    .appText(\.bodyReading, color: \.textPrimary)
                 if let subtitle {
                     Text(subtitle)
                         .appText(\.caption, color: \.textSecondary)
