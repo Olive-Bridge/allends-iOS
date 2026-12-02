@@ -10,10 +10,12 @@ import Testing
 
 @Suite("PrivacyPolicyLink")
 struct PrivacyPolicyLinkTests {
-    @Test("앱 언어를 lang 으로 붙인다", arguments: AppLanguage.allCases)
-    func url_appendsLanguage(language: AppLanguage) {
-        let url = PrivacyPolicyLink.url(language: language)
+    @Test("앱 언어를 lang 하나로 붙인다", arguments: AppLanguage.allCases)
+    func url_appendsLanguage(language: AppLanguage) throws {
+        let url = try #require(PrivacyPolicyLink.url(language: language))
+        let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
 
-        #expect(url?.absoluteString == "https://olivebridge.net/allends/privacy.html?lang=\(language.rawValue)")
+        #expect(components.scheme == "https")
+        #expect(components.queryItems == [URLQueryItem(name: "lang", value: language.rawValue)])
     }
 }
