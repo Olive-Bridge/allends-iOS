@@ -176,7 +176,7 @@ Release 파일이 있으면 Release 빌드에서 Crashlytics가 켜지고 dSYM�
 3. Release 빌드를 디버거 없이 실행하고 보고 대상 실패를 일으킨다. 앱을 다시 실행한 뒤 대시보드의 비치명 에러와 로그 탭을 확인한다. 필요하면 `-FIRDebugEnabled` 실행 인자로 "Completed report submission"을 확인한다.
 4. 개인정보 처리방침과 App Store Connect App Privacy에 Crash Data와 기타 진단 데이터(사용자에 연결되지 않음, 추적 아님)를 선언한다.
 
-Debug는 Firebase를 켜되(개발 앱의 푸시) Crashlytics·Analytics 수집은 끈다. 시끄럽고 dSYM이 없기 때문이다. 단위 테스트 중에는 Firebase를 아예 켜지 않는다.
+Debug는 Firebase를 켜되(개발 앱의 푸시) Crashlytics 수집은 끈다. 시끄럽고 dSYM이 없기 때문이다. 단위 테스트 중에는 Firebase를 아예 켜지 않는다.
 
 ### 대시보드에서 읽기
 

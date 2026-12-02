@@ -40,8 +40,8 @@ public struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
                 AppScreenHeader(
-                    // 앱 이름. 한국어는 "땅끝기도", 다른 언어는 "AllEnds".
-                    eyebrow: String(localized: "땅끝기도", bundle: .localizedModule),
+                    // 언어별 앱스토어 이름 전체("AllEnds - …"). 앱스토어 이름과 글자 하나까지 같게 둔다.
+                    eyebrow: String(localized: "AllEnds - 땅끝기도", bundle: .localizedModule),
                     title: String(localized: "설정", bundle: .localizedModule)
                 )
                 .padding(.top, theme.spacing(\.sm))
@@ -57,7 +57,9 @@ public struct SettingsView: View {
                 SupportSection {
                     router.push(SettingsRoute.report)
                 }
-                InfoSection(versionStatus: viewModel.versionStatus)
+                InfoSection(versionStatus: viewModel.versionStatus) {
+                    router.push(SettingsRoute.privacyPolicy)
+                }
                 Text(String(localized: "Olive Bridge", bundle: .localizedModule))
                     .appText(\.caption, color: \.textSecondary)
                     .frame(maxWidth: .infinity)
@@ -126,6 +128,7 @@ private struct SupportSection: View {
 
 private struct InfoSection: View {
     let versionStatus: VersionStatus
+    let openPrivacyPolicy: () -> Void
 
     var body: some View {
         SettingsSection(title: String(localized: "정보", bundle: .localizedModule)) {
@@ -141,6 +144,8 @@ private struct InfoSection: View {
                 SettingsRow(title: String(localized: "지도", bundle: .localizedModule)) {
                     SettingsDetailText(text: String(localized: "Made with Natural Earth", bundle: .localizedModule))
                 }
+                SettingsDivider()
+                PrivacyPolicyRow(open: openPrivacyPolicy)
             }
         }
     }
@@ -202,6 +207,20 @@ private struct DataSourceRow: View {
             // 누르면 Joshua Project 를 연다. 나라·세계 화면의 출처 링크와 같은 색으로 링크임을 보인다.
             SettingsDetailText(text: String(localized: "Joshua Project", bundle: .localizedModule), color: \.accent)
         }
+    }
+}
+
+/// 누르면 개인정보 처리방침을 앱 안 웹 화면으로 push 한다. 앱 안 화면 이동이라 언어 줄처럼 chevron 을 둔다.
+private struct PrivacyPolicyRow: View {
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            SettingsRow(title: String(localized: "개인정보 처리방침", bundle: .localizedModule)) {
+                SettingsChevron()
+            }
+        }
+        .buttonStyle(.plain)
     }
 }
 

@@ -45,6 +45,8 @@ struct SettingsDemoApp: App {
                                 ),
                                 router: router
                             )
+                        case .privacyPolicy:
+                            PrivacyPolicyView(language: preferences.language)
                         }
                     }
             }

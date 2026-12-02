@@ -11,7 +11,7 @@
 
 - 빌드할 때 `Scripts/firebase-config.sh` 가 그 설정의 파일을 앱에 넣는다. 파일 속 `BUNDLE_ID` 가 앱과 다르면 빌드가 멈춘다.
 - 파일이 없으면 Firebase 없이 빌드된다(CI 가 이 경우다).
-- Debug 는 Firebase 를 켜되 Crashlytics·Analytics 수집은 끈다. 개발 앱에서 FCM 푸시를 받기 위해서다(`FirebaseBootstrap`).
+- Debug 는 Firebase 를 켜되 Crashlytics 수집은 끈다. 개발 앱에서 FCM 푸시를 받기 위해서다(`FirebaseBootstrap`).
 - 단위 테스트를 돌릴 때는 Debug 라도 Firebase 를 켜지 않는다.
 - 다른 맥에서 빌드하려면 Firebase 콘솔에서 각 앱의 파일을 받아 같은 자리에 둔다.
 

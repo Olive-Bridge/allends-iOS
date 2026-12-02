@@ -43,6 +43,8 @@ extension AppContainer {
                 ),
                 router: router
             )
+        case .privacyPolicy:
+            PrivacyPolicyView(language: preferences.language)
         }
     }
 

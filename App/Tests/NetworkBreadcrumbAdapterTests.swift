@@ -57,4 +57,21 @@ struct NetworkBreadcrumbAdapterTests {
 
         #expect(NetworkBreadcrumbAdapter.breadcrumb(from: record).message == "GET /items 200 5ms rid=-")
     }
+
+    @Test("경로의 나라 코드는 :iso2 로 바꿔 남긴다")
+    func breadcrumb_countryPath_hidesCountryCode() {
+        let record = NetworkRequestRecord(
+            method: "GET", path: "/v1/countries/KR", statusCode: 200, failureSummary: nil, isCancellation: false,
+            elapsedMilliseconds: 42, requestID: "request-id"
+        )
+
+        let breadcrumb = NetworkBreadcrumbAdapter.breadcrumb(from: record)
+
+        #expect(breadcrumb.message == "GET /v1/countries/:iso2 200 42ms rid=request-id")
+    }
+
+    @Test("나라 코드가 없는 경로는 그대로 둔다", arguments: ["/v1/countries", "/v1/countries/", "/v1/today", "/v1/world", "/"])
+    func templatedPath_withoutCountryCode_unchanged(path: String) {
+        #expect(NetworkBreadcrumbAdapter.templatedPath(path) == path)
+    }
 }

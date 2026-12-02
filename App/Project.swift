@@ -28,12 +28,10 @@ let project = Project.app(
         .module(.diagnostics),
         .module(.tracking),
         .module(.featureFlags),
-        // Firebase 는 App 의 어댑터(App/Sources/Diagnostics, Tracking)만 쓴다. 모듈은 Firebase 를 모른다.
+        // Firebase 는 App 의 어댑터(App/Sources/Diagnostics, DI)만 쓴다. 모듈은 Firebase 를 모른다.
         // 원격 설정은 자체 서버(GET /v1/config)를 쓰므로 FirebaseRemoteConfig 는 넣지 않는다.
         .external(name: "FirebaseCrashlytics"),
         .external(name: "FirebaseCore"),
-        // IDFA 를 수집하지 않는 제품(GoogleAppMeasurementCore). IdentitySupport 는 넣지 않는다.
-        .external(name: "FirebaseAnalyticsCore"),
         // 긴급 지정 푸시(FCM 토픽 emergency_<lang>). 서버는 기기 토큰을 저장하지 않는다.
         .external(name: "FirebaseMessaging"),
     ],
@@ -83,8 +81,6 @@ let project = Project.app(
         // 색 값은 Assets.xcassets 의 LaunchBackground(= ColorTokens.background)다.
         // 가운데에 앱 아이콘 그림(LaunchLogo)을 띄운다. 이미지 바탕이 LaunchBackground 와 같은 색이라 경계가 보이지 않는다.
         "UILaunchScreen": ["UIColorName": "LaunchBackground", "UIImageName": "LaunchLogo"],
-        // Analytics 가 광고 네트워크(SKAdNetwork)에 앱을 등록하지 않게 한다. 광고 기여 측정을 쓰지 않는다.
-        "GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED": false,
         // FirebaseMessaging 의 AppDelegate swizzling 을 끈다. 메인 액터 async 알림 delegate(`AppDelegate`)와 겹치지 않게
         // APNs 토큰은 AppDelegate 가 직접 넘긴다.
         "FirebaseAppDelegateProxyEnabled": false,

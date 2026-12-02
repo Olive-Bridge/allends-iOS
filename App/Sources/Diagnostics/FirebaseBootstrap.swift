@@ -3,16 +3,17 @@
 //  AllEnds
 //
 
-import FirebaseAnalytics
 import FirebaseCore
 import FirebaseCrashlytics
 import Foundation
 
 /// Firebase 를 초기화할 수 있을 때만 초기화한다.
 ///
-/// - Release: 설정 파일이 있으면 모두 켠다(Crashlytics, Analytics, Messaging).
-/// - Debug: 설정 파일이 있으면 켜되 Crashlytics·Analytics 수집은 끈다. 개발 앱(`.dev`)에서 FCM 푸시를 받기 위해서다.
-///   진단과 이벤트는 로그로만 남긴다(`AppContainer.makeDiagnosticSink`, `makeEventTracker`).
+/// - Release: 설정 파일이 있으면 모두 켠다(Crashlytics, Messaging).
+/// - Debug: 설정 파일이 있으면 켜되 Crashlytics 수집은 끈다. 개발 앱(`.dev`)에서 FCM 푸시를 받기 위해서다.
+///   진단은 로그로만 남긴다(`AppContainer.makeDiagnosticSink`).
+///
+/// Analytics 는 쓰지 않는다. 이벤트는 빌드 설정과 관계없이 로그로만 남긴다(`AppContainer.makeEventTracker`).
 /// - 단위 테스트 실행 중: 켜지 않는다. 테스트 호스트가 Firebase 와 통신하지 않게 한다.
 /// - 설정 파일이 없으면 `FirebaseApp.configure()` 가 크래시하므로 건너뛴다(CI 가 이 경우다).
 ///
@@ -21,7 +22,7 @@ enum FirebaseBootstrap {
     enum Decision: Equatable {
         /// 모두 켠다(Release).
         case configure
-        /// Firebase 는 켜고 Crashlytics·Analytics 수집은 끈다(Debug). Messaging 만 쓴다.
+        /// Firebase 는 켜고 Crashlytics 수집은 끈다(Debug). Messaging 만 쓴다.
         case configureMessagingOnly
         case skipTests
         case skipMissingConfigFile
@@ -58,9 +59,8 @@ enum FirebaseBootstrap {
             FirebaseApp.configure()
         case .configureMessagingOnly:
             FirebaseApp.configure()
-            // 두 설정은 기기에 저장된다. 개발 앱은 번들 ID 가 달라 정식 앱의 설정에 영향을 주지 않는다.
+            // 이 설정은 기기에 저장된다. 개발 앱은 번들 ID 가 달라 정식 앱의 설정에 영향을 주지 않는다.
             Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(false)
-            Analytics.setAnalyticsCollectionEnabled(false)
         case .skipTests, .skipMissingConfigFile:
             break
         }
