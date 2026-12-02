@@ -59,7 +59,6 @@ App/                        앱 타깃. 모듈을 조립하는 곳
   Sources/Gate/             앱을 덮는 가운데 카드(강제·권장 업데이트, 공지)와 그동안 딥링크 미루기
   Sources/Push/             긴급 지정 푸시 payload 해석, 언어별 FCM 토픽 구독
   Sources/Reminders/        기도 알림 예약(로컬 알림, 14일 치)
-  Sources/Tracking/         Firebase Analytics 이벤트 기록기
   Sources/Diagnostics/      Firebase 초기화(FirebaseBootstrap), Crashlytics 싱크
   Firebase/                 빌드 설정별 GoogleService-Info.plist (저장소 제외)
 Modules/

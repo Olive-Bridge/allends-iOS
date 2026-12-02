@@ -21,7 +21,7 @@ import Tracking
 /// 구현 타입(`APIClientFactory`, Data 의 `Remote…Repository`·`Local…Repository`·`DailyContentPreparer`,
 /// Persistence 의 `UserDefaultsKeyValueStore`·`FileSnapshotStore`,
 /// `DiagnosticReporter`, `CrashlyticsDiagnosticSink`, `LoggerDiagnosticSink`, `NetworkBreadcrumbAdapter`,
-/// `FirebaseEventTracker`, `LoggerEventTracker`, `DefaultFeatureFlagProvider`)을
+/// `LoggerEventTracker`, `DefaultFeatureFlagProvider`)을
 /// 아는 곳은 여기뿐이다.
 /// 피처는 Domain 프로토콜만 받는다. 피처별 화면 생성은 `AppContainer+<Feature>.swift` 에 둔다.
 @MainActor
@@ -129,7 +129,7 @@ final class AppContainer {
         }
     )
 
-    /// Firebase 를 어디까지 켰는지. 진단·이벤트 싱크와 Messaging 연결을 이 값으로 고른다.
+    /// Firebase 를 어디까지 켰는지. 진단 싱크와 Messaging 연결을 이 값으로 고른다.
     private let firebaseDecision: FirebaseBootstrap.Decision
     /// 테스트 호스트로 실행 중인지. 활성화 때 실제 서버를 부르지 않는다.
     private var isRunningTests: Bool {
@@ -155,7 +155,6 @@ final class AppContainer {
         )
         diagnosticReporter = DiagnosticReporter(sink: diagnosticSink)
         eventTracker = Self.makeEventTracker(
-            firebaseDecision: firebaseDecision,
             logger: Logger(subsystem: bundleIdentifier, category: LogCategory.tracking)
         )
         // 원격 설정은 Firebase Remote Config 가 아니라 자체 서버의 `GET /v1/config` 를 쓴다(업데이트 정책·공지, `configRepository`).
@@ -288,16 +287,11 @@ final class AppContainer {
         return LoggerDiagnosticSink(logger: logger)
     }
 
-    /// Firebase 를 모두 켰으면(Release) Analytics 로, 아니면 로그로만 남긴다.
+    /// 이벤트는 로그로만 남긴다. 앱 개인정보 레이블에서 제품 상호 작용 수집을 없애려고 Analytics 를 쓰지 않는다.
     ///
-    /// 건너뛴 이유는 `makeDiagnosticSink` 가 이미 남기므로 여기서는 남기지 않는다(`AppContainerEventTrackerTests`).
-    static func makeEventTracker(firebaseDecision: FirebaseBootstrap.Decision, logger: Logger) -> any EventTracking {
-        switch firebaseDecision {
-        case .configure:
-            FirebaseEventTracker()
-        case .configureMessagingOnly, .skipTests, .skipMissingConfigFile:
-            LoggerEventTracker(logger: logger)
-        }
+    /// 빌드 설정과 관계없이 같은 기록기를 쓰는지 테스트한다(`AppContainerEventTrackerTests`).
+    static func makeEventTracker(logger: Logger) -> any EventTracking {
+        LoggerEventTracker(logger: logger)
     }
 }
 

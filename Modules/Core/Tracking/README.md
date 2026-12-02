@@ -1,6 +1,6 @@
 # Tracking
 
-사용자 행동 이벤트를 기록하는 창구. 무엇을 기록할지는 피처가 정하고, 어디로 보낼지(Firebase Analytics, 로그)는 App이 꽂는다.
+사용자 행동 이벤트를 기록하는 창구. 무엇을 기록할지는 피처가 정하고, 어디로 보낼지는 App이 꽂는다. 지금은 로그(`LoggerEventTracker`)로만 남긴다.
 이 모듈은 전송 수단을 모른다.
 
 **iOS 17.0+ / Xcode 27+ / Swift 6 · Foundation과 `os`만 import한다**
@@ -21,9 +21,7 @@ Modules/Core/Tracking/
 └── Tests/
 
 App/Sources/
-├── Tracking/FirebaseEventTracker.swift   이벤트 → Analytics.logEvent
-└── DI/AppContainer.swift                 Release 에서 Firebase 를 모두 켰을 때만 FirebaseEventTracker,
-                                          아니면(Debug·테스트·설정 파일 없음) LoggerEventTracker
+└── DI/AppContainer.swift                 빌드 설정과 관계없이 LoggerEventTracker
 ```
 
 ---
@@ -89,14 +87,8 @@ viewModel.select(region: "asia")
 ## 이름과 파라미터 제약
 
 이 모듈은 이름과 파라미터를 검증하지 않는다. 제약은 전송 수단마다 다르기 때문이다.
-지금 쓰는 Firebase Analytics(12.19.2, `FIRAnalytics.h`의 `logEventWithName:parameters:` 문서)의 제약은 다음과 같다. 이름을 정할 때 지킨다.
+지금은 기기 로그로만 남기므로 외부 제약이 없다. 앱 개인정보 레이블에서 제품 상호 작용 수집을 없애려고
+Firebase Analytics 는 쓰지 않는다. 나중에 외부 전송 수단을 꽂으면 그 수단의 제약을 여기에 적고,
+개인정보 매니페스트(`App/Resources/PrivacyInfo.xcprivacy`)와 앱스토어 개인정보 레이블도 함께 고친다.
 
-| 대상 | 제약 |
-|---|---|
-| 이벤트 이름 | 1~40자, 영숫자와 `_`만, 영문자로 시작. 대소문자를 구분한다 |
-| 파라미터 이름 | 최대 40자, 영숫자와 `_`만, 영문자로 시작 |
-| 문자열 값 | 최대 100자(표준 속성 기준) |
-| 예약 접두사 | `firebase_`, `google_`, `ga_`는 이벤트·파라미터 이름에 쓰지 않는다 |
-| 예약 이벤트 이름 | `first_open`, `session_start`, `error`, `app_update` 등. 목록은 `FIRAnalytics.h`와 `FIREventNames.h`에 있다 |
-
-화면 조회를 직접 남기려면 이벤트 이름 `screen_view`를 쓴다. 이벤트당 파라미터 개수 한도는 헤더에 적혀 있지 않아 여기서는 정하지 않는다.
+이름은 영숫자와 `_`만 쓰고 영문자로 시작하며 40자 이내로 둔다. 대부분의 분석 도구가 받는 형식이다.
