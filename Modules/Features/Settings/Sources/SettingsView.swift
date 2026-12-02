@@ -40,8 +40,8 @@ public struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
                 AppScreenHeader(
-                    // 앱 이름. 한국어는 "땅끝기도", 다른 언어는 "AllEnds".
-                    eyebrow: String(localized: "땅끝기도", bundle: .localizedModule),
+                    // 언어별 앱스토어 이름 전체("AllEnds - …"). 앱스토어 이름과 글자 하나까지 같게 둔다.
+                    eyebrow: String(localized: "AllEnds - 땅끝기도", bundle: .localizedModule),
                     title: String(localized: "설정", bundle: .localizedModule)
                 )
                 .padding(.top, theme.spacing(\.sm))
