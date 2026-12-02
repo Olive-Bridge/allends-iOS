@@ -39,6 +39,7 @@
 <p>이용자가 <strong>설정 › 오류 신고</strong>에서 직접 보낼 때만 전송됩니다.</p>
 <ul>
 <li>항목: 신고 종류, 선택한 나라, 적은 내용, 앱 버전, iOS 버전, 기기 모델, 앱 언어</li>
+<li>보내는 기기의 IP 주소: 원문은 저장하지 않고, 하루 신고 횟수를 제한하는 데 쓰는 변환값(해시)만 저장합니다.</li>
 <li>목적: 앱 문제와 잘못된 정보를 고치기 위해</li>
 <li>본문에 적은 내용은 그대로 전송됩니다. 이름이나 연락처 같은 개인정보는 적지 말아 주세요.</li>
 </ul>
@@ -73,10 +74,10 @@
 
 <h2>3. 보관 기간</h2>
 <ul>
-<li>오류 신고: 받은 날부터 {{REPORT_RETENTION}} 뒤에 지웁니다.</li>
+<li>오류 신고: 처리를 마친 날부터 1년 뒤에 지웁니다. 함께 저장한 IP 주소 변환값은 받은 날부터 7일 뒤에 지웁니다.</li>
 <li>충돌·오류 진단 정보: 90일 뒤에 지워집니다.</li>
 <li>알림 등록 토큰: 앱을 지우거나 토큰이 만료되면 더 이상 쓰이지 않습니다.</li>
-<li>서버 통신 정보: {{SERVER_LOG_RETENTION}} 뒤에 지웁니다.</li>
+<li>서버 통신 정보: 7일 뒤에 지웁니다.</li>
 </ul>
 
 <h2>4. 처리 위탁과 국외 이전</h2>
@@ -89,6 +90,24 @@
 <tr><th>위탁 업무</th><td>앱 충돌 분석(Firebase Crashlytics), 알림 전송(Firebase Cloud Messaging)</td></tr>
 <tr><th>보관 기간</th><td>3. 보관 기간과 같습니다</td></tr>
 <tr><th>거부 방법</th><td>국외 이전을 원하지 않으면 앱을 삭제해 주세요. 이 경우 앱을 이용할 수 없습니다.</td></tr>
+</table>
+<table>
+<tr><th>이전받는 자</th><td>Cloudflare, Inc. (<a href="https://www.cloudflare.com/privacypolicy/">개인정보처리방침</a>)</td></tr>
+<tr><th>이전되는 국가</th><td>미국 및 Cloudflare 네트워크가 있는 국가(이용자와 가까운 곳에서 처리)</td></tr>
+<tr><th>이전 항목</th><td>서버 통신 정보(IP 주소와 요청 정보), 오류 신고</td></tr>
+<tr><th>이전 시기와 방법</th><td>앱이 서버에 요청할 때마다 네트워크로 전송</td></tr>
+<tr><th>위탁 업무</th><td>서버 운영, 사진·지도 전송, 서비스 남용 방지(Cloudflare Workers, R2)</td></tr>
+<tr><th>보관 기간</th><td>3. 보관 기간과 같습니다</td></tr>
+<tr><th>거부 방법</th><td>국외 이전을 원하지 않으면 앱을 삭제해 주세요. 이 경우 앱을 이용할 수 없습니다.</td></tr>
+</table>
+<table>
+<tr><th>이전받는 자</th><td>Neon, Inc. (<a href="https://neon.com/privacy-policy">개인정보처리방침</a>)</td></tr>
+<tr><th>이전되는 국가</th><td>싱가포르</td></tr>
+<tr><th>이전 항목</th><td>오류 신고(IP 주소 변환값 포함)</td></tr>
+<tr><th>이전 시기와 방법</th><td>오류 신고를 보낼 때 네트워크로 전송</td></tr>
+<tr><th>위탁 업무</th><td>데이터베이스 운영(오류 신고 저장)</td></tr>
+<tr><th>보관 기간</th><td>3. 보관 기간과 같습니다</td></tr>
+<tr><th>거부 방법</th><td>오류 신고를 보내지 않으면 이전되지 않습니다.</td></tr>
 </table>
 
 <h2>5. 제3자 제공</h2>
@@ -107,7 +126,7 @@
 <p>앱에서 여는 외부 웹사이트(Joshua Project, Unsplash 등)에는 각 사이트의 개인정보 처리방침이 적용됩니다.</p>
 
 <h2>10. 개인정보 보호책임자</h2>
-<p>{{PRIVACY_OFFICER}}<br>이메일: <a href="mailto:support@example.com">support@example.com</a></p>
+<p>{{PRIVACY_OFFICER}}<br>이메일: <a href="mailto:olivebridgecom@gmail.com">olivebridgecom@gmail.com</a></p>
 <p>개인정보 침해에 대한 신고나 상담이 필요하면 다음 기관에 문의할 수 있습니다.</p>
 <ul>
 <li>개인정보침해신고센터: privacy.kisa.or.kr / 국번 없이 118</li>
@@ -142,6 +161,7 @@
 <p>Sent only when you submit one from <strong>Settings › Report a Problem</strong>.</p>
 <ul>
 <li>What: report type, selected country, the text you write, app version, iOS version, device model, and app language</li>
+<li>Your device’s IP address: we don’t store the address itself, only a converted value (hash) used to limit how many reports can be sent per day.</li>
 <li>Why: to fix app issues and incorrect information</li>
 <li>The text you write is sent as is. Please don't include personal information such as your name or contact details.</li>
 </ul>
@@ -176,14 +196,14 @@
 
 <h2>3. Retention</h2>
 <ul>
-<li>Problem reports: deleted {{REPORT_RETENTION}} after we receive them.</li>
+<li>Problem reports: deleted 1 year after we finish handling them. The converted IP address value stored with a report is deleted 7 days after we receive it.</li>
 <li>Crash and error diagnostics: deleted after 90 days.</li>
 <li>Notification registration token: no longer used once you delete the app or the token expires.</li>
-<li>Server communication: deleted after {{SERVER_LOG_RETENTION}}.</li>
+<li>Server communication: deleted after 7 days.</li>
 </ul>
 
 <h2>4. Service Providers and International Transfers</h2>
-<p>We use the following service provider to run the app, which involves transferring information outside your country.</p>
+<p>We use the following service providers to run the app, which involves transferring information outside your country.</p>
 <table>
 <tr><th>Recipient</th><td>Google LLC (<a href="https://policies.google.com/privacy">Privacy Policy</a>)</td></tr>
 <tr><th>Countries</th><td>The United States and other countries where Google operates data centers</td></tr>
@@ -192,6 +212,24 @@
 <tr><th>Purpose</th><td>Crash analysis (Firebase Crashlytics) and notification delivery (Firebase Cloud Messaging)</td></tr>
 <tr><th>Retention</th><td>As described in section 3</td></tr>
 <tr><th>How to opt out</th><td>If you don't want your information transferred, please delete the app. You won't be able to use the app in that case.</td></tr>
+</table>
+<table>
+<tr><th>Recipient</th><td>Cloudflare, Inc. (<a href="https://www.cloudflare.com/privacypolicy/">Privacy Policy</a>)</td></tr>
+<tr><th>Countries</th><td>The United States and other countries where the Cloudflare network operates (handled close to you)</td></tr>
+<tr><th>Information</th><td>Server communication (IP address and request details), problem reports</td></tr>
+<tr><th>When and how</th><td>Sent over the network each time the app makes a request to our server</td></tr>
+<tr><th>Purpose</th><td>Running our server, delivering photos and maps, and preventing abuse (Cloudflare Workers, R2)</td></tr>
+<tr><th>Retention</th><td>As described in section 3</td></tr>
+<tr><th>How to opt out</th><td>If you don't want your information transferred, please delete the app. You won't be able to use the app in that case.</td></tr>
+</table>
+<table>
+<tr><th>Recipient</th><td>Neon, Inc. (<a href="https://neon.com/privacy-policy">Privacy Policy</a>)</td></tr>
+<tr><th>Countries</th><td>Singapore</td></tr>
+<tr><th>Information</th><td>Problem reports (including the converted IP address value)</td></tr>
+<tr><th>When and how</th><td>Sent over the network when you submit a problem report</td></tr>
+<tr><th>Purpose</th><td>Database hosting (storing problem reports)</td></tr>
+<tr><th>Retention</th><td>As described in section 3</td></tr>
+<tr><th>How to opt out</th><td>If you don’t send problem reports, nothing is transferred.</td></tr>
 </table>
 
 <h2>5. Sharing with Third Parties</h2>
@@ -210,7 +248,7 @@
 <p>External websites opened from the app (such as Joshua Project and Unsplash) are governed by their own privacy policies.</p>
 
 <h2>10. Contact</h2>
-<p>{{PRIVACY_OFFICER}}<br>Email: <a href="mailto:support@example.com">support@example.com</a></p>
+<p>{{PRIVACY_OFFICER}}<br>Email: <a href="mailto:olivebridgecom@gmail.com">olivebridgecom@gmail.com</a></p>
 
 <h2>11. Changes to This Policy</h2>
 <p>If this policy changes, we'll post the changes and the new effective date on this page.</p>
@@ -238,6 +276,7 @@
 <p>Solo se envían cuando tú mismo envías uno desde <strong>Ajustes › Informar de un problema</strong>.</p>
 <ul>
 <li>Qué: tipo de informe, país seleccionado, el texto que escribes, versión de la app, versión de iOS, modelo del dispositivo e idioma de la app</li>
+<li>Dirección IP de tu dispositivo: no guardamos la dirección en sí, solo un valor convertido (hash) que sirve para limitar cuántos informes se pueden enviar al día.</li>
 <li>Para qué: corregir problemas de la app e información incorrecta</li>
 <li>El texto que escribes se envía tal cual. Por favor, no incluyas información personal como tu nombre o tus datos de contacto.</li>
 </ul>
@@ -272,14 +311,14 @@
 
 <h2>3. Conservación</h2>
 <ul>
-<li>Informes de problemas: se eliminan {{REPORT_RETENTION}} después de recibirlos.</li>
+<li>Informes de problemas: se eliminan 1 año después de que terminamos de atenderlos. El valor convertido de la dirección IP que se guarda con el informe se elimina 7 días después de recibirlo.</li>
 <li>Diagnóstico de fallos y errores: se elimina a los 90 días.</li>
 <li>Token de registro de notificaciones: deja de usarse cuando eliminas la app o el token caduca.</li>
-<li>Comunicación con el servidor: se elimina pasado {{SERVER_LOG_RETENTION}}.</li>
+<li>Comunicación con el servidor: se elimina pasados 7 días.</li>
 </ul>
 
 <h2>4. Proveedores de servicios y transferencias internacionales</h2>
-<p>Usamos el siguiente proveedor para que la app funcione, lo que implica transferir información fuera de tu país.</p>
+<p>Usamos los siguientes proveedores para que la app funcione, lo que implica transferir información fuera de tu país.</p>
 <table>
 <tr><th>Destinatario</th><td>Google LLC (<a href="https://policies.google.com/privacy">Política de privacidad</a>)</td></tr>
 <tr><th>Países</th><td>Estados Unidos y otros países donde Google tiene centros de datos</td></tr>
@@ -288,6 +327,24 @@
 <tr><th>Finalidad</th><td>Análisis de fallos (Firebase Crashlytics) y envío de notificaciones (Firebase Cloud Messaging)</td></tr>
 <tr><th>Conservación</th><td>Según la sección 3</td></tr>
 <tr><th>Cómo oponerte</th><td>Si no quieres que se transfiera tu información, elimina la app. En ese caso no podrás usarla.</td></tr>
+</table>
+<table>
+<tr><th>Destinatario</th><td>Cloudflare, Inc. (<a href="https://www.cloudflare.com/privacypolicy/">Política de privacidad</a>)</td></tr>
+<tr><th>Países</th><td>Estados Unidos y otros países donde opera la red de Cloudflare (se procesa cerca de ti)</td></tr>
+<tr><th>Información</th><td>Comunicación con el servidor (dirección IP y datos de la solicitud), informes de problemas</td></tr>
+<tr><th>Cuándo y cómo</th><td>Se envía por la red cada vez que la app hace una solicitud a nuestro servidor</td></tr>
+<tr><th>Finalidad</th><td>Funcionamiento del servidor, envío de fotos y mapas, y prevención de abusos (Cloudflare Workers, R2)</td></tr>
+<tr><th>Conservación</th><td>Según la sección 3</td></tr>
+<tr><th>Cómo oponerte</th><td>Si no quieres que se transfiera tu información, elimina la app. En ese caso no podrás usarla.</td></tr>
+</table>
+<table>
+<tr><th>Destinatario</th><td>Neon, Inc. (<a href="https://neon.com/privacy-policy">Política de privacidad</a>)</td></tr>
+<tr><th>Países</th><td>Singapur</td></tr>
+<tr><th>Información</th><td>Informes de problemas (incluido el valor convertido de la dirección IP)</td></tr>
+<tr><th>Cuándo y cómo</th><td>Se envía por la red cuando envías un informe de problema</td></tr>
+<tr><th>Finalidad</th><td>Alojamiento de la base de datos (almacenamiento de informes de problemas)</td></tr>
+<tr><th>Conservación</th><td>Según la sección 3</td></tr>
+<tr><th>Cómo oponerte</th><td>Si no envías informes de problemas, no se transfiere nada.</td></tr>
 </table>
 
 <h2>5. Cesión a terceros</h2>
@@ -306,7 +363,7 @@
 <p>Los sitios web externos que se abren desde la app (como Joshua Project y Unsplash) se rigen por sus propias políticas de privacidad.</p>
 
 <h2>10. Contacto</h2>
-<p>{{PRIVACY_OFFICER}}<br>Correo electrónico: <a href="mailto:support@example.com">support@example.com</a></p>
+<p>{{PRIVACY_OFFICER}}<br>Correo electrónico: <a href="mailto:olivebridgecom@gmail.com">olivebridgecom@gmail.com</a></p>
 
 <h2>11. Cambios en esta política</h2>
 <p>Si esta política cambia, publicaremos los cambios y la nueva fecha de entrada en vigor en esta página.</p>
@@ -334,6 +391,7 @@
 <p>Enviados somente quando você mesmo envia um em <strong>Ajustes › Relatar um problema</strong>.</p>
 <ul>
 <li>O quê: tipo de relato, país selecionado, o texto que você escreve, versão do app, versão do iOS, modelo do dispositivo e idioma do app</li>
+<li>Endereço IP do seu dispositivo: não guardamos o endereço em si, apenas um valor convertido (hash) usado para limitar quantos relatos podem ser enviados por dia.</li>
 <li>Por quê: para corrigir problemas no app e informações incorretas</li>
 <li>O texto que você escreve é enviado como está. Por favor, não inclua informações pessoais como seu nome ou contato.</li>
 </ul>
@@ -368,14 +426,14 @@
 
 <h2>3. Retenção</h2>
 <ul>
-<li>Relatos de problemas: apagados {{REPORT_RETENTION}} após o recebimento.</li>
+<li>Relatos de problemas: apagados 1 ano depois que terminamos de tratá-los. O valor convertido do endereço IP guardado com o relato é apagado 7 dias após o recebimento.</li>
 <li>Diagnóstico de falhas e erros: apagado após 90 dias.</li>
 <li>Token de registro de notificações: deixa de ser usado quando você apaga o app ou o token expira.</li>
-<li>Comunicação com o servidor: apagada após {{SERVER_LOG_RETENTION}}.</li>
+<li>Comunicação com o servidor: apagada após 7 dias.</li>
 </ul>
 
 <h2>4. Prestadores de serviço e transferências internacionais</h2>
-<p>Usamos o seguinte prestador de serviço para manter o app, o que envolve transferir informações para fora do seu país.</p>
+<p>Usamos os seguintes prestadores de serviço para manter o app, o que envolve transferir informações para fora do seu país.</p>
 <table>
 <tr><th>Destinatário</th><td>Google LLC (<a href="https://policies.google.com/privacy">Política de Privacidade</a>)</td></tr>
 <tr><th>Países</th><td>Estados Unidos e outros países onde o Google mantém data centers</td></tr>
@@ -384,6 +442,24 @@
 <tr><th>Finalidade</th><td>Análise de falhas (Firebase Crashlytics) e envio de notificações (Firebase Cloud Messaging)</td></tr>
 <tr><th>Retenção</th><td>Conforme a seção 3</td></tr>
 <tr><th>Como recusar</th><td>Se não quiser que suas informações sejam transferidas, apague o app. Nesse caso, você não poderá usá-lo.</td></tr>
+</table>
+<table>
+<tr><th>Destinatário</th><td>Cloudflare, Inc. (<a href="https://www.cloudflare.com/privacypolicy/">Política de Privacidade</a>)</td></tr>
+<tr><th>Países</th><td>Estados Unidos e outros países onde a rede da Cloudflare opera (processado perto de você)</td></tr>
+<tr><th>Informações</th><td>Comunicação com o servidor (endereço IP e dados da solicitação), relatos de problemas</td></tr>
+<tr><th>Quando e como</th><td>Enviadas pela rede sempre que o app faz uma solicitação ao nosso servidor</td></tr>
+<tr><th>Finalidade</th><td>Operação do servidor, envio de fotos e mapas e prevenção de abusos (Cloudflare Workers, R2)</td></tr>
+<tr><th>Retenção</th><td>Conforme a seção 3</td></tr>
+<tr><th>Como recusar</th><td>Se não quiser que suas informações sejam transferidas, apague o app. Nesse caso, você não poderá usá-lo.</td></tr>
+</table>
+<table>
+<tr><th>Destinatário</th><td>Neon, Inc. (<a href="https://neon.com/privacy-policy">Política de Privacidade</a>)</td></tr>
+<tr><th>Países</th><td>Singapura</td></tr>
+<tr><th>Informações</th><td>Relatos de problemas (incluindo o valor convertido do endereço IP)</td></tr>
+<tr><th>Quando e como</th><td>Enviadas pela rede quando você envia um relato de problema</td></tr>
+<tr><th>Finalidade</th><td>Hospedagem do banco de dados (armazenamento dos relatos de problemas)</td></tr>
+<tr><th>Retenção</th><td>Conforme a seção 3</td></tr>
+<tr><th>Como recusar</th><td>Se você não enviar relatos de problemas, nada é transferido.</td></tr>
 </table>
 
 <h2>5. Compartilhamento com terceiros</h2>
@@ -402,7 +478,7 @@
 <p>Os sites externos abertos a partir do app (como Joshua Project e Unsplash) seguem as suas próprias políticas de privacidade.</p>
 
 <h2>10. Contato</h2>
-<p>{{PRIVACY_OFFICER}}<br>E-mail: <a href="mailto:support@example.com">support@example.com</a></p>
+<p>{{PRIVACY_OFFICER}}<br>E-mail: <a href="mailto:olivebridgecom@gmail.com">olivebridgecom@gmail.com</a></p>
 
 <h2>11. Alterações nesta política</h2>
 <p>Se esta política mudar, publicaremos as alterações e a nova data de vigência nesta página.</p>
@@ -430,6 +506,7 @@
 <p>Envoyés uniquement lorsque vous en envoyez un vous-même depuis <strong>Réglages › Signaler un problème</strong>.</p>
 <ul>
 <li>Quoi : type de signalement, pays choisi, texte que vous écrivez, version de l’app, version d’iOS, modèle de l’appareil et langue de l’app</li>
+<li>Adresse IP de votre appareil : nous n’enregistrons pas l’adresse elle-même, seulement une valeur convertie (hachage) qui sert à limiter le nombre de signalements par jour.</li>
 <li>Pourquoi : corriger les problèmes de l’app et les informations erronées</li>
 <li>Le texte que vous écrivez est envoyé tel quel. Merci de ne pas y mettre d’informations personnelles comme votre nom ou vos coordonnées.</li>
 </ul>
@@ -464,14 +541,14 @@
 
 <h2>3. Durée de conservation</h2>
 <ul>
-<li>Signalements de problème : supprimés {{REPORT_RETENTION}} après leur réception.</li>
+<li>Signalements de problème : supprimés 1 an après la fin de leur traitement. La valeur convertie de l’adresse IP enregistrée avec le signalement est supprimée 7 jours après sa réception.</li>
 <li>Diagnostics de plantage et d’erreur : supprimés au bout de 90 jours.</li>
 <li>Jeton d’enregistrement des notifications : n’est plus utilisé lorsque vous supprimez l’app ou que le jeton expire.</li>
-<li>Communication avec le serveur : supprimée au bout de {{SERVER_LOG_RETENTION}}.</li>
+<li>Communication avec le serveur : supprimée au bout de 7 jours.</li>
 </ul>
 
 <h2>4. Prestataires et transferts internationaux</h2>
-<p>Nous faisons appel au prestataire suivant pour faire fonctionner l’app, ce qui implique un transfert d’informations hors de votre pays.</p>
+<p>Nous faisons appel aux prestataires suivants pour faire fonctionner l’app, ce qui implique un transfert d’informations hors de votre pays.</p>
 <table>
 <tr><th>Destinataire</th><td>Google LLC (<a href="https://policies.google.com/privacy">Règles de confidentialité</a>)</td></tr>
 <tr><th>Pays</th><td>États-Unis et autres pays où Google exploite des centres de données</td></tr>
@@ -480,6 +557,24 @@
 <tr><th>Finalité</th><td>Analyse des plantages (Firebase Crashlytics) et envoi des notifications (Firebase Cloud Messaging)</td></tr>
 <tr><th>Conservation</th><td>Selon la section 3</td></tr>
 <tr><th>Comment refuser</th><td>Si vous ne souhaitez pas que vos informations soient transférées, supprimez l’app. Vous ne pourrez alors plus l’utiliser.</td></tr>
+</table>
+<table>
+<tr><th>Destinataire</th><td>Cloudflare, Inc. (<a href="https://www.cloudflare.com/privacypolicy/">Politique de confidentialité</a>)</td></tr>
+<tr><th>Pays</th><td>États-Unis et autres pays où opère le réseau Cloudflare (traitement au plus près de vous)</td></tr>
+<tr><th>Informations</th><td>Communication avec le serveur (adresse IP et détails de la requête), signalements de problème</td></tr>
+<tr><th>Quand et comment</th><td>Envoyées par le réseau chaque fois que l’app envoie une requête à notre serveur</td></tr>
+<tr><th>Finalité</th><td>Fonctionnement du serveur, diffusion des photos et des cartes, prévention des abus (Cloudflare Workers, R2)</td></tr>
+<tr><th>Conservation</th><td>Selon la section 3</td></tr>
+<tr><th>Comment refuser</th><td>Si vous ne souhaitez pas que vos informations soient transférées, supprimez l’app. Vous ne pourrez alors plus l’utiliser.</td></tr>
+</table>
+<table>
+<tr><th>Destinataire</th><td>Neon, Inc. (<a href="https://neon.com/privacy-policy">Politique de confidentialité</a>)</td></tr>
+<tr><th>Pays</th><td>Singapour</td></tr>
+<tr><th>Informations</th><td>Signalements de problème (y compris la valeur convertie de l’adresse IP)</td></tr>
+<tr><th>Quand et comment</th><td>Envoyées par le réseau lorsque vous envoyez un signalement</td></tr>
+<tr><th>Finalité</th><td>Hébergement de la base de données (stockage des signalements)</td></tr>
+<tr><th>Conservation</th><td>Selon la section 3</td></tr>
+<tr><th>Comment refuser</th><td>Si vous n’envoyez pas de signalement, rien n’est transféré.</td></tr>
 </table>
 
 <h2>5. Partage avec des tiers</h2>
@@ -498,7 +593,7 @@
 <p>Les sites web externes ouverts depuis l’app (comme Joshua Project et Unsplash) sont régis par leurs propres politiques de confidentialité.</p>
 
 <h2>10. Contact</h2>
-<p>{{PRIVACY_OFFICER}}<br>E-mail : <a href="mailto:support@example.com">support@example.com</a></p>
+<p>{{PRIVACY_OFFICER}}<br>E-mail : <a href="mailto:olivebridgecom@gmail.com">olivebridgecom@gmail.com</a></p>
 
 <h2>11. Modifications de cette politique</h2>
 <p>Si cette politique change, nous publierons les modifications et la nouvelle date d’entrée en vigueur sur cette page.</p>
@@ -526,6 +621,7 @@
 <p>仅在你通过<strong>设置 › 报告问题</strong>主动发送时传送。</p>
 <ul>
 <li>内容：报告类型、所选国家、你填写的内容、应用版本、iOS 版本、设备型号、应用语言</li>
+<li>发送设备的 IP 地址：不保存原始地址，只保存用于限制每日报告次数的转换值（哈希）。</li>
 <li>目的：修正应用问题和错误信息</li>
 <li>你填写的内容会原样传送。请不要填写姓名或联系方式等个人信息。</li>
 </ul>
@@ -560,10 +656,10 @@
 
 <h2>3. 保存期限</h2>
 <ul>
-<li>问题报告：自收到之日起 {{REPORT_RETENTION}} 后删除。</li>
+<li>问题报告：自处理完毕之日起 1 年后删除。随报告保存的 IP 地址转换值自收到之日起 7 天后删除。</li>
 <li>崩溃与错误诊断信息：90 天后删除。</li>
 <li>通知注册令牌：删除应用或令牌过期后不再使用。</li>
-<li>服务器通信信息：{{SERVER_LOG_RETENTION}} 后删除。</li>
+<li>服务器通信信息：7 天后删除。</li>
 </ul>
 
 <h2>4. 委托处理与跨境传输</h2>
@@ -576,6 +672,24 @@
 <tr><th>委托事项</th><td>崩溃分析（Firebase Crashlytics）、通知发送（Firebase Cloud Messaging）</td></tr>
 <tr><th>保存期限</th><td>同第 3 条</td></tr>
 <tr><th>拒绝方式</th><td>如不希望信息被跨境传输，请删除应用。届时将无法使用应用。</td></tr>
+</table>
+<table>
+<tr><th>接收方</th><td>Cloudflare, Inc. (<a href="https://www.cloudflare.com/privacypolicy/">隐私权政策</a>)</td></tr>
+<tr><th>传输国家</th><td>美国及 Cloudflare 网络所在的其他国家（在离你较近的地点处理）</td></tr>
+<tr><th>传输信息</th><td>服务器通信信息（IP 地址与请求信息）、问题报告</td></tr>
+<tr><th>传输时间与方式</th><td>应用每次向服务器发出请求时通过网络传送</td></tr>
+<tr><th>委托事项</th><td>服务器运营、照片与地图传送、防止滥用（Cloudflare Workers、R2）</td></tr>
+<tr><th>保存期限</th><td>同第 3 条</td></tr>
+<tr><th>拒绝方式</th><td>如不希望信息被跨境传输，请删除应用。届时将无法使用应用。</td></tr>
+</table>
+<table>
+<tr><th>接收方</th><td>Neon, Inc. (<a href="https://neon.com/privacy-policy">隐私权政策</a>)</td></tr>
+<tr><th>传输国家</th><td>新加坡</td></tr>
+<tr><th>传输信息</th><td>问题报告（含 IP 地址转换值）</td></tr>
+<tr><th>传输时间与方式</th><td>发送问题报告时通过网络传送</td></tr>
+<tr><th>委托事项</th><td>数据库运营（保存问题报告）</td></tr>
+<tr><th>保存期限</th><td>同第 3 条</td></tr>
+<tr><th>拒绝方式</th><td>不发送问题报告就不会传输。</td></tr>
 </table>
 
 <h2>5. 向第三方提供</h2>
@@ -594,7 +708,7 @@
 <p>从应用打开的外部网站（如 Joshua Project、Unsplash）适用其各自的隐私政策。</p>
 
 <h2>10. 联系方式</h2>
-<p>{{PRIVACY_OFFICER}}<br>电子邮件：<a href="mailto:support@example.com">support@example.com</a></p>
+<p>{{PRIVACY_OFFICER}}<br>电子邮件：<a href="mailto:olivebridgecom@gmail.com">olivebridgecom@gmail.com</a></p>
 
 <h2>11. 政策变更</h2>
 <p>本政策如有变更，我们会在此页面公布变更内容和新的生效日期。</p>
@@ -622,6 +736,7 @@
 <p>僅在你透過<strong>設定 › 回報問題</strong>主動傳送時傳送。</p>
 <ul>
 <li>內容：回報類型、所選國家、你填寫的內容、App 版本、iOS 版本、裝置型號、App 語言</li>
+<li>傳送裝置的 IP 位址：不保存原始位址，只保存用於限制每日回報次數的轉換值（雜湊）。</li>
 <li>目的：修正 App 問題和錯誤資訊</li>
 <li>你填寫的內容會原樣傳送。請不要填寫姓名或聯絡方式等個人資訊。</li>
 </ul>
@@ -656,10 +771,10 @@
 
 <h2>3. 保存期限</h2>
 <ul>
-<li>問題回報：自收到之日起 {{REPORT_RETENTION}} 後刪除。</li>
+<li>問題回報：自處理完畢之日起 1 年後刪除。隨回報保存的 IP 位址轉換值自收到之日起 7 天後刪除。</li>
 <li>當機與錯誤診斷資訊：90 天後刪除。</li>
 <li>通知註冊權杖：刪除 App 或權杖過期後不再使用。</li>
-<li>伺服器通訊資訊：{{SERVER_LOG_RETENTION}} 後刪除。</li>
+<li>伺服器通訊資訊：7 天後刪除。</li>
 </ul>
 
 <h2>4. 委託處理與跨境傳輸</h2>
@@ -672,6 +787,24 @@
 <tr><th>委託事項</th><td>當機分析（Firebase Crashlytics）、通知傳送（Firebase Cloud Messaging）</td></tr>
 <tr><th>保存期限</th><td>同第 3 條</td></tr>
 <tr><th>拒絕方式</th><td>如不希望資訊被跨境傳輸，請刪除 App。屆時將無法使用 App。</td></tr>
+</table>
+<table>
+<tr><th>接收方</th><td>Cloudflare, Inc. (<a href="https://www.cloudflare.com/privacypolicy/">隱私權政策</a>)</td></tr>
+<tr><th>傳輸國家</th><td>美國及 Cloudflare 網路所在的其他國家（在離你較近的地點處理）</td></tr>
+<tr><th>傳輸資訊</th><td>伺服器通訊資訊（IP 位址與請求資訊）、問題回報</td></tr>
+<tr><th>傳輸時間與方式</th><td>App 每次向伺服器發出請求時透過網路傳送</td></tr>
+<tr><th>委託事項</th><td>伺服器營運、照片與地圖傳送、防止濫用（Cloudflare Workers、R2）</td></tr>
+<tr><th>保存期限</th><td>同第 3 條</td></tr>
+<tr><th>拒絕方式</th><td>如不希望資訊被跨境傳輸，請刪除 App。屆時將無法使用 App。</td></tr>
+</table>
+<table>
+<tr><th>接收方</th><td>Neon, Inc. (<a href="https://neon.com/privacy-policy">隱私權政策</a>)</td></tr>
+<tr><th>傳輸國家</th><td>新加坡</td></tr>
+<tr><th>傳輸資訊</th><td>問題回報（含 IP 位址轉換值）</td></tr>
+<tr><th>傳輸時間與方式</th><td>傳送問題回報時透過網路傳送</td></tr>
+<tr><th>委託事項</th><td>資料庫營運（保存問題回報）</td></tr>
+<tr><th>保存期限</th><td>同第 3 條</td></tr>
+<tr><th>拒絕方式</th><td>不傳送問題回報就不會傳輸。</td></tr>
 </table>
 
 <h2>5. 提供給第三方</h2>
@@ -690,7 +823,7 @@
 <p>從 App 開啟的外部網站（如 Joshua Project、Unsplash）適用其各自的隱私權政策。</p>
 
 <h2>10. 聯絡方式</h2>
-<p>{{PRIVACY_OFFICER}}<br>電子郵件：<a href="mailto:support@example.com">support@example.com</a></p>
+<p>{{PRIVACY_OFFICER}}<br>電子郵件：<a href="mailto:olivebridgecom@gmail.com">olivebridgecom@gmail.com</a></p>
 
 <h2>11. 政策變更</h2>
 <p>本政策如有變更，我們會在此頁面公布變更內容和新的生效日期。</p>
