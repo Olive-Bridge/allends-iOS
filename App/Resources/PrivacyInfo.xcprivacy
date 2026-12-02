@@ -5,10 +5,12 @@
 
   - 추적(광고 목적의 다른 회사 데이터와 결합)은 하지 않는다.
   - 기도 기록·핀·설정은 기기에만 둔다(UserDefaults). 서버로 보내지 않으므로 수집 데이터가 아니다.
-  - 수집 데이터는 Firebase 로 보내는 것만 적는다. Firebase 를 어디까지 쓸지 정하면 함께 고친다.
-      Crashlytics → 충돌 데이터, Analytics → 제품 상호작용. 둘 다 사용자와 연결하지 않는다.
-      Messaging(긴급 지정 푸시)이 쓰는 Firebase 설치 ID 는 SDK 매니페스트가 적는다.
-  - Crashlytics·Analytics 는 Release 이고 설정 파일이 있을 때만 수집한다. Debug 는 Messaging 만 쓴다(FirebaseBootstrap).
+  - 수집 데이터는 앱스토어 개인정보 레이블과 같게 적는다. 모두 사용자와 연결하지 않고, 목적은 앱 기능이다.
+      Crashlytics → 충돌 데이터, 기타 진단 데이터(비치명 오류·기기/OS 정보)
+      Crashlytics 설치 ID, FCM 등록 토큰(긴급 지정 푸시) → 기기 ID
+      오류 신고(POST /v1/reports) → 고객 지원
+  - Analytics 는 쓰지 않는다. 다른 수집 수단을 더하면 이 목록과 앱스토어 레이블을 함께 고친다.
+  - Crashlytics 는 Release 이고 설정 파일이 있을 때만 수집한다. Debug 는 Messaging 만 쓴다(FirebaseBootstrap).
 -->
 <plist version="1.0">
 <dict>
@@ -32,14 +34,38 @@
 		</dict>
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<string>NSPrivacyCollectedDataTypeOtherDiagnosticData</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCustomerSupport</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
 	</array>
