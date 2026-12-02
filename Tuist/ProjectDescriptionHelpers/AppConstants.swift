@@ -20,6 +20,14 @@ public enum AppConstants {
     public static let organizationName = "Olive Bridge"
     /// Apple 개발자 팀 ID. 자동 서명에 쓴다. 비밀값이 아니다(서명된 앱에 그대로 들어 있다).
     public static let developmentTeam = "4QUWH828P3"
+    /// 기기 언어별 홈 화면 이름. 여기 없는 언어의 기기는 `appName` 을 쓴다(`Scripts/localized-display-names.sh`).
+    /// 언어별 App Store 이름 "AllEnds - <이름>" 의 뒷부분과 같게 둔다(설정 탭 제목 위의 앱 이름 문구와도 같다).
+    /// 이름에 공백을 넣지 않는다. 빌드 설정 한 줄에 "언어=이름" 을 공백으로 이어 넘긴다.
+    public static let localizedAppNames: KeyValuePairs<String, String> = [
+        "ko": "땅끝기도",
+        "zh-Hans": "宣教代祷",
+        "zh-Hant": "宣教代禱",
+    ]
     public static let deploymentTargets: DeploymentTargets = .iOS("17.0")
     public static let destinations: Destinations = .iOS
     /// 앱의 커스텀 URL 스킴(`allends://home/items/42`). `Scripts/rename.sh` 가 앱 이름 소문자로 바꾼다.
