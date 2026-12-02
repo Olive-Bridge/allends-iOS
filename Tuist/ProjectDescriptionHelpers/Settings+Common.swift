@@ -16,10 +16,11 @@ public extension Settings {
     /// 이미 에러로 강제되므로 SWIFT_STRICT_CONCURRENCY 를 따로 지정하지 않는다.
     ///
     /// APP_NAME 은 xcconfig 가 `$(APP_NAME)` 으로 참조한다. (APP_DISPLAY_NAME 등)
-    /// 이름의 원본은 `AppConstants.appName` 한 곳이다.
+    /// 이름의 원본은 `AppConstants.appName` 한 곳이다. 언어별 홈 화면 이름 APP_LOCALIZED_NAMES 는 `AppConstants.localizedAppNames` 이다.
     static let common: Settings = .settings(
         base: [
             "APP_NAME": .string(AppConstants.appName),
+            "APP_LOCALIZED_NAMES": .string(AppConstants.localizedAppNames.map { "\($0.key)=\($0.value)" }.joined(separator: " ")),
             "DEVELOPMENT_TEAM": .string(AppConstants.developmentTeam),
             "CODE_SIGN_STYLE": "Automatic",
             "SWIFT_VERSION": "6.0",

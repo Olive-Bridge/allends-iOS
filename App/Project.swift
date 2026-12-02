@@ -63,6 +63,13 @@ let project = Project.app(
             name: "Copy Firebase config",
             basedOnDependencyAnalysis: false
         ),
+        // 언어별 홈 화면 이름(AppConstants.localizedAppNames)을 <언어>.lproj/InfoPlist.strings 로 넣는다.
+        // 빌드 설정마다 이름이 달라(Debug 는 " Dev") 문구 카탈로그 대신 스크립트로 쓴다.
+        .post(
+            path: .relativeToRoot("Scripts/localized-display-names.sh"),
+            name: "Localized display names",
+            basedOnDependencyAnalysis: false
+        ),
         // Release 이고 GoogleService-Info.plist 가 있을 때만 올린다. 아니면 경고만 남긴다.
         .post(
             path: .relativeToRoot("Scripts/crashlytics-upload-symbols.sh"),
