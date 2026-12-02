@@ -9,7 +9,7 @@ import ProjectDescriptionHelpers
 /// 이벤트 기록 창구(`EventTracking`)와 값 타입, 기본 로그 기록기(`LoggerEventTracker`)를 둔다.
 /// Foundation 과 os 외에는 import 하지 않는다.
 ///
-/// Firebase Analytics 같은 전송 수단은 App 이 `EventTracking` 구현으로 꽂는다. 이 모듈은 수단을 모른다.
+/// 외부 전송 수단은 App 이 `EventTracking` 구현으로 꽂는다(지금은 로그로만 남긴다). 이 모듈은 수단을 모른다.
 ///
 /// TrackingTesting 에는 기록 스파이를 둔다. 다른 모듈의 테스트가
 /// `.testing(.tracking)` 으로 가져다 쓴다.

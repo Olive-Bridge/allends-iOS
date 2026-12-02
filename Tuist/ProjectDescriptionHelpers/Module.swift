@@ -65,7 +65,7 @@ public enum Module: Sendable {
     /// 전송 수단(Crashlytics 등)은 App 이 싱크로 꽂는다.
     case diagnostics
     /// 이벤트 기록 프로토콜과 기본 로그 기록기. Foundation 과 os 외에는 import 하지 않는다.
-    /// 전송 수단(Firebase Analytics 등)은 App 이 꽂는다.
+    /// 외부 전송 수단은 App 이 꽂는다(지금은 로그로만 남긴다).
     case tracking
     /// Bool 플래그 선언과 조회 프로토콜, 기본값 제공자. Foundation 과 os 외에는 import 하지 않는다.
     /// 값 출처(Firebase Remote Config 등)는 App 이 꽂는다.
