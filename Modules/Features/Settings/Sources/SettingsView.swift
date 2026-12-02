@@ -57,7 +57,7 @@ public struct SettingsView: View {
                 SupportSection {
                     router.push(SettingsRoute.report)
                 }
-                InfoSection(versionStatus: viewModel.versionStatus)
+                InfoSection(versionStatus: viewModel.versionStatus, language: viewModel.language)
                 Text(String(localized: "Olive Bridge", bundle: .localizedModule))
                     .appText(\.caption, color: \.textSecondary)
                     .frame(maxWidth: .infinity)
@@ -126,6 +126,7 @@ private struct SupportSection: View {
 
 private struct InfoSection: View {
     let versionStatus: VersionStatus
+    let language: AppLanguage
 
     var body: some View {
         SettingsSection(title: String(localized: "정보", bundle: .localizedModule)) {
@@ -141,6 +142,8 @@ private struct InfoSection: View {
                 SettingsRow(title: String(localized: "지도", bundle: .localizedModule)) {
                     SettingsDetailText(text: String(localized: "Made with Natural Earth", bundle: .localizedModule))
                 }
+                SettingsDivider()
+                PrivacyPolicyRow(language: language)
             }
         }
     }
@@ -205,6 +208,27 @@ private struct DataSourceRow: View {
     }
 }
 
+/// 누르면 개인정보 처리방침을 앱 언어로 Safari 에서 연다. 데이터 출처 줄과 같은 방식이고,
+/// 화면 이동(chevron)이 아니라 바깥 링크라 같은 `accent` 색으로 링크임을 보인다.
+private struct PrivacyPolicyRow: View {
+    let language: AppLanguage
+
+    var body: some View {
+        if let url = PrivacyPolicyLink.url(language: language) {
+            Link(destination: url) { content }
+                .buttonStyle(.plain)
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
+        SettingsRow(title: String(localized: "개인정보 처리방침", bundle: .localizedModule), titleColor: \.accent) {
+            EmptyView()
+        }
+    }
+}
+
 // MARK: - 부품
 
 private struct SettingsSection<Content: View>: View {
@@ -246,6 +270,7 @@ private struct SettingsCard<Content: View>: View {
 private struct SettingsRow<Trailing: View>: View {
     let title: String
     var subtitle: String?
+    var titleColor: KeyPath<ColorTokens, Color> = \.textPrimary
     @ViewBuilder let trailing: Trailing
 
     @Environment(\.theme) private var theme
@@ -254,7 +279,7 @@ private struct SettingsRow<Trailing: View>: View {
         HStack(spacing: theme.spacing(\.md)) {
             VStack(alignment: .leading, spacing: theme.spacing(\.xxs)) {
                 Text(title)
-                    .appText(\.bodyReading, color: \.textPrimary)
+                    .appText(\.bodyReading, color: titleColor)
                 if let subtitle {
                     Text(subtitle)
                         .appText(\.caption, color: \.textSecondary)
