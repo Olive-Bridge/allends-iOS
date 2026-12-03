@@ -27,6 +27,7 @@ public struct CountryProfileView<PrayButtonContent: View>: View {
 
     @Environment(\.theme) private var theme
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var isShowingDefinition = false
 
     public var body: some View {
@@ -61,7 +62,6 @@ public struct CountryProfileView<PrayButtonContent: View>: View {
                     }
                     .appScreenPadding()
                 }
-                .appReadableWidth()
             }
             .ignoresSafeArea(.container, edges: .top)
         }
@@ -88,7 +88,7 @@ public struct CountryProfileView<PrayButtonContent: View>: View {
             .overlay(alignment: .topLeading) {
                 if let todayDate {
                     todayBadge(date: todayDate)
-                        .padding(.leading, theme.metrics.spacing.screenHorizontal)
+                        .padding(.leading, theme.metrics.spacing.screenHorizontal(for: horizontalSizeClass))
                         .padding(.top, topInset + theme.spacing(\.sm))
                 }
             }

@@ -53,7 +53,6 @@ private struct PrayedCountriesContent: View {
             }
             .padding(.vertical, theme.spacing(\.sm))
             .appScreenPadding()
-            .appReadableWidth()
         }
         .background(theme.colors.background.ignoresSafeArea())
         .navigationTitle(String(localized: "기도한 나라", bundle: .localizedModule))
