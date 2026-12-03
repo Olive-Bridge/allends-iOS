@@ -54,7 +54,6 @@ public struct ReportView: View {
                 submitButton
             }
             .appScreenPadding()
-            .appReadableWidth()
             .padding(.vertical, theme.spacing(\.lg))
         }
         .scrollDismissesKeyboard(.interactively)

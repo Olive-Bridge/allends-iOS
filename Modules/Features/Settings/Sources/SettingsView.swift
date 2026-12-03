@@ -66,7 +66,6 @@ public struct SettingsView: View {
                     .padding(.vertical, theme.spacing(\.xl))
             }
             .appScreenPadding()
-            .appReadableWidth()
         }
         .background(theme.colors.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
