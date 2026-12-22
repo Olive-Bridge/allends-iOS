@@ -165,6 +165,8 @@ Tuist 는 프로젝트마다 스킴 하나를 만든다. 데모 타깃은 그 �
 | 급한 수정 | `main` 에서 `hotfix/…` | `main`. 머지한 뒤 `main` 을 `develop` 으로도 PR 을 올려 합친다 |
 
 - `main` 과 `develop` 사이의 PR 은 "Create a merge commit" 으로 머지한다. "Squash" 로 합치면 두 브랜치의 기록이 어긋나 다음 PR 부터 충돌한다.
+- GitHub 가 규칙을 강제한다. `main` 과 `develop` 은 PR 과 CI 통과 없이는 바뀌지 않고, `main` 으로 가는 PR 은
+  `develop` 이나 `hotfix/…` 에서 온 것만 `main-source` 검사(`branch-rules.yml`)를 통과한다.
 - 기본 브랜치는 `develop` 이다. 새 PR 과 Dependabot·Renovate 의 PR 이 `develop` 으로 간다.
 
 ## CI
