@@ -139,7 +139,7 @@ Claude 컨텍스트의 사본이 낡아져 다음 편집이 실패하기 때문�
 **`guard-git.sh`(PreToolUse)는 실제로 명령을 막습니다.** 기본 브랜치에서 `git commit`을
 시도하면 차단하고 브랜치를 만들라고 돌려줍니다. 실제 `git symbolic-ref` 결과를 읽으므로
 `git -C . commit` 같은 변형도 걸립니다. 기본 브랜치 이름은 `origin/HEAD`에서 가져오고,
-없으면 `main`/`master`로 봅니다.
+없으면 `main`/`master`로 봅니다. `main`과 `develop`은 기본 브랜치가 아니어도 막습니다.
 
 **`check-tools.sh`(SessionStart)는 정상이면 아무것도 출력하지 않습니다.** 빠진 도구에
 의존하는 검사는 조용히 통과하기 때문에, 그 사실 자체를 알리는 것이 목적입니다.

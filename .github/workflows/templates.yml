@@ -23,7 +23,7 @@ on:
       - ".claude/scripts/xcbuild.sh"
       - ".github/actions/setup/**"
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - "Tuist/**"
       - "Scripts/new-module.sh"

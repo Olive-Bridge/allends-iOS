@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash) 훅 — 기본 브랜치 직접 커밋을 실제로 차단합니다.
+# PreToolUse(Bash) 훅 — main·develop 직접 커밋을 실제로 차단합니다.
 #
 # CLAUDE.md 의 "금지" 세 항목 중 나머지 둘(생성 파일 편집, 규칙 억제)은
 # .swiftlint.yml 의 excluded/custom_rules 가 기계적으로 막고 있는데,
@@ -25,7 +25,7 @@ git_re='(^|[;&|(]|\$\()[[:space:]]*([^[:space:]]*/)?git([[:space:]]+-[cC][[:spac
 printf '%s' "$cmd" | grep -Eq "$git_re" || exit 0
 
 # 브랜치는 명령이 실행되는 폴더(payload 의 cwd)에서 읽는다. 워크트리 세션은 CLAUDE_PROJECT_DIR 이
-# 원래 체크아웃(보통 main)을 가리켜서, 그 값으로 읽으면 워크트리 브랜치의 커밋까지 막는다.
+# 원래 체크아웃(보통 develop)을 가리켜서, 그 값으로 읽으면 워크트리 브랜치의 커밋까지 막는다.
 root=$(printf '%s' "$payload" | jq -r '.cwd // empty')
 [ -n "$root" ] && [ -d "$root" ] || root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 branch=$(cd "$root" && git symbolic-ref --quiet --short HEAD 2>/dev/null) || exit 0
@@ -36,7 +36,7 @@ default=$(cd "$root" && git symbolic-ref --quiet --short refs/remotes/origin/HEA
 [ -n "$default" ] || default="main"
 
 case "$branch" in
-  "$default"|main|master) ;;
+  "$default"|main|master|develop) ;;
   *) exit 0 ;;
 esac
 

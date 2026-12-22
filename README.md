@@ -154,9 +154,22 @@ Tuist 는 프로젝트마다 스킴 하나를 만든다. 데모 타깃은 그 �
 ./.claude/scripts/xcbuild.sh test -only-testing:AllEndsUITests
 ```
 
+## 브랜치 규칙
+
+`main` 은 스토어에 출시한 코드, `develop` 은 다음 버전에 들어갈 코드다. 둘 다 직접 커밋하지 않고 PR 로만 바꾼다.
+
+| 일 | 브랜치 | PR 대상 |
+| --- | --- | --- |
+| 평소 작업 | `develop` 에서 `feat/…`, `fix/…`, `chore/…` | `develop` |
+| 출시 | `develop` | `main`. 머지한 뒤 출시한 커밋에 `v1.0.1` 처럼 태그를 단다 |
+| 급한 수정 | `main` 에서 `hotfix/…` | `main`. 머지한 뒤 `main` 을 `develop` 으로도 PR 을 올려 합친다 |
+
+- `main` 과 `develop` 사이의 PR 은 "Create a merge commit" 으로 머지한다. "Squash" 로 합치면 두 브랜치의 기록이 어긋나 다음 PR 부터 충돌한다.
+- 기본 브랜치는 `develop` 이다. 새 PR 과 Dependabot·Renovate 의 PR 이 `develop` 으로 간다.
+
 ## CI
 
-`.github/workflows/ci.yml` 이 PR 과 `main` 푸시마다(그리고 Actions 탭의 수동 실행으로) 세 잡을 병렬로 돌린다.
+`.github/workflows/ci.yml` 이 PR 과 `main`·`develop` 푸시마다(그리고 Actions 탭의 수동 실행으로) 세 잡을 병렬로 돌린다.
 Tuist 계정·시크릿·저장소 변수가 없어도 그대로 동작한다.
 
 | 잡 | 검사 |
@@ -206,7 +219,7 @@ mise exec -- tuist inspect dependencies
 - **브랜치 보호**에서 `lint`, `build-test`, `release-build` 를 required status check 로 거는 것을 권장한다.
   워크플로를 지우거나 잡 이름을 바꾸기 전에는 이 설정을 먼저 풀어야 PR 이 막히지 않는다.
 - 공개 저장소라 기본 러너 사용 시간은 과금되지 않는다(비공개로 바꾸면 macOS 는 분당 과금 배수가 크다).
-  같은 PR 에 새 커밋이 오면 이전 실행은 취소된다. `main` 푸시는 커밋마다 따로 돌아 연달아 머지해도 모든 커밋에 결과가 남는다.
+  같은 PR 에 새 커밋이 오면 이전 실행은 취소된다. `main`·`develop` 푸시는 커밋마다 따로 돌아 연달아 머지해도 모든 커밋에 결과가 남는다.
 - 외부 액션은 커밋 SHA 로 고정돼 있다(뒤에 버전 주석). Dependabot(`.github/dependabot.yml`)이 월 1회
   워크플로와 `.github/actions/*` 의 모든 액션을 PR 하나로 묶어 SHA 와 주석을 함께 올린다. 손으로 올릴 때도 둘을 함께 바꾼다.
 - **템플릿 검증**: `.github/workflows/templates.yml` 이 `Tuist/**`, `Scripts/new-module.sh`, `mise.toml` 등이 바뀐 PR 에서만
