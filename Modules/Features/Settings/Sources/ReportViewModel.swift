@@ -99,10 +99,15 @@ public final class ReportViewModel {
         category.map { ReportDraft(category: $0, iso2: iso2, body: content) }
     }
 
-    /// 나라 고르기에 쓸 저장된 나라 목록을 읽는다. 서버에는 가지 않는다(세계 탭과 오늘 준비가 받아 둔다).
+    /// 나라 고르기에 쓸 나라 목록을 읽는다. 세계 탭을 연 적이 없으면 저장된 목록이 없어 서버에서 받는다.
     func load() async {
-        countries = await countryRepository.cachedCountries() ?? []
         updateCooldown()
+        if let cached = await countryRepository.cachedCountries() {
+            countries = cached
+        } else {
+            // 받지 못하면 비워 둔다. 화면이 내용에 나라 이름을 적어 달라고 안내한다.
+            countries = await (try? countryRepository.refreshCountries()) ?? []
+        }
     }
 
     /// 쿨다운이 끝날 때까지 기다린다. 화면이 `cooldownEndsAt` 이 바뀔 때마다 부르고, 화면을 떠나면 취소된다.
