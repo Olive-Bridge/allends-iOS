@@ -38,7 +38,8 @@
 
 ## 금지
 
-- `main`에 직접 커밋 (`PreToolUse` 훅이 차단합니다. 작업 브랜치를 먼저 만드세요)
+- `main`·`develop`에 직접 커밋 (`PreToolUse` 훅이 차단합니다. `develop`에서 작업 브랜치를 먼저 만드세요.
+  PR 은 `develop`으로 올립니다. 규칙은 README "브랜치 규칙")
 - 생성 파일(`*.generated.swift`), `Pods/`, `.build/`, `DerivedData/` 편집
 - 파일·블록 단위 SwiftLint 억제(`swiftlint:disable`). 불가피한 한 줄은
   `swiftlint:disable:next`로 좁히고 이유를 주석에 남깁니다.
