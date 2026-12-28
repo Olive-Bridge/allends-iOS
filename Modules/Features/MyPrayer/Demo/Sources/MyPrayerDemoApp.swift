@@ -46,10 +46,16 @@ struct MyPrayerDemoApp: App {
 private struct DemoDependencies {
     private let dates: StubCurrentDateProvider
     private let records: InMemoryPrayerRecordRepository
-    private let countries = StubCountryRepository(cachedCountries: CountrySummary.samples)
+    private let countries: StubCountryRepository
     private let reminders = StubReminderController()
 
     init() {
+        // 샘플 나라는 Debug 빌드에만 있다. Release 데모에서는 '아직' 탭이 불러오지 못한 화면이 된다.
+        #if DEBUG
+            countries = StubCountryRepository(cachedCountries: CountrySummary.samples)
+        #else
+            countries = StubCountryRepository()
+        #endif
         let today = LocalDate(date: .now, calendar: .current)
         dates = StubCurrentDateProvider(today: today)
         // 오늘부터 거꾸로 며칠 동안 기도한 기록. 연속 기록과 나라별 횟수가 보이도록 나라를 섞는다.
