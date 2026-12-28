@@ -18,6 +18,7 @@ let project = Project.feature(
         .module(.navigation),
     ],
     testDependencies: [
+        .module(.countryProfile), // 병음 색인 테스트가 CountryNameCollation 을 쓴다.
         .module(.domain),
         .testing(.domain), // Repository·설정 대역
     ],
