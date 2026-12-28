@@ -14,7 +14,8 @@ public struct PrayerSummary: Sendable, Hashable {
     /// `recentDays` 의 마지막 칸 날짜. 요일 표시에 쓴다.
     public let today: Date
     public let totalDays: Int
-    public let totalCount: Int
+    /// 이번 달(오늘이 속한 달)에 기도한 날 수.
+    public let monthDays: Int
     public let prayedCountryCount: Int
     public let allCountryCount: Int
 
@@ -23,7 +24,7 @@ public struct PrayerSummary: Sendable, Hashable {
         recentDays: [PrayerDayStatus],
         today: Date,
         totalDays: Int,
-        totalCount: Int,
+        monthDays: Int,
         prayedCountryCount: Int,
         allCountryCount: Int
     ) {
@@ -31,7 +32,7 @@ public struct PrayerSummary: Sendable, Hashable {
         self.recentDays = recentDays
         self.today = today
         self.totalDays = totalDays
-        self.totalCount = totalCount
+        self.monthDays = monthDays
         self.prayedCountryCount = prayedCountryCount
         self.allCountryCount = allCountryCount
     }

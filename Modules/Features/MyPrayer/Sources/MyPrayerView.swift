@@ -9,7 +9,7 @@ import MyPrayerInterface
 import Navigation
 import SwiftUI
 
-/// 나의 기도 탭 첫 화면. 연속 기록, 기도한 날·횟수, 기도한 나라, 기도 알림.
+/// 나의 기도 탭 첫 화면. 연속 기록, 기도한 날·이번 달, 기도한 나라, 기도 알림.
 ///
 /// 다른 탭에서 기도했을 수 있으므로 나타날 때·앱이 다시 활성화될 때·날짜가 바뀔 때 기기 기록으로 요약을 다시 계산한다.
 /// 같은 시점에 알림 권한도 다시 읽는다(iOS 설정에서 바꾸고 돌아올 수 있다).
@@ -56,10 +56,14 @@ private struct MyPrayerContent: View {
                         value: String(localized: "총 \(summary.totalDays)일", bundle: .localizedModule)
                     )
                     PrayerStatCard(
-                        title: String(localized: "총 기도 횟수", bundle: .localizedModule),
-                        value: String(localized: "총 \(summary.totalCount)번", bundle: .localizedModule)
+                        title: String(localized: "이번 달", bundle: .localizedModule),
+                        value: String(localized: "\(summary.monthDays)일", bundle: .localizedModule),
+                        detail: .init(title: String(localized: "월별 보기", bundle: .localizedModule)) {
+                            router.push(MyPrayerRoute.monthlyPrayers)
+                        }
                     )
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 PrayedCountriesCard(summary: summary) {
                     router.push(MyPrayerRoute.prayedCountries)
                 }

@@ -21,11 +21,7 @@ struct StreakCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.spacing) {
             headline
-            HStack(spacing: Layout.daySpacing) {
-                ForEach(Array(summary.recentDays.enumerated()), id: \.offset) { index, status in
-                    day(index: index, status: status)
-                }
-            }
+            days
         }
         .padding(Layout.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -64,7 +60,29 @@ struct StreakCard: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: theme.spacing(\.xs)))
     }
 
-    private func day(index: Int, status: PrayerDayStatus) -> some View {
+    /// 최근 7일. 요일이 모두 한 줄에 들어가는 가장 큰 글자를 일곱 칸에 똑같이 쓴다(단어 중간에서 끊기지 않게).
+    /// 기본 크기에서도 넘치는 말("Aujourd’hui")만 여러 줄로 두고, 원은 위쪽에 맞춘다.
+    private var days: some View {
+        ViewThatFits(in: .horizontal) {
+            dayRow(isSingleLine: true)
+            dayRow(isSingleLine: true)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            dayRow(isSingleLine: true)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            dayRow(isSingleLine: false)
+                .dynamicTypeSize(...DynamicTypeSize.large)
+        }
+    }
+
+    private func dayRow(isSingleLine: Bool) -> some View {
+        HStack(alignment: .top, spacing: Layout.daySpacing) {
+            ForEach(Array(summary.recentDays.enumerated()), id: \.offset) { index, status in
+                day(index: index, status: status, isSingleLine: isSingleLine)
+            }
+        }
+    }
+
+    private func day(index: Int, status: PrayerDayStatus, isSingleLine: Bool) -> some View {
         let isToday = index == summary.recentDays.count - 1
         let offset = index - (summary.recentDays.count - 1)
         let date = calendar.date(byAdding: .day, value: offset, to: summary.today) ?? summary.today
@@ -86,6 +104,8 @@ struct StreakCard: View {
             Text(label)
                 .appText(\.footnote, color: \.onAccent)
                 .fontWeight(isToday ? .bold : .regular)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: isSingleLine, vertical: false)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
@@ -174,7 +194,7 @@ private enum Layout {
                 recentDays: [.beforeStart, .prayed, .notPrayed, .prayed, .prayed, .notPrayed, .notPrayed],
                 today: .now,
                 totalDays: 4,
-                totalCount: 5,
+                monthDays: 4,
                 prayedCountryCount: 3,
                 allCountryCount: 197
             )

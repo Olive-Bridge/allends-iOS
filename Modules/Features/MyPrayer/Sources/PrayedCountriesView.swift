@@ -10,7 +10,7 @@ import Navigation
 import SwiftUI
 import WorldInterface
 
-/// 기도한 나라 목록. 최신순 / 횟수순으로 정렬하고, 행을 누르면 국가 상세로 간다.
+/// 나라별 기도. 기도한 나라(최신순 / 횟수순)와 아직 기도하지 않은 나라(대륙별)를 오가고, 행을 누르면 국가 상세로 간다.
 ///
 /// 국가 상세에서 기도하고 돌아올 수 있으므로 나타날 때·앱이 다시 활성화될 때·날짜가 바뀔 때 기기 기록으로 다시 계산한다.
 public struct PrayedCountriesView: View {
@@ -23,10 +23,17 @@ public struct PrayedCountriesView: View {
     private let router: any Routing
 
     public var body: some View {
-        PrayedCountriesContent(summary: viewModel.summary, records: viewModel.countries, router: router)
-            .task { await viewModel.load() }
-            // 자정을 넘기거나 다음 날 돌아오면 그사이 남긴 기록이 있을 수 있으므로 다시 계산한다.
-            .onDeviceDayRefresh { await viewModel.load() }
+        PrayedCountriesContent(
+            summary: viewModel.summary,
+            records: viewModel.countries,
+            remaining: viewModel.remaining,
+            remainingCount: viewModel.remainingCount,
+            router: router,
+            onRetry: { Task { await viewModel.load() } }
+        )
+        .task { await viewModel.load() }
+        // 자정을 넘기거나 다음 날 돌아오면 그사이 남긴 기록이 있을 수 있으므로 다시 계산한다.
+        .onDeviceDayRefresh { await viewModel.load() }
     }
 }
 
@@ -34,29 +41,66 @@ public struct PrayedCountriesView: View {
 private struct PrayedCountriesContent: View {
     let summary: PrayerSummary
     let records: [PrayedCountry]
+    let remaining: PrayedCountriesViewModel.RemainingState
+    let remainingCount: Int
     let router: any Routing
+    let onRetry: () -> Void
 
     @Environment(\.theme) private var theme
     @Environment(\.locale) private var locale
     @State private var sort = PrayedCountrySort.recent
+    @State private var tab = PrayedCountriesTab.prayed
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: theme.spacing(\.md)) {
                 summaryCard
-                if records.isEmpty {
-                    emptyState
-                } else {
-                    SortSegment(selection: $sort)
-                    list
+                PrayedCountriesTabBar(
+                    selection: $tab,
+                    prayedCount: records.count,
+                    remainingCount: remainingCount
+                )
+                switch tab {
+                case .prayed: prayedContent
+                case .remaining: remainingContent
                 }
             }
             .padding(.vertical, theme.spacing(\.sm))
             .appScreenPadding()
         }
         .background(theme.colors.background.ignoresSafeArea())
-        .navigationTitle(String(localized: "기도한 나라", bundle: .localizedModule))
+        .navigationTitle(String(localized: "나라별 기도", bundle: .localizedModule))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder
+    private var prayedContent: some View {
+        if records.isEmpty {
+            emptyState
+        } else {
+            PrayedCountrySortMenu(selection: $sort)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            list
+        }
+    }
+
+    @ViewBuilder
+    private var remainingContent: some View {
+        switch remaining {
+        case .loading:
+            ProgressView()
+                .tint(theme.colors.accent)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, theme.spacing(\.xxl))
+        case .failed:
+            AppStatusView.offline(retry: onRetry)
+        case let .loaded(continents):
+            RemainingCountriesList(continents: continents, onOpen: open)
+        }
+    }
+
+    private func open(_ iso2: String) {
+        router.push(WorldRoute.country(iso2: iso2))
     }
 
     private var list: some View {
@@ -73,7 +117,6 @@ private struct PrayedCountriesContent: View {
             theme.colors.surface,
             in: RoundedRectangle(cornerRadius: Layout.cornerRadius, style: .continuous)
         )
-        .padding(.top, theme.spacing(\.xs))
     }
 
     /// 아직 기도한 나라가 없을 때.
@@ -110,7 +153,7 @@ private struct PrayedCountriesContent: View {
 
     private func row(_ record: PrayedCountry) -> some View {
         Button {
-            router.push(WorldRoute.country(iso2: record.iso2))
+            open(record.iso2)
         } label: {
             HStack(spacing: theme.spacing(\.md)) {
                 if let flag = CountryFlag.emoji(iso2: record.iso2) {
@@ -144,60 +187,36 @@ private struct PrayedCountriesContent: View {
     }
 }
 
-/// 2분할 정렬 세그먼트. 홈 위에 고른 칸만 흰 바탕이다.
-private struct SortSegment: View {
-    @Binding var selection: PrayedCountrySort
-
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        HStack(spacing: theme.spacing(\.xs)) {
-            ForEach(PrayedCountrySort.allCases, id: \.self) { sort in
-                let isSelected = sort == selection
-                Button {
-                    withAnimation(.app(theme.metrics.duration.fast)) { selection = sort }
-                } label: {
-                    Text(sort.title)
-                        .appText(\.bodyMedium, color: \.textPrimary)
-                        .fontWeight(isSelected ? .bold : .medium)
-                        .frame(maxWidth: .infinity, minHeight: Layout.segmentHeight)
-                        .background(
-                            isSelected ? theme.colors.surface : .clear,
-                            in: RoundedRectangle(cornerRadius: Layout.segmentRadius, style: .continuous)
-                        )
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-            }
-        }
-        .padding(theme.spacing(\.xs))
-        .background(
-            theme.colors.controlTrack,
-            in: RoundedRectangle(cornerRadius: Layout.trackRadius, style: .continuous)
-        )
-    }
-}
-
 private enum Layout {
     static let cornerRadius: CGFloat = 14
     static let dividerHeight: CGFloat = 1
-    static let segmentHeight: CGFloat = 36
-    static let segmentRadius: CGFloat = 9
-    static let trackRadius: CGFloat = 12
 }
 
 #if DEBUG
     #Preview {
         NavigationStack {
-            PrayedCountriesContent(summary: .sample, records: PrayedCountry.samples, router: Router())
+            PrayedCountriesContent(
+                summary: .sample,
+                records: PrayedCountry.samples,
+                remaining: .loaded(PrayerStatistics.continentProgress(records: [], countries: CountrySummary.samples)),
+                remainingCount: CountrySummary.samples.count,
+                router: Router(),
+                onRetry: {}
+            )
         }
         .appPreview(padding: false)
     }
 
     #Preview("기록 없음") {
         NavigationStack {
-            PrayedCountriesContent(summary: .sampleFirstDay, records: [], router: Router())
+            PrayedCountriesContent(
+                summary: .sampleFirstDay,
+                records: [],
+                remaining: .failed,
+                remainingCount: CountryCatalog.totalCount,
+                router: Router(),
+                onRetry: {}
+            )
         }
         .appPreview(padding: false)
     }
