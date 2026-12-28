@@ -37,6 +37,10 @@ extension AppContainer {
                 ),
                 router: router
             )
+        case .monthlyPrayers:
+            MonthlyPrayersView(
+                viewModel: MonthlyPrayersViewModel(prayerRecords: prayerRecordRepository, dateProvider: dateProvider)
+            )
         }
     }
 }

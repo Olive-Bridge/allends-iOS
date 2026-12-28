@@ -35,7 +35,7 @@ struct MyPrayerViewModelTests {
         await viewModel.load()
 
         #expect(viewModel.summary.streakDays == 2)
-        #expect(viewModel.summary.totalCount == 2)
+        #expect(viewModel.summary.monthDays == 2)
         #expect(viewModel.summary.prayedCountryCount == 2)
     }
 
@@ -46,7 +46,7 @@ struct MyPrayerViewModelTests {
         try records.record(iso2: "KR", on: today)
         await viewModel.load()
 
-        #expect(viewModel.summary.totalCount == 1)
+        #expect(viewModel.summary.monthDays == 1)
     }
 
     @Test("분모는 저장된 나라 목록의 수다")

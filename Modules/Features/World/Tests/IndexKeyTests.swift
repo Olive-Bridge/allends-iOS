@@ -3,6 +3,7 @@
 //  WorldTests
 //
 
+import CountryProfile
 import Foundation
 import Testing
 @testable import World
@@ -34,12 +35,6 @@ struct IndexKeyTests {
         #expect(IndexKey.key(for: name) == "B")
     }
 
-    @Test("중국어 화면만 병음으로 정렬하고 다른 언어는 이름 그대로다")
-    func sortName_언어별_정렬이름() {
-        #expect(IndexKey.sortName(for: "巴西", locale: Locale(identifier: "zh-Hans")) == "ba xi")
-        #expect(IndexKey.sortName(for: "Brésil", locale: Locale(identifier: "fr")) == "Brésil")
-    }
-
     @Test("빈 문자열이나 글자가 아니면 기본 키다", arguments: ["", "1", " "])
     func key_빈문자열_기본키(name: String) {
         #expect(IndexKey.key(for: name) == IndexKey.fallback)
@@ -68,6 +63,6 @@ struct IndexKeyTests {
 
     @Test("병음으로 바꾼 이름의 키는 원래 이름의 키와 같다", arguments: ["秘魯", "中國", "澳大利亚", "厄瓜多尔"])
     func key_병음이름_원래키와같음(name: String) {
-        #expect(IndexKey.key(for: IndexKey.romanized(name)) == IndexKey.key(for: name))
+        #expect(IndexKey.key(for: CountryNameCollation.romanized(name)) == IndexKey.key(for: name))
     }
 }

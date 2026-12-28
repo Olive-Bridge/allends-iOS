@@ -13,4 +13,6 @@ public enum MyPrayerRoute: Route {
     case main
     /// 기도한 나라 목록('자세히').
     case prayedCountries
+    /// 월별 기도 기록('월별 보기').
+    case monthlyPrayers
 }
