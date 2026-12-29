@@ -15,6 +15,8 @@ struct PrayerRecordsReader {
     struct Output {
         let summary: PrayerSummary
         let countries: [PrayedCountry]
+        /// 대륙별 진행도. 나라 목록이 없으면 `nil`.
+        let continents: [ContinentProgress]?
     }
 
     let prayerRecords: any PrayerRecordRepository
@@ -25,31 +27,38 @@ struct PrayerRecordsReader {
 
     /// 나라 목록 수를 기다리지 않는 첫 계산. 분모는 `CountryCatalog.totalCount` 다(빈 화면을 피하려고).
     func initial() -> Output {
-        compute(allCountryCount: CountryCatalog.totalCount)
+        read(countries: nil)
     }
 
     /// 저장된 나라 목록 수를 읽어 다시 계산한다.
     func read() async -> Output {
-        await compute(allCountryCount: allCountryCount())
+        await read(countries: cachedCountries())
     }
 
-    private func allCountryCount() async -> Int {
-        guard let countries = await countryRepository.cachedCountries(), !countries.isEmpty else {
-            return CountryCatalog.totalCount
-        }
-        return countries.count
+    /// 저장된 나라 목록. 없거나 비어 있으면 `nil`.
+    func cachedCountries() async -> [CountrySummary]? {
+        guard let countries = await countryRepository.cachedCountries(), !countries.isEmpty else { return nil }
+        return countries
     }
 
-    private func compute(allCountryCount: Int) -> Output {
+    /// 서버에서 받은 나라 목록. 비어 있으면 `nil`.
+    func refreshCountries() async throws(CountryError) -> [CountrySummary]? {
+        let countries = try await countryRepository.refreshCountries()
+        return countries.isEmpty ? nil : countries
+    }
+
+    /// 주어진 나라 목록과 지금의 기도 기록으로 계산한다.
+    func read(countries: [CountrySummary]?) -> Output {
         let records = prayerRecords.records()
         return Output(
             summary: PrayerStatistics.summary(
                 records: records,
                 today: dateProvider.today(),
-                allCountryCount: allCountryCount,
+                allCountryCount: countries?.count ?? CountryCatalog.totalCount,
                 calendar: calendar
             ),
-            countries: PrayerStatistics.prayedCountries(records: records, calendar: calendar)
+            countries: PrayerStatistics.prayedCountries(records: records, calendar: calendar),
+            continents: countries.map { PrayerStatistics.continentProgress(records: records, countries: $0) }
         )
     }
 }

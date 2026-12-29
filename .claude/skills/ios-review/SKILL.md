@@ -1,7 +1,7 @@
 ---
 name: ios-review
 description: 구현이 끝난 Swift 변경분을 격리된 컨텍스트에서 검토하고 심각도별 지적 사항을 돌려줍니다. 커밋이나 PR 전에 사용하세요.
-argument-hint: "[비교 기준 ref, 기본값 origin/main]"
+argument-hint: "[비교 기준 ref, 기본값 origin/develop]"
 context: fork
 agent: ios-reviewer
 background: false
@@ -9,7 +9,7 @@ disable-model-invocation: true
 effort: high
 ---
 
-비교 기준: $ARGUMENTS (비어 있으면 `origin/main`, 없으면 `main`, 그것도 없으면 `HEAD~1`)
+비교 기준: $ARGUMENTS (비어 있으면 `origin/develop`, 없으면 `develop`, 그것도 없으면 `HEAD~1`)
 
 ## 순서
 

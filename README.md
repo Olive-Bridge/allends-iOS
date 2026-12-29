@@ -95,6 +95,8 @@ Scripts/
   rename.sh                 템플릿에서 앱 이름을 바꿀 때 쓴 스크립트
   coverage-summary.sh       (CI) 테스트 결과의 커버리지를 잡 요약 표로
   module-graph.sh           모듈 의존 그래프 SVG(docs/images/module-graph.svg)
+  release-version.sh        (CI) 출시할 버전이 아직 출시하지 않은 버전인지 확인한다
+  app-store-ipa.sh          (CI) 배포용으로 서명한 ipa 를 만들고 권한을 확인한다
   verify-templates.sh       (CI) new-module.sh 템플릿으로 만든 모듈이 빌드·테스트되는지
 ```
 
@@ -118,6 +120,9 @@ WorldView.open(iso2)
 
 오늘 탭이나 나의 기도 탭에서 국가 상세로 갈 때도 `WorldRoute.country(iso2:)` 를 push 한다.
 딥링크는 `allends://world/countries/KR` 이다. 탭 루트는 `allends://today`, `world`, `my-prayer`, `settings`.
+
+나라 화면의 공유 버튼(`CountryShareButton`)은 `https://allends.olivebridge.net/world/countries/KR?lang=ko` 를 보낸다(`CountryShareLink`).
+앱이 있으면 유니버설 링크로 같은 나라 화면이, 없으면 웹페이지(서버 저장소 `share/`)가 열린다. 다른 도메인의 웹 주소는 무시한다.
 
 - Route 는 각 피처 Interface 의 `Hashable` enum 이다. 연관값에는 식별자만 담는다.
 - 다른 피처로 갈 때도 그 피처 Interface 의 Route 를 push 한다. 피처끼리 구현을 import 하지 않는다.
@@ -154,9 +159,37 @@ Tuist 는 프로젝트마다 스킴 하나를 만든다. 데모 타깃은 그 �
 ./.claude/scripts/xcbuild.sh test -only-testing:AllEndsUITests
 ```
 
+## 브랜치 규칙
+
+`main` 은 스토어에 출시한 코드, `develop` 은 다음 버전에 들어갈 코드다. 둘 다 직접 커밋하지 않고 PR 로만 바꾼다(예외는 아래 "develop 자동 맞추기" 하나).
+
+| 일 | 브랜치 | PR 대상 |
+| --- | --- | --- |
+| 평소 작업 | `develop` 에서 `feat/…`, `fix/…`, `chore/…` | `develop` |
+| 출시 | `develop` | `main`. 머지한 뒤 출시한 커밋에 `v1.0.1` 처럼 태그를 단다 |
+| 급한 수정 | `main` 에서 `hotfix/…` | `main`. `develop` 에 자동으로 들어가지 않았으면 `main` 을 `develop` 으로도 PR 을 올려 합친다 |
+
+- `main` 과 `develop` 사이의 PR 은 "Create a merge commit" 으로 머지한다. "Squash" 로 합치면 두 브랜치의 기록이 어긋나 다음 PR 부터 충돌한다.
+- GitHub 가 규칙을 강제한다. `main` 은 PR 과 CI 통과 없이는 바뀌지 않는다. `develop` 은 CI 를 통과한 커밋만 받고,
+  "PR 필수"는 자동 맞추기를 위해 꺼 둔다(그래도 작업은 PR 로 합친다). `main` 으로 가는 PR 은
+  `develop` 이나 `hotfix/…` 에서 온 것만 `main-source` 검사(`branch-rules.yml`)를 통과한다.
+- 기본 브랜치는 `develop` 이다. 새 PR 과 Dependabot·Renovate 의 PR 이 `develop` 으로 간다.
+
+### develop 자동 맞추기
+
+PR 을 `main` 에 머지하면 `main` 에만 머지 커밋이 생겨, 내용이 같아도 GitHub 에 `main` 이 앞선 것으로 나온다.
+그래서 `main` 의 CI 에서 `lint`·`build-test` 가 통과하면 `sync-develop` 잡이 `develop` 을 `main` 과 같은 커밋으로 옮긴다.
+
+- 강제로 덮어쓰지 않는다. `develop` 에 `main` 에 없는 커밋이 있으면 건너뛰고, 다음 출시 때 맞춘다.
+  출시 PR 을 머지한 뒤 이 잡이 끝날 때까지는 `develop` 에 다른 PR 을 머지하지 않는다.
+- `hotfix/…` 도 `develop` 에 새 작업이 없으면 자동으로 들어간다. 건너뛰었으면 `main` 을 `develop` 으로 PR 을 올려 합친다.
+- 끝나면 로컬 `develop` 에서 `git pull` 을 한다.
+- `develop` 보호 규칙에서 "Require a pull request before merging" 이 켜져 있으면 이 잡이 실패한다. TestFlight 업로드에는 영향이 없다.
+
 ## CI
 
-`.github/workflows/ci.yml` 이 PR 과 `main` 푸시마다(그리고 Actions 탭의 수동 실행으로) 세 잡을 병렬로 돌린다.
+`.github/workflows/ci.yml` 이 PR 과 `main`·`develop` 푸시마다(그리고 Actions 탭의 수동 실행으로) 세 잡을 병렬로 돌린다.
+`main` 푸시에서는 그 뒤에 `sync-develop` 이 돈다(위 "develop 자동 맞추기").
 Tuist 계정·시크릿·저장소 변수가 없어도 그대로 동작한다.
 
 | 잡 | 검사 |
@@ -206,7 +239,7 @@ mise exec -- tuist inspect dependencies
 - **브랜치 보호**에서 `lint`, `build-test`, `release-build` 를 required status check 로 거는 것을 권장한다.
   워크플로를 지우거나 잡 이름을 바꾸기 전에는 이 설정을 먼저 풀어야 PR 이 막히지 않는다.
 - 공개 저장소라 기본 러너 사용 시간은 과금되지 않는다(비공개로 바꾸면 macOS 는 분당 과금 배수가 크다).
-  같은 PR 에 새 커밋이 오면 이전 실행은 취소된다. `main` 푸시는 커밋마다 따로 돌아 연달아 머지해도 모든 커밋에 결과가 남는다.
+  같은 PR 에 새 커밋이 오면 이전 실행은 취소된다. `main`·`develop` 푸시는 커밋마다 따로 돌아 연달아 머지해도 모든 커밋에 결과가 남는다.
 - 외부 액션은 커밋 SHA 로 고정돼 있다(뒤에 버전 주석). Dependabot(`.github/dependabot.yml`)이 월 1회
   워크플로와 `.github/actions/*` 의 모든 액션을 PR 하나로 묶어 SHA 와 주석을 함께 올린다. 손으로 올릴 때도 둘을 함께 바꾼다.
 - **템플릿 검증**: `.github/workflows/templates.yml` 이 `Tuist/**`, `Scripts/new-module.sh`, `mise.toml` 등이 바뀐 PR 에서만
@@ -222,6 +255,38 @@ mise exec -- tuist inspect dependencies
     `Package.resolved` 를 커밋한다. 커밋하지 않으면 다른 기기와 CI 는 이전 버전을 계속 받는다.
   - tuist 버전이 오르면 `Tuist.swift` 의 `compatibleXcodeVersions` 와 CI 러너가 맞는지 PR 의 CI 로 확인한다.
 - PR 본문은 `.github/pull_request_template.md` 가 기본값으로 채운다.
+
+## 배포
+
+`main` 에 머지하면 `.github/workflows/deploy.yml` 이 App Store 용으로 서명해 빌드하고 **TestFlight 에 올린다**.
+심사 제출과 스토어 공개는 App Store Connect 에서 직접 한다.
+
+**출시 순서**
+
+1. `develop` 에서 `Configurations/Debug.xcconfig` 와 `Release.xcconfig` 의 `MARKETING_VERSION` 을 함께 올린다(PR → `develop`).
+2. `develop` → `main` PR 을 올린다. 이미 출시한 버전(`v` 태그가 있는 버전)이면 `release-version` 검사가 실패한다.
+3. "Create a merge commit" 으로 머지하면 빌드가 TestFlight 에 올라간다. 기기에서 확인한다.
+4. App Store Connect 에서 그 빌드를 골라 심사에 낸다.
+5. 스토어에 공개되면 그 빌드의 커밋에 `v1.1.0` 처럼 태그를 단다. 태그를 달아야 2번 검사가 그 버전을 막는다.
+
+- 빌드 번호는 `<실행 번호>.<재시도 번호>`(예: `12.1`)로 자동으로 붙는다. xcconfig 의 `CURRENT_PROJECT_VERSION` 은 바꾸지 않는다.
+- 심사에서 거절돼 고칠 때는 버전을 그대로 두고 다시 `main` 에 머지한다. 빌드 번호만 커진다.
+- 올리기 전에 운영 푸시 권한, 유니버설 링크 권한, Firebase 설정이 들어 있는지 확인하고, 하나라도 없으면 멈춘다.
+
+**설정** (저장소 Settings). 저장소 변수 `DEPLOY_ENABLED` 가 `true` 일 때만 돈다. 시크릿은 `main` 에서만 쓸 수 있는
+환경 `app-store` 에 둔다. PR 에서는 읽을 수 없다.
+
+| 시크릿 | 내용 |
+| --- | --- |
+| `DISTRIBUTION_CERTIFICATE_P12` | Apple Distribution 인증서와 개인 키(.p12)의 base64 |
+| `DISTRIBUTION_CERTIFICATE_PASSWORD` | 위 .p12 를 내보낼 때 정한 비밀번호 |
+| `APP_STORE_PROFILE` | `com.olivebridge.allends` 의 App Store 프로비저닝 프로파일(.mobileprovision)의 base64 |
+| `FIREBASE_PLIST` | `App/Firebase/Release/GoogleService-Info.plist` 의 base64 |
+| `APP_STORE_CONNECT_KEY_ID` · `APP_STORE_CONNECT_ISSUER_ID` | App Store Connect API 팀 키의 키 ID 와 발급자 ID |
+| `APP_STORE_CONNECT_KEY_P8` | 그 키의 .p8 파일 내용 그대로 |
+
+인증서와 프로파일은 1년마다 만료된다. 새로 만들어 두 시크릿(과 비밀번호)을 바꾼다. 앱의 권한(entitlements)을 바꾸면
+프로파일도 다시 받아 바꾼다.
 
 ## 모듈 추가
 

@@ -35,6 +35,9 @@ public enum AppConstants {
     /// 앱 타깃의 Info.plist(`CFBundleURLTypes`)에만 등록한다. 데모 앱은 등록하지 않는다.
     /// 앱 코드는 스킴을 비교하지 않는다. 테스트·문서의 URL 리터럴은 일관성을 위해 스크립트가 함께 바꾼다.
     public static let urlScheme = "allends"
+    /// 유니버설 링크 도메인. 앱 타깃의 entitlements(Associated Domains)에만 쓴다.
+    /// 앱 코드의 `CountryShareLink.host`(Domain)와 같은 값이다. 바꾸면 함께 바꾼다.
+    public static let shareHost = "allends.olivebridge.net"
 
     /// 앱이 제공하는 7개 언어(기획서 "다국어"). 한국어가 원문이고 나머지는 번역이다.
     ///

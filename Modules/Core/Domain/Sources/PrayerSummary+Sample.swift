@@ -13,7 +13,7 @@
             recentDays: Array(repeating: .prayed, count: 7),
             today: SampleDate.make(year: 2026, month: 11, day: 27),
             totalDays: 42,
-            totalCount: 58,
+            monthDays: 18,
             prayedCountryCount: 23,
             allCountryCount: 197
         )
@@ -24,7 +24,7 @@
             recentDays: Array(repeating: .beforeStart, count: 6) + [.notPrayed],
             today: SampleDate.make(year: 2026, month: 11, day: 27),
             totalDays: 0,
-            totalCount: 0,
+            monthDays: 0,
             prayedCountryCount: 0,
             allCountryCount: 197
         )

@@ -265,11 +265,32 @@ struct ReportViewModelTests {
     @Test("저장된 나라 목록을 읽는다")
     func load_readsCachedCountries() async {
         let country = CountrySummary(iso2: "KR", m49Region: "Asia", m49Subregion: "Eastern Asia")
-        let viewModel = makeViewModel(countries: StubCountryRepository(cachedCountries: [country]))
+        let countries = StubCountryRepository(cachedCountries: [country])
+        let viewModel = makeViewModel(countries: countries)
 
         await viewModel.load()
 
         #expect(viewModel.countries == [country])
+        #expect(await countries.refreshCountriesCount == 0)
+    }
+
+    @Test("저장된 나라 목록이 없으면 서버에서 받는다")
+    func load_noCachedCountries_fetches() async {
+        let country = CountrySummary(iso2: "KR", m49Region: "Asia", m49Subregion: "Eastern Asia")
+        let viewModel = makeViewModel(countries: StubCountryRepository(refreshedCountries: .success([country])))
+
+        await viewModel.load()
+
+        #expect(viewModel.countries == [country])
+    }
+
+    @Test("나라 목록을 받지 못하면 비워 둔다")
+    func load_fetchFails_staysEmpty() async {
+        let viewModel = makeViewModel(countries: StubCountryRepository())
+
+        await viewModel.load()
+
+        #expect(viewModel.countries.isEmpty)
     }
 
     private func makeReports(

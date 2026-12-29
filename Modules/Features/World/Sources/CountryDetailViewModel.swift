@@ -19,6 +19,8 @@ public final class CountryDetailViewModel {
     public enum State: Equatable, Sendable {
         case loading
         case loaded(CountryDetail)
+        /// 서버에 없는 나라(잘못된 주소). 다시 시도해도 같으므로 연결 실패와 구분한다.
+        case notFound
         case failed
     }
 
@@ -101,7 +103,7 @@ public final class CountryDetailViewModel {
             // Repository 가 보고했다. 저장본이 있으면 그대로 둔다.
             // 화면이 사라져 `.task` 가 취소된 실패면 불러오는 중으로 둔다. 다시 나타날 때 처음부터 읽는다.
             guard current == generation, loadedLanguage == nil, !Task.isCancelled else { return }
-            state = .failed
+            state = error == .notFound ? .notFound : .failed
         }
     }
 

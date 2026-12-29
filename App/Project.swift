@@ -55,6 +55,9 @@ let project = Project.app(
         "OTHER_LDFLAGS": "$(inherited) -ObjC",
         // dSYM 업로드 스크립트가 Tuist/.build/checkouts 의 SDK 스크립트를 읽는다.
         "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
+        // 배포 서명용 프로파일 이름. Scripts/app-store-ipa.sh 만 APP_STORE_PROFILE 을 넘긴다. 평소에는 비어 있어 자동 서명이다.
+        // xcodebuild 인자로 PROVISIONING_PROFILE_SPECIFIER 를 바로 넘기면 프로파일을 쓸 수 없는 모듈 타깃까지 적용돼 실패한다.
+        "PROVISIONING_PROFILE_SPECIFIER": "$(APP_STORE_PROFILE)",
     ],
     scripts: [
         // 빌드 설정(Debug/Release)에 맞는 GoogleService-Info.plist 를 앱에 넣는다(App/Firebase/README.md).
@@ -93,8 +96,10 @@ let project = Project.app(
         "FirebaseAppDelegateProxyEnabled": false,
     ],
     // 원격 푸시(APNs). 배포용으로 내보낼 때 Xcode 가 production 으로 바꿔 서명한다.
-    // 실제로 받으려면 개발자 계정에서 번들 ID 에 Push Notifications 를 켜고, APNs 키를 Firebase 에 올린다.
+    // 개발자 계정에서 번들 ID 에 Push Notifications 와 Associated Domains 를 켜야 한다. 푸시를 실제로 받으려면 APNs 키를 Firebase 에 올린다.
     entitlements: .dictionary([
         "aps-environment": "development",
+        // 나라 공유 주소를 앱에서 연다. 도메인의 /.well-known/apple-app-site-association 이 두 번들 ID 를 허용한다.
+        "com.apple.developer.associated-domains": ["applinks:\(AppConstants.shareHost)"],
     ])
 )

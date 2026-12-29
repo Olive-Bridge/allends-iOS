@@ -52,6 +52,37 @@ struct CountryDetailViewModelTests {
         #expect(viewModel.state == .failed)
     }
 
+    @Test("없는 나라면 연결 실패와 구분한다")
+    func load_notFound_isNotFound() async {
+        await repository.setRefreshedDetail(.failure(.notFound), iso2: "ZZ")
+        let viewModel = makeViewModel(iso2: "ZZ")
+
+        await viewModel.load()
+
+        #expect(viewModel.state == .notFound)
+    }
+
+    @Test("없는 나라가 아닌 오류는 실패다", arguments: [CountryError.unavailable, .invalidData])
+    func load_otherError_fails(error: CountryError) async {
+        await repository.setRefreshedDetail(.failure(error), iso2: "JP")
+        let viewModel = makeViewModel(iso2: "JP")
+
+        await viewModel.load()
+
+        #expect(viewModel.state == .failed)
+    }
+
+    @Test("서버가 없는 나라라고 해도 저장본이 있으면 저장본을 둔다")
+    func load_notFoundWithCache_keepsCached() async {
+        await repository.setCachedDetail(.sample(iso2: "JP"), iso2: "JP")
+        await repository.setRefreshedDetail(.failure(.notFound), iso2: "JP")
+        let viewModel = makeViewModel(iso2: "JP")
+
+        await viewModel.load()
+
+        #expect(viewModel.state == .loaded(.sample(iso2: "JP")))
+    }
+
     @Test("화면이 사라져 취소된 읽기가 실패하면 실패 화면으로 바꾸지 않는다")
     func load_cancelledFailure_staysLoading() async {
         let viewModel = makeViewModel(iso2: "JP")

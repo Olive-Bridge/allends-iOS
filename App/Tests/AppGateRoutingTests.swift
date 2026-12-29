@@ -55,6 +55,17 @@ struct AppGateRoutingTests {
         #expect(delegate.router[path: .world] == detailPath)
     }
 
+    @Test("강제 업데이트 중에 온 공유 주소도 미뤘다가 풀리면 연다")
+    func gateLifted_opensDeferredShareLink() throws {
+        try delegate.gateDidChange(to: .requiredUpdate(Fixture.policy()))
+        try delegate.router.handle(#require(CountryShareLink.url(iso2: "KR", language: .korean)))
+        try #require(delegate.router[path: .world].isEmpty)
+
+        delegate.gateDidChange(to: .none)
+
+        #expect(delegate.router[path: .world] == detailPath)
+    }
+
     @Test("권장 업데이트는 링크를 막지 않는다")
     func handle_whileRecommendedUpdate_opens() throws {
         try delegate.gateDidChange(to: .recommendedUpdate(Fixture.policy()))
