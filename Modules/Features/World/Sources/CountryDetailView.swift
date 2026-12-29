@@ -38,13 +38,16 @@ public struct CountryDetailView: View {
                         CountryShareButton(iso2: detail.iso2, placement: .toolbar)
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        viewModel.togglePin()
-                    } label: {
-                        Image(PinStyle.icon(isPinned: viewModel.isPinned)).photoToolbarIcon()
+                // 없는 나라가 고정 목록에 저장되지 않게 한다.
+                if viewModel.state != .notFound {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            viewModel.togglePin()
+                        } label: {
+                            Image(PinStyle.icon(isPinned: viewModel.isPinned)).photoToolbarIcon()
+                        }
+                        .accessibilityLabel(PinStyle.actionTitle(isPinned: viewModel.isPinned))
                     }
-                    .accessibilityLabel(PinStyle.actionTitle(isPinned: viewModel.isPinned))
                 }
             }
             .appToast($toast)
@@ -65,6 +68,13 @@ public struct CountryDetailView: View {
                     pray()
                 }
             }
+        case .notFound:
+            // 다시 시도해도 같으므로 버튼을 두지 않는다.
+            AppStatusView(
+                icon: .search,
+                title: String(localized: "나라를 찾을 수 없어요", bundle: .localizedModule),
+                message: String(localized: "주소가 바뀌었거나 잘못되었어요.", bundle: .localizedModule)
+            )
         case .failed:
             AppStatusView.offline { Task { await viewModel.load() } }
         }

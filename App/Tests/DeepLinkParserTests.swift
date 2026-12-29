@@ -115,11 +115,12 @@ struct DeepLinkParserTests {
         #expect(parser.parse(url) == detailLink)
     }
 
-    @Test("공유 주소의 소문자 코드·끝의 슬래시·대문자 도메인도 같은 나라 상세가 된다", arguments: [
+    @Test("공유 주소의 소문자 코드·끝의 슬래시·대문자 도메인·쿼리의 특수 문자도 같은 나라 상세가 된다", arguments: [
         "https://allends.olivebridge.net/world/countries/kr?lang=ko",
         "https://allends.olivebridge.net/world/countries/KR/?lang=ko",
         "https://allends.olivebridge.net/world/countries/kr/",
         "https://ALLENDS.olivebridge.net/world/countries/KR?lang=zh-Hant",
+        "https://allends.olivebridge.net/world/countries/KR?lang=ko&src=a|b",
     ])
     func parse_shareLinkVariants_returnsCountryDetail(address: String) throws {
         let url = try #require(URL(string: address))
