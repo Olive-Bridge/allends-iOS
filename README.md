@@ -161,22 +161,35 @@ Tuist 는 프로젝트마다 스킴 하나를 만든다. 데모 타깃은 그 �
 
 ## 브랜치 규칙
 
-`main` 은 스토어에 출시한 코드, `develop` 은 다음 버전에 들어갈 코드다. 둘 다 직접 커밋하지 않고 PR 로만 바꾼다.
+`main` 은 스토어에 출시한 코드, `develop` 은 다음 버전에 들어갈 코드다. 둘 다 직접 커밋하지 않고 PR 로만 바꾼다(예외는 아래 "develop 자동 맞추기" 하나).
 
 | 일 | 브랜치 | PR 대상 |
 | --- | --- | --- |
 | 평소 작업 | `develop` 에서 `feat/…`, `fix/…`, `chore/…` | `develop` |
 | 출시 | `develop` | `main`. 머지한 뒤 출시한 커밋에 `v1.0.1` 처럼 태그를 단다 |
-| 급한 수정 | `main` 에서 `hotfix/…` | `main`. 머지한 뒤 `main` 을 `develop` 으로도 PR 을 올려 합친다 |
+| 급한 수정 | `main` 에서 `hotfix/…` | `main`. `develop` 에 자동으로 들어가지 않았으면 `main` 을 `develop` 으로도 PR 을 올려 합친다 |
 
 - `main` 과 `develop` 사이의 PR 은 "Create a merge commit" 으로 머지한다. "Squash" 로 합치면 두 브랜치의 기록이 어긋나 다음 PR 부터 충돌한다.
-- GitHub 가 규칙을 강제한다. `main` 과 `develop` 은 PR 과 CI 통과 없이는 바뀌지 않고, `main` 으로 가는 PR 은
+- GitHub 가 규칙을 강제한다. `main` 은 PR 과 CI 통과 없이는 바뀌지 않는다. `develop` 은 CI 를 통과한 커밋만 받고,
+  "PR 필수"는 자동 맞추기를 위해 꺼 둔다(그래도 작업은 PR 로 합친다). `main` 으로 가는 PR 은
   `develop` 이나 `hotfix/…` 에서 온 것만 `main-source` 검사(`branch-rules.yml`)를 통과한다.
 - 기본 브랜치는 `develop` 이다. 새 PR 과 Dependabot·Renovate 의 PR 이 `develop` 으로 간다.
+
+### develop 자동 맞추기
+
+PR 을 `main` 에 머지하면 `main` 에만 머지 커밋이 생겨, 내용이 같아도 GitHub 에 `main` 이 앞선 것으로 나온다.
+그래서 `main` 의 CI 에서 `lint`·`build-test` 가 통과하면 `sync-develop` 잡이 `develop` 을 `main` 과 같은 커밋으로 옮긴다.
+
+- 강제로 덮어쓰지 않는다. `develop` 에 `main` 에 없는 커밋이 있으면 건너뛰고, 다음 출시 때 맞춘다.
+  출시 PR 을 머지한 뒤 이 잡이 끝날 때까지는 `develop` 에 다른 PR 을 머지하지 않는다.
+- `hotfix/…` 도 `develop` 에 새 작업이 없으면 자동으로 들어간다. 건너뛰었으면 `main` 을 `develop` 으로 PR 을 올려 합친다.
+- 끝나면 로컬 `develop` 에서 `git pull` 을 한다.
+- `develop` 보호 규칙에서 "Require a pull request before merging" 이 켜져 있으면 이 잡이 실패한다. TestFlight 업로드에는 영향이 없다.
 
 ## CI
 
 `.github/workflows/ci.yml` 이 PR 과 `main`·`develop` 푸시마다(그리고 Actions 탭의 수동 실행으로) 세 잡을 병렬로 돌린다.
+`main` 푸시에서는 그 뒤에 `sync-develop` 이 돈다(위 "develop 자동 맞추기").
 Tuist 계정·시크릿·저장소 변수가 없어도 그대로 동작한다.
 
 | 잡 | 검사 |
