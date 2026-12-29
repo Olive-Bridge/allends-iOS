@@ -32,14 +32,11 @@ public struct CountryDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
-                // 나라를 읽어 온 뒤에만 공유할 수 있다.
+                // 나라를 읽어 온 뒤에만 보인다. 없는 나라를 공유하거나 고정하지 않게 한다.
                 if case let .loaded(detail) = viewModel.state {
                     ToolbarItem(placement: .topBarTrailing) {
                         CountryShareButton(iso2: detail.iso2, placement: .toolbar)
                     }
-                }
-                // 없는 나라가 고정 목록에 저장되지 않게 한다.
-                if viewModel.state != .notFound {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             viewModel.togglePin()
