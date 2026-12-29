@@ -55,6 +55,9 @@ let project = Project.app(
         "OTHER_LDFLAGS": "$(inherited) -ObjC",
         // dSYM 업로드 스크립트가 Tuist/.build/checkouts 의 SDK 스크립트를 읽는다.
         "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
+        // 배포 서명용 프로파일 이름. Scripts/app-store-ipa.sh 만 APP_STORE_PROFILE 을 넘긴다. 평소에는 비어 있어 자동 서명이다.
+        // xcodebuild 인자로 PROVISIONING_PROFILE_SPECIFIER 를 바로 넘기면 프로파일을 쓸 수 없는 모듈 타깃까지 적용돼 실패한다.
+        "PROVISIONING_PROFILE_SPECIFIER": "$(APP_STORE_PROFILE)",
     ],
     scripts: [
         // 빌드 설정(Debug/Release)에 맞는 GoogleService-Info.plist 를 앱에 넣는다(App/Firebase/README.md).
