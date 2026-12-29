@@ -9,7 +9,7 @@ import Domain
 import Navigation
 import SwiftUI
 
-/// 국가 상세. 오늘의 나라와 같은 10개 항목에 툴바 핀 버튼과 맨 아래의 기도 버튼을 더한다.
+/// 국가 상세. 오늘의 나라와 같은 10개 항목에 툴바의 공유·핀 버튼과 맨 아래의 기도 버튼을 더한다.
 ///
 /// 사진 위로 내비게이션 바가 겹친다(바 배경은 투명하고 뒤로 버튼만 보인다).
 /// 나타날 때와 앱 언어가 바뀔 때 저장본 → 서버 순으로 읽는다.
@@ -32,11 +32,17 @@ public struct CountryDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
+                // 나라를 읽어 온 뒤에만 공유할 수 있다.
+                if case let .loaded(detail) = viewModel.state {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        CountryShareButton(iso2: detail.iso2, placement: .toolbar)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         viewModel.togglePin()
                     } label: {
-                        Image(PinStyle.icon(isPinned: viewModel.isPinned))
+                        Image(PinStyle.icon(isPinned: viewModel.isPinned)).photoToolbarIcon()
                     }
                     .accessibilityLabel(PinStyle.actionTitle(isPinned: viewModel.isPinned))
                 }

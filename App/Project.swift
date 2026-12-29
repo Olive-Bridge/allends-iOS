@@ -93,8 +93,10 @@ let project = Project.app(
         "FirebaseAppDelegateProxyEnabled": false,
     ],
     // 원격 푸시(APNs). 배포용으로 내보낼 때 Xcode 가 production 으로 바꿔 서명한다.
-    // 실제로 받으려면 개발자 계정에서 번들 ID 에 Push Notifications 를 켜고, APNs 키를 Firebase 에 올린다.
+    // 개발자 계정에서 번들 ID 에 Push Notifications 와 Associated Domains 를 켜야 한다. 푸시를 실제로 받으려면 APNs 키를 Firebase 에 올린다.
     entitlements: .dictionary([
         "aps-environment": "development",
+        // 나라 공유 주소를 앱에서 연다. 도메인의 /.well-known/apple-app-site-association 이 두 번들 ID 를 허용한다.
+        "com.apple.developer.associated-domains": ["applinks:\(AppConstants.shareHost)"],
     ])
 )

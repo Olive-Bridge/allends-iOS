@@ -119,6 +119,9 @@ WorldView.open(iso2)
 오늘 탭이나 나의 기도 탭에서 국가 상세로 갈 때도 `WorldRoute.country(iso2:)` 를 push 한다.
 딥링크는 `allends://world/countries/KR` 이다. 탭 루트는 `allends://today`, `world`, `my-prayer`, `settings`.
 
+나라 화면의 공유 버튼(`CountryShareButton`)은 `https://allends.olivebridge.net/world/countries/KR?lang=ko` 를 보낸다(`CountryShareLink`).
+앱이 있으면 유니버설 링크로 같은 나라 화면이, 없으면 웹페이지(서버 저장소 `share/`)가 열린다. 다른 도메인의 웹 주소는 무시한다.
+
 - Route 는 각 피처 Interface 의 `Hashable` enum 이다. 연관값에는 식별자만 담는다.
 - 다른 피처로 갈 때도 그 피처 Interface 의 Route 를 push 한다. 피처끼리 구현을 import 하지 않는다.
 - Router 는 push/pop 만 다룬다. 시트·다이얼로그는 각 화면이 자기 상태로 띄운다.
