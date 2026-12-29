@@ -95,6 +95,8 @@ Scripts/
   rename.sh                 템플릿에서 앱 이름을 바꿀 때 쓴 스크립트
   coverage-summary.sh       (CI) 테스트 결과의 커버리지를 잡 요약 표로
   module-graph.sh           모듈 의존 그래프 SVG(docs/images/module-graph.svg)
+  release-version.sh        (CI) 출시할 버전이 아직 출시하지 않은 버전인지 확인한다
+  app-store-ipa.sh          (CI) 배포용으로 서명한 ipa 를 만들고 권한을 확인한다
   verify-templates.sh       (CI) new-module.sh 템플릿으로 만든 모듈이 빌드·테스트되는지
 ```
 
@@ -240,6 +242,38 @@ mise exec -- tuist inspect dependencies
     `Package.resolved` 를 커밋한다. 커밋하지 않으면 다른 기기와 CI 는 이전 버전을 계속 받는다.
   - tuist 버전이 오르면 `Tuist.swift` 의 `compatibleXcodeVersions` 와 CI 러너가 맞는지 PR 의 CI 로 확인한다.
 - PR 본문은 `.github/pull_request_template.md` 가 기본값으로 채운다.
+
+## 배포
+
+`main` 에 머지하면 `.github/workflows/deploy.yml` 이 App Store 용으로 서명해 빌드하고 **TestFlight 에 올린다**.
+심사 제출과 스토어 공개는 App Store Connect 에서 직접 한다.
+
+**출시 순서**
+
+1. `develop` 에서 `Configurations/Debug.xcconfig` 와 `Release.xcconfig` 의 `MARKETING_VERSION` 을 함께 올린다(PR → `develop`).
+2. `develop` → `main` PR 을 올린다. 이미 출시한 버전(`v` 태그가 있는 버전)이면 `release-version` 검사가 실패한다.
+3. "Create a merge commit" 으로 머지하면 빌드가 TestFlight 에 올라간다. 기기에서 확인한다.
+4. App Store Connect 에서 그 빌드를 골라 심사에 낸다.
+5. 스토어에 공개되면 그 빌드의 커밋에 `v1.1.0` 처럼 태그를 단다. 태그를 달아야 2번 검사가 그 버전을 막는다.
+
+- 빌드 번호는 `<실행 번호>.<재시도 번호>`(예: `12.1`)로 자동으로 붙는다. xcconfig 의 `CURRENT_PROJECT_VERSION` 은 바꾸지 않는다.
+- 심사에서 거절돼 고칠 때는 버전을 그대로 두고 다시 `main` 에 머지한다. 빌드 번호만 커진다.
+- 올리기 전에 운영 푸시 권한, 유니버설 링크 권한, Firebase 설정이 들어 있는지 확인하고, 하나라도 없으면 멈춘다.
+
+**설정** (저장소 Settings). 저장소 변수 `DEPLOY_ENABLED` 가 `true` 일 때만 돈다. 시크릿은 `main` 에서만 쓸 수 있는
+환경 `app-store` 에 둔다. PR 에서는 읽을 수 없다.
+
+| 시크릿 | 내용 |
+| --- | --- |
+| `DISTRIBUTION_CERTIFICATE_P12` | Apple Distribution 인증서와 개인 키(.p12)의 base64 |
+| `DISTRIBUTION_CERTIFICATE_PASSWORD` | 위 .p12 를 내보낼 때 정한 비밀번호 |
+| `APP_STORE_PROFILE` | `com.olivebridge.allends` 의 App Store 프로비저닝 프로파일(.mobileprovision)의 base64 |
+| `FIREBASE_PLIST` | `App/Firebase/Release/GoogleService-Info.plist` 의 base64 |
+| `APP_STORE_CONNECT_KEY_ID` · `APP_STORE_CONNECT_ISSUER_ID` | App Store Connect API 팀 키의 키 ID 와 발급자 ID |
+| `APP_STORE_CONNECT_KEY_P8` | 그 키의 .p8 파일 내용 그대로 |
+
+인증서와 프로파일은 1년마다 만료된다. 새로 만들어 두 시크릿(과 비밀번호)을 바꾼다. 앱의 권한(entitlements)을 바꾸면
+프로파일도 다시 받아 바꾼다.
 
 ## 모듈 추가
 
