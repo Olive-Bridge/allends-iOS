@@ -44,7 +44,7 @@ public struct TodayView: View {
         case .loading:
             AppLoadingView()
         case let .loaded(detail, date):
-            CountryProfileView(detail: detail, todayDate: Self.displayDate(for: date)) {
+            CountryProfileView(detail: detail, todayDate: Self.displayDate(for: date), showsShareButton: true) {
                 PrayButton(countryName: detail.displayName(locale: locale), isPrayed: viewModel.isPrayed) {
                     pray()
                 }

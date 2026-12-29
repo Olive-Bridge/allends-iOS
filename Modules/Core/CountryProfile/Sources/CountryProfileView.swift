@@ -14,15 +14,23 @@ import SwiftUI
 public struct CountryProfileView<PrayButtonContent: View>: View {
     /// - Parameters:
     ///   - todayDate: 있으면 사진 위에 "오늘의 나라 · M월 d일" 캡슐을 보인다(오늘 탭 전용).
+    ///   - showsShareButton: 사진 오른쪽 위에 공유 버튼을 올린다. 내비게이션 바가 없는 오늘 탭만 쓴다(국가 상세는 툴바에 둔다).
     ///   - prayButton: 맨 아래, 출처 아래에 둘 기도 버튼. 보통 `PrayButton`.
-    public init(detail: CountryDetail, todayDate: Date?, @ViewBuilder prayButton: () -> PrayButtonContent) {
+    public init(
+        detail: CountryDetail,
+        todayDate: Date?,
+        showsShareButton: Bool = false,
+        @ViewBuilder prayButton: () -> PrayButtonContent
+    ) {
         self.detail = detail
         self.todayDate = todayDate
+        self.showsShareButton = showsShareButton
         self.prayButton = prayButton()
     }
 
     private let detail: CountryDetail
     private let todayDate: Date?
+    private let showsShareButton: Bool
     private let prayButton: PrayButtonContent
 
     @Environment(\.theme) private var theme
@@ -85,12 +93,20 @@ public struct CountryProfileView<PrayButtonContent: View>: View {
 
     private func hero(topInset: CGFloat) -> some View {
         CountryHeroImage(url: detail.photo?.url)
-            .overlay(alignment: .topLeading) {
-                if let todayDate {
-                    todayBadge(date: todayDate)
-                        .padding(.leading, theme.metrics.spacing.screenHorizontal(for: horizontalSizeClass))
-                        .padding(.top, topInset + theme.spacing(\.sm))
+            .overlay(alignment: .top) {
+                // 캡슐과 공유 버튼의 가운데 높이를 맞춘다. 줄 높이를 터치 영역(44pt)으로 고정해 버튼이 없어도 캡슐 자리가 같다.
+                HStack(spacing: theme.spacing(\.sm)) {
+                    if let todayDate {
+                        todayBadge(date: todayDate)
+                    }
+                    Spacer(minLength: 0)
+                    if showsShareButton {
+                        CountryShareButton(iso2: detail.iso2, placement: .photo)
+                    }
                 }
+                .frame(minHeight: theme.metrics.minimumHitTarget)
+                .padding(.horizontal, theme.metrics.spacing.screenHorizontal(for: horizontalSizeClass))
+                .padding(.top, topInset)
             }
     }
 
@@ -100,7 +116,7 @@ public struct CountryProfileView<PrayButtonContent: View>: View {
             .appText(\.caption, color: \.textPrimary)
             .padding(.horizontal, theme.spacing(\.md))
             .padding(.vertical, Layout.badgeVerticalPadding)
-            .background(theme.colors.surface.opacity(Layout.badgeOpacity), in: Capsule())
+            .background(theme.colors.surface.opacity(PhotoOverlay.backgroundOpacity), in: Capsule())
     }
 }
 
@@ -109,12 +125,11 @@ private enum Layout {
     static let sectionTop: CGFloat = 24
     static let mapWidth: CGFloat = 96
     static let badgeVerticalPadding: CGFloat = 6
-    static let badgeOpacity: Double = 0.9
 }
 
 #if DEBUG
     #Preview("라이트") {
-        CountryProfileView(detail: .sample, todayDate: .now) {
+        CountryProfileView(detail: .sample, todayDate: .now, showsShareButton: true) {
             PrayButton(countryName: CountryDetail.sample.displayName(locale: .current), isPrayed: false) {}
         }
         .appPreview(padding: false)

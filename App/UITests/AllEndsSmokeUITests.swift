@@ -48,11 +48,27 @@ final class AllEndsSmokeUITests: XCTestCase {
 
         try app.open(countryURL(iso2: DeepLinkPath.countryISO2))
 
-        // 나라 상세는 국가명을 제목으로 보여 준다. 앱 언어를 한국어로 고정했으므로 한국어 국가명이다.
-        let locale = Locale(identifier: Language.localeIdentifier)
-        let countryName = try XCTUnwrap(locale.localizedString(forRegionCode: DeepLinkPath.countryISO2))
-        XCTAssertTrue(app.staticTexts[countryName].waitForExistence(timeout: Timeout.element))
+        try XCTAssertTrue(countryTitle(iso2: DeepLinkPath.countryISO2).waitForExistence(timeout: Timeout.element))
         XCTAssertTrue(tabButton(TabLabel.world).isSelected)
+    }
+
+    /// 나라 상세를 보는 중에 다른 나라 링크를 열면 그 나라로 바뀐다(이전 나라의 화면 상태가 남지 않는다).
+    /// `app.open(_:)` 은 앱을 새로 띄워 이 상황을 재현하지 못하므로, 떠 있는 앱에 시스템이 링크를 넘기게 한다.
+    func testDeepLinkToAnotherCountry_replacesShownCountry() throws {
+        XCTAssertTrue(tabButton(TabLabel.world).waitForExistence(timeout: Timeout.element))
+        try XCUIDevice.shared.system.open(countryURL(iso2: DeepLinkPath.countryISO2))
+        try XCTAssertTrue(countryTitle(iso2: DeepLinkPath.countryISO2).waitForExistence(timeout: Timeout.element))
+
+        try XCUIDevice.shared.system.open(countryURL(iso2: DeepLinkPath.anotherCountryISO2))
+
+        let anotherTitle = try countryTitle(iso2: DeepLinkPath.anotherCountryISO2)
+        XCTAssertTrue(anotherTitle.waitForExistence(timeout: Timeout.element))
+    }
+
+    /// 나라 상세는 국가명을 제목으로 보여 준다. 앱 언어를 한국어로 고정했으므로 한국어 국가명이다.
+    private func countryTitle(iso2: String) throws -> XCUIElement {
+        let locale = Locale(identifier: Language.localeIdentifier)
+        return try app.staticTexts[XCTUnwrap(locale.localizedString(forRegionCode: iso2))]
     }
 
     /// 탭 버튼을 탭 바 안으로 좁히지 않고 찾는다.
@@ -103,6 +119,7 @@ private enum InfoKey {
 
 private enum DeepLinkPath {
     static let countryISO2 = "KR"
+    static let anotherCountryISO2 = "MM"
 }
 
 private enum Timeout {

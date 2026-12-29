@@ -9,7 +9,7 @@ import Domain
 import Navigation
 import SwiftUI
 
-/// 국가 상세. 오늘의 나라와 같은 10개 항목에 툴바 핀 버튼과 맨 아래의 기도 버튼을 더한다.
+/// 국가 상세. 오늘의 나라와 같은 10개 항목에 툴바의 공유·핀 버튼과 맨 아래의 기도 버튼을 더한다.
 ///
 /// 사진 위로 내비게이션 바가 겹친다(바 배경은 투명하고 뒤로 버튼만 보인다).
 /// 나타날 때와 앱 언어가 바뀔 때 저장본 → 서버 순으로 읽는다.
@@ -32,13 +32,19 @@ public struct CountryDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        viewModel.togglePin()
-                    } label: {
-                        Image(PinStyle.icon(isPinned: viewModel.isPinned))
+                // 나라를 읽어 온 뒤에만 보인다. 없는 나라를 공유하거나 고정하지 않게 한다.
+                if case let .loaded(detail) = viewModel.state {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        CountryShareButton(iso2: detail.iso2, placement: .toolbar)
                     }
-                    .accessibilityLabel(PinStyle.actionTitle(isPinned: viewModel.isPinned))
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            viewModel.togglePin()
+                        } label: {
+                            Image(PinStyle.icon(isPinned: viewModel.isPinned)).photoToolbarIcon()
+                        }
+                        .accessibilityLabel(PinStyle.actionTitle(isPinned: viewModel.isPinned))
+                    }
                 }
             }
             .appToast($toast)
@@ -59,6 +65,13 @@ public struct CountryDetailView: View {
                     pray()
                 }
             }
+        case .notFound:
+            // 다시 시도해도 같으므로 버튼을 두지 않는다.
+            AppStatusView(
+                icon: .search,
+                title: String(localized: "나라를 찾을 수 없어요", bundle: .localizedModule),
+                message: String(localized: "주소가 바뀌었거나 잘못되었어요.", bundle: .localizedModule)
+            )
         case .failed:
             AppStatusView.offline { Task { await viewModel.load() } }
         }

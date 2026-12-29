@@ -4,6 +4,7 @@
 //
 
 @testable import AllEnds
+import Domain
 import Foundation
 import Testing
 
@@ -21,7 +22,7 @@ struct DeepLinkParserTests {
 
     @Test("웹 URL 도 스킴과 무관하게 같은 결과가 된다")
     func parse_webURLDetail_returnsCountryDetail() throws {
-        let url = try #require(URL(string: "https://example.com/world/countries/KR"))
+        let url = try #require(URL(string: "https://allends.olivebridge.net/world/countries/KR"))
 
         #expect(parser.parse(url) == detailLink)
     }
@@ -63,7 +64,7 @@ struct DeepLinkParserTests {
 
     @Test("대문자 웹 스킴도 웹 URL 로 판정한다")
     func parse_uppercaseWebScheme_returnsCountryDetail() throws {
-        let url = try #require(URL(string: "HTTPS://example.com/world/countries/KR"))
+        let url = try #require(URL(string: "HTTPS://allends.olivebridge.net/world/countries/KR"))
 
         #expect(parser.parse(url) == detailLink)
     }
@@ -102,7 +103,39 @@ struct DeepLinkParserTests {
 
     @Test("세그먼트가 없으면 nil 이다")
     func parse_noSegments_returnsNil() throws {
-        let url = try #require(URL(string: "https://example.com"))
+        let url = try #require(URL(string: "https://allends.olivebridge.net"))
+
+        #expect(parser.parse(url) == nil)
+    }
+
+    @Test("공유 버튼이 만드는 주소는 언어와 상관없이 그 나라 상세가 된다", arguments: AppLanguage.allCases)
+    func parse_shareLink_returnsCountryDetail(language: AppLanguage) throws {
+        let url = try #require(CountryShareLink.url(iso2: "KR", language: language))
+
+        #expect(parser.parse(url) == detailLink)
+    }
+
+    @Test("공유 주소의 소문자 코드·끝의 슬래시·대문자 도메인·쿼리의 특수 문자도 같은 나라 상세가 된다", arguments: [
+        "https://allends.olivebridge.net/world/countries/kr?lang=ko",
+        "https://allends.olivebridge.net/world/countries/KR/?lang=ko",
+        "https://allends.olivebridge.net/world/countries/kr/",
+        "https://ALLENDS.olivebridge.net/world/countries/KR?lang=zh-Hant",
+        "https://allends.olivebridge.net/world/countries/KR?lang=ko&src=a|b",
+    ])
+    func parse_shareLinkVariants_returnsCountryDetail(address: String) throws {
+        let url = try #require(URL(string: address))
+
+        #expect(parser.parse(url) == detailLink)
+    }
+
+    @Test("다른 도메인의 웹 URL 은 경로가 같아도 nil 이다", arguments: [
+        "https://example.com/world/countries/KR",
+        "https://olivebridge.net/world/countries/KR",
+        "https://allends.olivebridge.net.example.com/world/countries/KR",
+        "https:///world/countries/KR",
+    ])
+    func parse_otherHost_returnsNil(address: String) throws {
+        let url = try #require(URL(string: address))
 
         #expect(parser.parse(url) == nil)
     }
